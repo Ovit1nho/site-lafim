@@ -147,6 +147,12 @@ body {
   font-size: 16px;
 }
 
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* ---------- Botões ---------- */
 .btn {
   display: inline-block;
