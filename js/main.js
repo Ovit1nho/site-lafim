@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Contagem regressiva — L'Étape Cunha (alvo igual ao do site atual)
   const cd = document.getElementById("countdown");
   if (cd) {
-    const target = new Date("2027-03-07T00:00:00-03:00").getTime();
+    const target = new Date("2027-04-04T06:00:00-03:00").getTime();
     const pad = (n) => String(n).padStart(2, "0");
     const tick = () => {
       let diff = target - Date.now();
@@ -67,5 +67,17 @@ document.addEventListener("DOMContentLoaded", () => {
         item.classList.add("open");
         answer.style.maxHeight = answer.scrollHeight + "px";
       }
+    });
+  });
+
+  // Galerias de fotos dos eventos — miniatura troca a foto principal
+  document.querySelectorAll(".event-gallery").forEach((gal) => {
+    const main = gal.querySelector(".event-main");
+    gal.querySelectorAll(".event-thumbs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        main.src = btn.querySelector("img").src;
+        gal.querySelectorAll(".event-thumbs button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
     });
   });
