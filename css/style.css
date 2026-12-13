@@ -797,3 +797,30 @@ body {
   .event { padding: 16px 0; }
   .hero-home .hero-inner { padding: 32px 24px; margin: 24px auto; }
 }
+
+/* ---------- Pacote 03:11 — logo no cabeçalho, banner mobile, respiro mobile ---------- */
+/* Logo redonda antes do LAFIM no cabeçalho */
+.brand:has(.brand-logo) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 750px) {
+  /* Banner volta ao tamanho anterior no celular (a regra de 84vh do
+     computador estava valendo no celular por vir depois no arquivo) */
+  .hero-banner img { height: 52vh; }
+  /* Um tiquinho mais de respiro entre eventos no celular */
+  .event { padding: 20px 0; }
+}
