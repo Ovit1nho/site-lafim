@@ -807,8 +807,8 @@ body {
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
 }
 
@@ -822,5 +822,5 @@ body {
      computador estava valendo no celular por vir depois no arquivo) */
   .hero-banner img { height: 52vh; }
   /* Um tiquinho mais de respiro entre eventos no celular */
-  .event { padding: 20px 0; }
+  .event { padding: 26px 0; }
 }
