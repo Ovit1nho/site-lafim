@@ -685,3 +685,48 @@ body {
   .countdown-box strong { font-size: 24px; }
   .footer-inner { grid-template-columns: 1fr; gap: 28px; padding: 40px 20px 24px; }
 }
+
+/* ---------- Banner grande + Quem somos com foto ---------- */
+.hero-banner img {
+  width: 100%;
+  height: min(78vh, 640px);
+  object-fit: cover;
+  display: block;
+}
+
+.quem-somos-row {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.quem-somos-row .lead { margin: 0; }
+
+.quem-somos-foto {
+  flex: 0 0 420px;
+  width: 420px;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0,50,0,.18);
+}
+
+/* Foto principal do evento maior, na proporção 3:2 da foto */
+.event-gallery { flex-basis: 420px; }
+
+.event-main {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+/* Contagem com o fundo próprio da liga */
+.countdown-section {
+  background-image: url(../imagens/fundo-contagem.jpg);
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 750px) {
+  .hero-banner img { height: 52vh; }
+  .quem-somos-row { flex-direction: column; align-items: stretch; }
+  .quem-somos-foto { flex: none; width: 100%; }
+}
