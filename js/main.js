@@ -102,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const animateCount = (el) => {
       const target = parseInt(el.dataset.count, 10);
       const prefix = el.dataset.prefix || "";
+      el.textContent = prefix + "0";
       const duration = 1200;
       const start = performance.now();
       const step = (now) => {
@@ -121,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }, { threshold: 0.4 });
     counters.forEach((el) => {
-      el.textContent = (el.dataset.prefix || "") + "0";
       countObserver.observe(el);
     });
   }

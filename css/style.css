@@ -841,8 +841,7 @@ body {
 
 .video-frame {
   position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
+  aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 8px 28px rgba(0,50,0,.12);
@@ -862,11 +861,27 @@ body {
 }
 
 /* Vídeo dentro do evento (logo após a galeria, como no site antigo) */
-.event { flex-wrap: wrap; }
+/* A linha foto+texto volta a ser um flex próprio, como antes dos vídeos */
+.event-top {
+  display: flex;
+  gap: 20px;
+}
+
+.event-body {
+  flex: 1;
+  min-width: 0;
+}
 
 .event-video { width: 100%; }
 
 .event-video .video-frame {
-  max-width: 760px;
+  max-width: 560px;
   margin: 0 auto;
+}
+
+/* Sem rolagem horizontal em nenhuma largura */
+html, body { overflow-x: clip; }
+
+@media (max-width: 750px) {
+  .event-top { flex-direction: column; }
 }
