@@ -31,3 +31,41 @@ document.addEventListener("DOMContentLoaded", () => {
     el.textContent = new Date().getFullYear();
   });
 });
+
+  // Contagem regressiva — L'Étape Cunha (alvo igual ao do site atual)
+  const cd = document.getElementById("countdown");
+  if (cd) {
+    const target = new Date("2027-03-07T00:00:00-03:00").getTime();
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      let diff = target - Date.now();
+      if (diff < 0) diff = 0;
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor(diff / 3600000) % 24;
+      const mins = Math.floor(diff / 60000) % 60;
+      const secs = Math.floor(diff / 1000) % 60;
+      document.getElementById("cd-days").textContent = days;
+      document.getElementById("cd-hours").textContent = pad(hours);
+      document.getElementById("cd-mins").textContent = pad(mins);
+      document.getElementById("cd-secs").textContent = pad(secs);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // FAQ — abre uma pergunta por vez
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    const btn = item.querySelector(".faq-q");
+    const answer = item.querySelector(".faq-a");
+    btn.addEventListener("click", () => {
+      const wasOpen = item.classList.contains("open");
+      document.querySelectorAll(".faq-item.open").forEach((other) => {
+        other.classList.remove("open");
+        other.querySelector(".faq-a").style.maxHeight = null;
+      });
+      if (!wasOpen) {
+        item.classList.add("open");
+        answer.style.maxHeight = answer.scrollHeight + "px";
+      }
+    });
+  });
