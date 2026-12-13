@@ -1,0 +1,348 @@
+/* LAFIM — identidade visual do site
+   Verde-escuro #003200 · Verde-floresta #033820 · Teal #1F7A68
+   Menta #E8F1F0 · Branco · Texto #212121 */
+
+:root {
+  --green: #003200;
+  --forest: #033820;
+  --teal: #1f7a68;
+  --teal-dark: #155e4f;
+  --teal-bright: #3fb89e;
+  --mint: #e8f1f0;
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --text: #212121;
+  --muted: #5b6b60;
+  --border: #e2e8f0;
+  --charcoal: #171a17;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+/* ---------- Cabeçalho ---------- */
+.site-header {
+  background: var(--charcoal);
+  color: white;
+  border-bottom: 3px solid var(--teal);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  text-decoration: none;
+  color: white;
+  line-height: 1.2;
+}
+
+.brand .logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand .logo span { color: var(--teal-bright); }
+
+.brand .tagline {
+  font-size: 12px;
+  color: #b9c4bb;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  transition: .2s;
+}
+
+.nav-links a:hover { background: rgba(255,255,255,.1); }
+
+.nav-links a.active {
+  font-weight: bold;
+  background: rgba(31,122,104,.35);
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid #4a5a4d;
+  color: white;
+  font-size: 20px;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background:
+    radial-gradient(circle at 50% 0, rgba(255,255,255,.07) 7px, transparent 8px),
+    radial-gradient(circle at 50% 100%, rgba(255,255,255,.05) 7px, transparent 8px),
+    linear-gradient(125deg, var(--forest), var(--green));
+  background-size: 36px 24px, 36px 24px, cover;
+  color: white;
+}
+
+.hero-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+
+.hero-small .hero-inner { padding: 40px 20px; }
+
+.eyebrow {
+  display: inline-block;
+  background: rgba(232,241,240,.16);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 30px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.15;
+  max-width: 700px;
+  margin: 18px 0 13px;
+  font-weight: 800;
+}
+
+.hero p {
+  color: #d7e5dd;
+  max-width: 620px;
+  margin: 0 0 24px;
+  font-size: 16px;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 28px;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: white;
+  box-shadow: 0 4px 14px rgba(31,122,104,.35);
+}
+
+.btn-primary:hover {
+  background: var(--teal-dark);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+}
+
+.btn-outline:hover { background: rgba(255,255,255,.12); }
+
+.btn-dark {
+  background: var(--green);
+  color: white;
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-dark:hover { background: var(--forest); }
+
+/* ---------- Conteúdo ---------- */
+.container {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 48px 20px 60px;
+}
+
+.section-title {
+  color: var(--green);
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.section-desc {
+  color: var(--muted);
+  margin: 0 0 28px;
+  max-width: 640px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(0,50,0,.05);
+}
+
+.panel h2 {
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.panel p { margin: 0 0 12px; }
+
+.panel p:last-child { margin-bottom: 0; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.step {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--bg-soft);
+}
+
+.step strong {
+  display: block;
+  color: var(--green);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.step p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.pill {
+  display: inline-block;
+  background: var(--mint);
+  color: var(--teal-dark);
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+/* ---------- Rodapé ---------- */
+.site-footer {
+  background:
+    radial-gradient(circle at 50% 0, rgba(255,255,255,.05) 7px, transparent 8px),
+    radial-gradient(circle at 50% 100%, rgba(255,255,255,.04) 7px, transparent 8px),
+    var(--green);
+  background-size: 36px 24px, 36px 24px, cover;
+  color: white;
+}
+
+.footer-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 44px 20px 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.footer-inner h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.footer-inner p { color: #d7e5dd; margin: 0 0 12px; }
+
+.footer-inner ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-inner li { margin-bottom: 10px; }
+
+.footer-inner a { color: white; }
+
+.footer-inner a:hover { color: var(--teal-bright); }
+
+.copyright {
+  text-align: center;
+  color: #d7e5dd;
+  font-size: 13px;
+  padding: 18px 15px 26px;
+  border-top: 1px solid rgba(255,255,255,.15);
+  margin: 12px 20px 0;
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 750px) {
+  .menu-toggle { display: block; }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--charcoal);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 20px 16px;
+    border-bottom: 3px solid var(--teal);
+  }
+
+  .nav-links.open { display: flex; }
+
+  .nav-links a { padding: 12px 10px; }
+
+  .steps { grid-template-columns: 1fr; }
+
+  .hero-inner { padding: 40px 20px; }
+
+  .container { padding: 32px 20px 44px; }
+}
