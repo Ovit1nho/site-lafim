@@ -822,5 +822,5 @@ body {
      computador estava valendo no celular por vir depois no arquivo) */
   .hero-banner img { height: 52vh; }
   /* Um tiquinho mais de respiro entre eventos no celular */
-  .event { padding: 26px 0; }
+  .event { padding: 32px 0; }
 }
