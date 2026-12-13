@@ -81,3 +81,47 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   });
+
+  // Fade-in ao rolar + contagem animada dos números
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const fadeEls = document.querySelectorAll("main section");
+    fadeEls.forEach((el) => el.classList.add("fade-in"));
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    fadeEls.forEach((el) => fadeObserver.observe(el));
+
+    // Números do "LAFIM em números" contam de 0 até o valor real
+    const counters = document.querySelectorAll(".stat-item strong[data-count]");
+    const animateCount = (el) => {
+      const target = parseInt(el.dataset.count, 10);
+      const prefix = el.dataset.prefix || "";
+      const duration = 1200;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = prefix + Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animateCount(entry.target);
+          countObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach((el) => {
+      el.textContent = (el.dataset.prefix || "") + "0";
+      countObserver.observe(el);
+    });
+  }

@@ -730,3 +730,70 @@ body {
   .quem-somos-row { flex-direction: column; align-items: stretch; }
   .quem-somos-foto { flex: none; width: 100%; }
 }
+
+/* ---------- Pacote 02:13 — banner, hero branco, gap mobile, animações ---------- */
+/* Banner um pouco mais alto no computador */
+.hero-banner img { height: min(84vh, 700px); }
+
+/* Hero da home em cartão branco */
+.hero-home {
+  background: var(--bg-soft);
+  padding: 0 20px;
+  color: var(--text);
+}
+
+.hero-home .hero-inner {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0,50,0,.08);
+  padding: 44px 40px;
+  margin: 36px auto;
+}
+
+.hero-home h1 { color: var(--green); }
+.hero-home p { color: var(--muted); }
+
+.hero-home .eyebrow {
+  background: var(--mint);
+  color: var(--teal-dark);
+}
+
+.hero-home .btn-outline {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.hero-home .btn-outline:hover {
+  background: var(--green);
+  color: white;
+}
+
+/* Fade-in ao rolar a página */
+.fade-in {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 750px) {
+  /* Corrige o gap entre eventos no celular: a base flex de 420px da
+     galeria valia como altura no layout em coluna e deixava ~135px
+     de espaço vazio em cada evento */
+  .event-gallery { flex: none; }
+  .event { padding: 16px 0; }
+  .hero-home .hero-inner { padding: 32px 24px; margin: 24px auto; }
+}
