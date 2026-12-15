@@ -387,7 +387,7 @@ body {
 
 .footer-inner .footer-card a:hover { color: var(--teal-dark); }
 
-.footer-card .footer-contact span { color: var(--muted); }
+.footer-inner .footer-card.footer-contact span { color: var(--muted); }
 
 /* Sobre a Serra Dourada: foto à esquerda, texto à direita */
 .serra-row {
