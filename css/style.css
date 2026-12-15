@@ -579,7 +579,7 @@ body {
 .event-body h3 { color: var(--green); margin: 0 0 8px; font-size: 19px; }
 .event-body p { color: var(--muted); margin: 0; font-size: 15px; }
 
-/* Eventos 2024/25: 4 por fileira no desktop; a última fileira (1 cartão) fica centralizada */
+/* Eventos 2024/25: 4 por fileira no desktop (4+4), coluna única no celular */
 .events-grid {
   display: flex;
   flex-wrap: wrap;
