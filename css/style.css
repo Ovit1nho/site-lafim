@@ -556,11 +556,10 @@ body {
 }
 
 .event {
-  padding: 22px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--border);
 }
 
-.event:first-of-type { padding-top: 4px; }
 .event:last-child { border-bottom: none; }
 
 .event-photo {
@@ -862,7 +861,7 @@ body {
 /* A linha foto+texto volta a ser um flex próprio, como antes dos vídeos */
 .event-top {
   display: flex;
-  gap: 20px;
+  gap: 24px;
 }
 
 .event-body {
@@ -870,11 +869,14 @@ body {
   min-width: 0;
 }
 
-.event-video { width: 100%; }
+.event-video {
+  width: 100%;
+  margin-top: 24px;
+}
 
+/* Vídeo com a mesma largura do bloco foto+texto, abaixo dele */
 .event-video .video-frame {
-  max-width: 560px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 /* Sem rolagem horizontal em nenhuma largura */
