@@ -5,6 +5,7 @@
 :root {
   --green: #003200;
   --forest: #033820;
+  --banner: #013824;
   --teal: #1f7a68;
   --teal-dark: #155e4f;
   --teal-bright: #3fb89e;
@@ -278,9 +279,9 @@ body {
 /* ---------- Rodapé ---------- */
 .site-footer {
   background:
-    radial-gradient(circle at 50% 0, rgba(255,255,255,.06) 7px, transparent 8px),
-    radial-gradient(circle at 50% 100%, rgba(255,255,255,.04) 7px, transparent 8px),
-    linear-gradient(125deg, var(--forest), var(--green));
+    radial-gradient(circle at 50% 0, rgba(255,255,255,.05) 7px, transparent 8px),
+    radial-gradient(circle at 50% 100%, rgba(255,255,255,.03) 7px, transparent 8px),
+    var(--banner);
   background-size: 36px 24px, 36px 24px, cover;
   color: white;
   border-top: 4px solid var(--teal);
@@ -289,14 +290,29 @@ body {
 .footer-inner {
   max-width: 1150px;
   margin: 0 auto;
-  padding: 48px 20px 28px;
+  padding: 64px 20px 40px;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 36px;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 40px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.footer-logo img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: block;
+  flex: 0 0 auto;
 }
 
 .footer-brand .logo {
-  font-size: 32px;
+  font-size: 30px;
   color: white;
 }
 
@@ -306,18 +322,54 @@ body {
   color: #cfe0d8;
   font-size: 15px;
   line-height: 1.6;
-  margin: 14px 0 20px;
-  max-width: 380px;
+  margin: 16px 0 20px;
+  max-width: 340px;
 }
 
-.footer-brand .btn { padding: 11px 22px; font-size: 14px; }
+.footer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  color: #e8f1f0;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.footer-social:hover {
+  color: white;
+  border-color: var(--teal-bright);
+  background: rgba(255,255,255,.06);
+  padding-left: 0;
+}
+
+.footer-social svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  display: block;
+}
 
 .footer-inner h3 {
   margin: 6px 0 16px;
-  font-size: 15px;
+  font-size: 13px;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--mint);
+  padding-bottom: 10px;
+  position: relative;
+}
+
+.footer-inner h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 24px;
+  height: 2px;
+  background: var(--teal-bright);
 }
 
 .footer-inner p { color: #d7e5dd; margin: 0 0 12px; }
@@ -334,14 +386,43 @@ body {
 
 .footer-inner a:hover { color: white; padding-left: 3px; }
 
+.footer-contact address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-contact span {
+  color: #cfe0d8;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.footer-bottom {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(255,255,255,.15);
+}
+
 .copyright {
-  text-align: center;
   color: #9db8ab;
   font-size: 13px;
-  padding: 18px 15px 26px;
-  border-top: 1px solid rgba(255,255,255,.15);
-  margin: 0 20px;
+  margin: 0;
 }
+
+.back-to-top {
+  color: #cfe0d8;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.back-to-top:hover { color: white; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 750px) {
@@ -696,7 +777,8 @@ body {
   .event-photo { flex: none; width: 100%; height: 150px; }
   .countdown-box { min-width: 76px; }
   .countdown-box strong { font-size: 24px; }
-  .footer-inner { grid-template-columns: 1fr; gap: 28px; padding: 40px 20px 24px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 32px; padding: 48px 20px 32px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
 /* ---------- Banner grande + Quem somos com foto ---------- */
