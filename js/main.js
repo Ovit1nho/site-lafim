@@ -465,3 +465,159 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 })();
+
+// ---------- Ferramentas: calculadoras e Pomodoro ----------
+(function () {
+  function toNum(value) {
+    var n = parseFloat(String(value).replace(",", "."));
+    return isNaN(n) ? null : n;
+  }
+
+  // ----- IMC -----
+  var imcBtn = document.getElementById("imc-btn");
+  if (imcBtn) {
+    imcBtn.addEventListener("click", function () {
+      var peso = toNum(document.getElementById("imc-peso").value);
+      var altura = toNum(document.getElementById("imc-altura").value);
+      var out = document.getElementById("imc-result");
+      if (!peso || peso <= 0 || !altura || altura < 0.5 || altura > 2.5) {
+        out.hidden = false;
+        out.textContent = "Confira os valores: peso em kg e altura em metros (ex.: 1,75).";
+        return;
+      }
+      var imc = peso / (altura * altura);
+      var cls = imc < 18.5 ? "abaixo do peso" : imc < 25 ? "peso normal" : imc < 30 ? "sobrepeso" : "obesidade";
+      out.hidden = false;
+      out.textContent = "Seu IMC é " + imc.toFixed(1).replace(".", ",") + " — faixa de " + cls + ".";
+    });
+  }
+
+  // ----- Frequência cardíaca alvo (Karvonen) -----
+  var fcBtn = document.getElementById("fc-btn");
+  if (fcBtn) {
+    fcBtn.addEventListener("click", function () {
+      var idade = toNum(document.getElementById("fc-idade").value);
+      var repouso = toNum(document.getElementById("fc-repouso").value);
+      var out = document.getElementById("fc-result");
+      if (!idade || idade < 10 || idade > 100 || !repouso || repouso < 30 || repouso > 120) {
+        out.hidden = false;
+        out.textContent = "Confira os valores: idade em anos e FC de repouso em bpm.";
+        return;
+      }
+      var fcMax = 208 - 0.7 * idade;
+      var low = Math.round((fcMax - repouso) * 0.5 + repouso);
+      var high = Math.round((fcMax - repouso) * 0.85 + repouso);
+      out.hidden = false;
+      out.textContent = "FC máxima estimada: " + Math.round(fcMax) + " bpm. Zona alvo (50–85%): " + low + " a " + high + " bpm.";
+    });
+  }
+
+  // ----- Horas complementares -----
+  var horasBtn = document.getElementById("horas-btn");
+  if (horasBtn) {
+    horasBtn.addEventListener("click", function () {
+      var feitas = toNum(document.getElementById("horas-feitas").value);
+      var meta = toNum(document.getElementById("horas-meta").value);
+      var out = document.getElementById("horas-result");
+      var bar = document.getElementById("horas-bar");
+      var fill = document.getElementById("horas-fill");
+      if (feitas === null || feitas < 0 || !meta || meta <= 0) {
+        out.hidden = false;
+        bar.hidden = true;
+        out.textContent = "Confira os valores: horas que você já tem e a sua meta em horas.";
+        return;
+      }
+      var pct = Math.min(100, Math.round((feitas / meta) * 100));
+      var falta = Math.max(0, meta - feitas);
+      out.hidden = false;
+      bar.hidden = false;
+      fill.style.width = pct + "%";
+      out.textContent = feitas >= meta
+        ? "Meta batida! Você tem " + feitas + " horas (" + pct + "% da meta)."
+        : "Faltam " + falta + " horas — você já tem " + pct + "% da meta.";
+    });
+  }
+
+  // ----- Pomodoro -----
+  var timeEl = document.getElementById("pomo-time");
+  if (timeEl) {
+    var FOCUS = 25 * 60;
+    var BREAK = 5 * 60;
+    var remaining = FOCUS;
+    var mode = "focus";
+    var timer = null;
+    var cycles = 0;
+    var modeEl = document.getElementById("pomo-mode");
+    var startBtn = document.getElementById("pomo-start");
+    var resetBtn = document.getElementById("pomo-reset");
+    var switchBtn = document.getElementById("pomo-switch");
+    var cyclesEl = document.getElementById("pomo-cycles");
+
+    function fmt(s) {
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+    }
+    function render() {
+      timeEl.textContent = fmt(remaining);
+      modeEl.textContent = mode === "focus" ? "Foco" : "Pausa";
+      switchBtn.textContent = mode === "focus" ? "Ir para a pausa (5 min)" : "Voltar ao foco (25 min)";
+      cyclesEl.textContent = "Ciclos de foco concluídos: " + cycles;
+    }
+    function beep() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 350].forEach(function (delay) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + delay / 1000);
+          osc.start(ctx.currentTime + delay / 1000);
+          osc.stop(ctx.currentTime + delay / 1000 + 0.25);
+        });
+      } catch (err) {}
+    }
+    function setMode(next) {
+      mode = next;
+      remaining = next === "focus" ? FOCUS : BREAK;
+      render();
+    }
+    function tick() {
+      remaining--;
+      if (remaining <= 0) {
+        if (mode === "focus") {
+          cycles++;
+          setMode("break");
+        } else {
+          setMode("focus");
+        }
+        beep();
+      }
+      render();
+    }
+    startBtn.addEventListener("click", function () {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        startBtn.textContent = "Iniciar";
+      } else {
+        timer = setInterval(tick, 1000);
+        startBtn.textContent = "Pausar";
+      }
+    });
+    resetBtn.addEventListener("click", function () {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        startBtn.textContent = "Iniciar";
+      }
+      setMode("focus");
+    });
+    switchBtn.addEventListener("click", function () {
+      setMode(mode === "focus" ? "break" : "focus");
+    });
+    render();
+  }
+})();
