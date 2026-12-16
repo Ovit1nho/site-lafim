@@ -220,12 +220,23 @@ document.addEventListener("DOMContentLoaded", () => {
     var qi = 0;
     var scores = { esp: 0, ort: 0, neuro: 0, resp: 0 };
 
+    function shuffled(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
     function renderQ() {
       var item = QUIZ_QS[qi];
       stepEl.textContent = "Pergunta " + (qi + 1) + " de " + QUIZ_QS.length;
       qEl.textContent = item.q;
       optsEl.innerHTML = "";
-      item.opts.forEach(function (opt) {
+      shuffled(item.opts).forEach(function (opt) {
         var b = document.createElement("button");
         b.type = "button";
         b.className = "quiz-opt";
@@ -295,249 +306,10 @@ document.addEventListener("DOMContentLoaded", () => {
     renderQ();
   }
 
-  // ----- Flashcards de anatomia -----
-  var flashGrid = document.getElementById("flash-grid");
-  if (flashGrid) {
-    var FLASH = [
-      { q: "Qual músculo é o principal flexor do cotovelo?", a: "Bíceps braquial — flexiona o cotovelo e supina o antebraço. Inervação: nervo musculocutâneo (C5–C6)." },
-      { q: "Qual nervo passa pelo túnel do carpo?", a: "Nervo mediano. A compressão dele causa a síndrome do túnel do carpo." },
-      { q: "Qual é o maior osso do corpo humano?", a: "Fêmur — o osso da coxa." },
-      { q: "Quais músculos formam o manguito rotador?", a: "Supraespinal, infraespinal, redondo menor e subescapular (lembrete: SIRS)." },
-      { q: "Onde fica o ligamento cruzado anterior (LCA)?", a: "No joelho, ligando o fêmur à tíbia. Ele impede o deslocamento anterior da tíbia." },
-      { q: "Qual é o principal músculo da inspiração?", a: "Diafragma — ao contrair, ele desce e aumenta o volume da caixa torácica." }
-    ];
-    var scoreEl = document.getElementById("flash-score");
-    var flashScore = { c: 0, e: 0 };
-    try {
-      var saved = JSON.parse(localStorage.getItem("lafim-flash") || "null");
-      if (saved && typeof saved.c === "number" && typeof saved.e === "number") flashScore = saved;
-    } catch (err) {}
-
-    function saveScore() {
-      try { localStorage.setItem("lafim-flash", JSON.stringify(flashScore)); } catch (err) {}
-    }
-    function showScore() {
-      scoreEl.textContent = "Acertos: " + flashScore.c + " · Erros: " + flashScore.e;
-    }
-
-    function renderFlash(cards) {
-      flashGrid.innerHTML = "";
-      cards.forEach(function (card) {
-        var wrap = document.createElement("div");
-        wrap.className = "flash-card";
-        var inner = document.createElement("div");
-        inner.className = "flash-inner";
-        var front = document.createElement("div");
-        front.className = "flash-face flash-front";
-        front.innerHTML = '<span class="flash-tag">Pergunta</span>';
-        var fq = document.createElement("p");
-        fq.textContent = card.q;
-        front.appendChild(fq);
-        var back = document.createElement("div");
-        back.className = "flash-face flash-back";
-        back.innerHTML = '<span class="flash-tag">Resposta</span>';
-        var ba = document.createElement("p");
-        ba.textContent = card.a;
-        back.appendChild(ba);
-        var mark = document.createElement("div");
-        mark.className = "flash-mark";
-        var okBtn = document.createElement("button");
-        okBtn.type = "button";
-        okBtn.textContent = "✓ Acertei";
-        var noBtn = document.createElement("button");
-        noBtn.type = "button";
-        noBtn.textContent = "✗ Errei";
-        var verdict = document.createElement("p");
-        verdict.className = "flash-verdict";
-        okBtn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          if (wrap.dataset.marked) return;
-          wrap.dataset.marked = "ok";
-          okBtn.disabled = true;
-          noBtn.disabled = true;
-          verdict.textContent = "✓ Você acertou!";
-          verdict.classList.add("ok");
-          flashScore.c++;
-          saveScore();
-          showScore();
-        });
-        noBtn.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          if (wrap.dataset.marked) return;
-          wrap.dataset.marked = "no";
-          okBtn.disabled = true;
-          noBtn.disabled = true;
-          verdict.textContent = "✗ Revise este depois.";
-          verdict.classList.add("no");
-          flashScore.e++;
-          saveScore();
-          showScore();
-        });
-        mark.appendChild(okBtn);
-        mark.appendChild(noBtn);
-        back.appendChild(mark);
-        back.appendChild(verdict);
-        inner.appendChild(front);
-        inner.appendChild(back);
-        wrap.appendChild(inner);
-        wrap.addEventListener("click", function () { wrap.classList.toggle("flipped"); });
-        flashGrid.appendChild(wrap);
-      });
-    }
-
-    var currentCards = FLASH.slice();
-    renderFlash(currentCards);
-    showScore();
-    document.getElementById("flash-shuffle").addEventListener("click", function () {
-      for (var i = currentCards.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = currentCards[i];
-        currentCards[i] = currentCards[j];
-        currentCards[j] = tmp;
-      }
-      renderFlash(currentCards);
-    });
-    document.getElementById("flash-reset").addEventListener("click", function () {
-      flashScore = { c: 0, e: 0 };
-      saveScore();
-      showScore();
-      renderFlash(currentCards);
-    });
-  }
-
-  // ----- Verdadeiro ou mito? -----
-  var mitoList = document.getElementById("mito-list");
-  if (mitoList) {
-    var MITO = [
-      { s: "Alongar antes do treino previne lesões.", v: false, e: "O alongamento estático antes do exercício não reduz o risco de lesão e pode até diminuir a força na hora. O ideal é aquecer com movimento (aquecimento dinâmico)." },
-      { s: "O joelho estala porque o osso está gasto.", v: false, e: "O estalo pode ser só gás do líquido sinovial se movimentando. Sem dor, inchaço ou travamento, geralmente não é sinal de lesão." },
-      { s: "Dor nas costas é sempre problema de coluna.", v: false, e: "A maioria das lombalgias é inespecífica — ligada a músculos, postura e hábitos — e não a uma lesão estrutural da coluna." },
-      { s: "Depois de uma lesão, voltar a se movimentar com orientação ajuda a recuperar mais rápido.", v: true, e: "O repouso prolongado atrasa a recuperação. A mobilização precoce e orientada acelera o retorno." },
-      { s: "Fisioterapia só serve para quem se machucou.", v: false, e: "A fisio também previne lesões, melhora a performance e trata condições crônicas, respiratórias e neurológicas." }
-    ];
-    var mitoScore = document.getElementById("mito-score");
-    var answered = 0;
-    var correct = 0;
-    MITO.forEach(function (item) {
-      var box = document.createElement("div");
-      box.className = "mito-item";
-      var q = document.createElement("p");
-      q.className = "mito-q";
-      q.textContent = item.s;
-      var btns = document.createElement("div");
-      btns.className = "mito-btns";
-      var trueBtn = document.createElement("button");
-      trueBtn.type = "button";
-      trueBtn.className = "mito-btn";
-      trueBtn.textContent = "Verdadeiro";
-      var falseBtn = document.createElement("button");
-      falseBtn.type = "button";
-      falseBtn.className = "mito-btn";
-      falseBtn.textContent = "Mito";
-      btns.appendChild(trueBtn);
-      btns.appendChild(falseBtn);
-      box.appendChild(q);
-      box.appendChild(btns);
-      var answer = function (choice) {
-        if (box.dataset.done) return;
-        box.dataset.done = "1";
-        trueBtn.disabled = true;
-        falseBtn.disabled = true;
-        var hit = choice === item.v;
-        if (hit) correct++;
-        answered++;
-        box.classList.add(hit ? "answered-correct" : "answered-wrong");
-        var expl = document.createElement("p");
-        expl.className = "mito-expl";
-        var strong = document.createElement("strong");
-        strong.textContent = item.v ? "Verdade. " : "Mito. ";
-        expl.appendChild(strong);
-        expl.appendChild(document.createTextNode(item.e));
-        box.appendChild(expl);
-        if (answered === MITO.length) {
-          mitoScore.hidden = false;
-          mitoScore.textContent = "Você acertou " + correct + " de " + MITO.length + "!";
-        }
-      };
-      trueBtn.addEventListener("click", function () { answer(true); });
-      falseBtn.addEventListener("click", function () { answer(false); });
-      mitoList.appendChild(box);
-    });
-  }
 })();
 
 // ---------- Ferramentas: calculadoras e Pomodoro ----------
 (function () {
-  function toNum(value) {
-    var n = parseFloat(String(value).replace(",", "."));
-    return isNaN(n) ? null : n;
-  }
-
-  // ----- IMC -----
-  var imcBtn = document.getElementById("imc-btn");
-  if (imcBtn) {
-    imcBtn.addEventListener("click", function () {
-      var peso = toNum(document.getElementById("imc-peso").value);
-      var altura = toNum(document.getElementById("imc-altura").value);
-      var out = document.getElementById("imc-result");
-      if (!peso || peso <= 0 || !altura || altura < 0.5 || altura > 2.5) {
-        out.hidden = false;
-        out.textContent = "Confira os valores: peso em kg e altura em metros (ex.: 1,75).";
-        return;
-      }
-      var imc = peso / (altura * altura);
-      var cls = imc < 18.5 ? "abaixo do peso" : imc < 25 ? "peso normal" : imc < 30 ? "sobrepeso" : "obesidade";
-      out.hidden = false;
-      out.textContent = "Seu IMC é " + imc.toFixed(1).replace(".", ",") + " — faixa de " + cls + ".";
-    });
-  }
-
-  // ----- Frequência cardíaca alvo (Karvonen) -----
-  var fcBtn = document.getElementById("fc-btn");
-  if (fcBtn) {
-    fcBtn.addEventListener("click", function () {
-      var idade = toNum(document.getElementById("fc-idade").value);
-      var repouso = toNum(document.getElementById("fc-repouso").value);
-      var out = document.getElementById("fc-result");
-      if (!idade || idade < 10 || idade > 100 || !repouso || repouso < 30 || repouso > 120) {
-        out.hidden = false;
-        out.textContent = "Confira os valores: idade em anos e FC de repouso em bpm.";
-        return;
-      }
-      var fcMax = 208 - 0.7 * idade;
-      var low = Math.round((fcMax - repouso) * 0.5 + repouso);
-      var high = Math.round((fcMax - repouso) * 0.85 + repouso);
-      out.hidden = false;
-      out.textContent = "FC máxima estimada: " + Math.round(fcMax) + " bpm. Zona alvo (50–85%): " + low + " a " + high + " bpm.";
-    });
-  }
-
-  // ----- Horas complementares -----
-  var horasBtn = document.getElementById("horas-btn");
-  if (horasBtn) {
-    horasBtn.addEventListener("click", function () {
-      var feitas = toNum(document.getElementById("horas-feitas").value);
-      var meta = toNum(document.getElementById("horas-meta").value);
-      var out = document.getElementById("horas-result");
-      var bar = document.getElementById("horas-bar");
-      var fill = document.getElementById("horas-fill");
-      if (feitas === null || feitas < 0 || !meta || meta <= 0) {
-        out.hidden = false;
-        bar.hidden = true;
-        out.textContent = "Confira os valores: horas que você já tem e a sua meta em horas.";
-        return;
-      }
-      var pct = Math.min(100, Math.round((feitas / meta) * 100));
-      var falta = Math.max(0, meta - feitas);
-      out.hidden = false;
-      bar.hidden = false;
-      fill.style.width = pct + "%";
-      out.textContent = feitas >= meta
-        ? "Meta batida! Você tem " + feitas + " horas (" + pct + "% da meta)."
-        : "Faltam " + falta + " horas — você já tem " + pct + "% da meta.";
-    });
-  }
-
   // ----- Pomodoro -----
   var timeEl = document.getElementById("pomo-time");
   if (timeEl) {
@@ -552,6 +324,11 @@ document.addEventListener("DOMContentLoaded", () => {
     var resetBtn = document.getElementById("pomo-reset");
     var switchBtn = document.getElementById("pomo-switch");
     var cyclesEl = document.getElementById("pomo-cycles");
+    var focusEl = document.getElementById("pomo-focus");
+    var focusTimeEl = document.getElementById("pomo-focus-time");
+    var focusModeEl = document.getElementById("pomo-focus-mode");
+    var focusPauseBtn = document.getElementById("pomo-focus-pause");
+    var focusResetBtn = document.getElementById("pomo-focus-reset");
 
     function fmt(s) {
       var m = Math.floor(s / 60);
@@ -560,9 +337,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     function render() {
       timeEl.textContent = fmt(remaining);
-      modeEl.textContent = mode === "focus" ? "Foco" : "Pausa";
+      focusTimeEl.textContent = fmt(remaining);
+      var label = mode === "focus" ? "Foco" : "Pausa";
+      modeEl.textContent = label;
+      focusModeEl.textContent = label;
       switchBtn.textContent = mode === "focus" ? "Ir para a pausa (5 min)" : "Voltar ao foco (25 min)";
       cyclesEl.textContent = "Ciclos de foco concluídos: " + cycles;
+    }
+    function showFocus() {
+      focusEl.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+    function hideFocus() {
+      focusEl.hidden = true;
+      document.body.style.overflow = "";
     }
     function beep() {
       try {
@@ -584,6 +372,23 @@ document.addEventListener("DOMContentLoaded", () => {
       remaining = next === "focus" ? FOCUS : BREAK;
       render();
     }
+    function start() {
+      if (timer) return;
+      timer = setInterval(tick, 1000);
+      startBtn.textContent = "Pausar";
+      showFocus();
+    }
+    function pause() {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = null;
+      startBtn.textContent = "Iniciar";
+      hideFocus();
+    }
+    function reset() {
+      pause();
+      setMode("focus");
+    }
     function tick() {
       remaining--;
       if (remaining <= 0) {
@@ -594,30 +399,22 @@ document.addEventListener("DOMContentLoaded", () => {
           setMode("focus");
         }
         beep();
+        pause();
+        return;
       }
       render();
     }
     startBtn.addEventListener("click", function () {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-        startBtn.textContent = "Iniciar";
-      } else {
-        timer = setInterval(tick, 1000);
-        startBtn.textContent = "Pausar";
-      }
+      if (timer) pause();
+      else start();
     });
-    resetBtn.addEventListener("click", function () {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-        startBtn.textContent = "Iniciar";
-      }
-      setMode("focus");
-    });
+    resetBtn.addEventListener("click", reset);
     switchBtn.addEventListener("click", function () {
+      pause();
       setMode(mode === "focus" ? "break" : "focus");
     });
+    focusPauseBtn.addEventListener("click", pause);
+    focusResetBtn.addEventListener("click", reset);
     render();
   }
 })();
