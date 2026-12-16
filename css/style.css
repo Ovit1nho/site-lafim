@@ -787,6 +787,15 @@ body {
   border: none;
 }
 
+/* Correção da barra de rolagem do formulário no celular: em telas
+   estreitas os campos do Google Forms empilham e o conteúdo passa
+   de 520px (~560-580px num celular de 360px), então o iframe ganhava
+   uma barra de rolagem interna. 640px cobre o formulário inteiro
+   com folga; no desktop continua 520px. */
+@media (max-width: 480px) {
+  .form-frame { height: 640px; }
+}
+
 /* FAQ */
 .faq { border-top: 1px solid var(--border); }
 
