@@ -37,6 +37,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (cd) {
     const target = new Date("2027-04-04T06:00:00-03:00").getTime();
     const pad = (n) => String(n).padStart(2, "0");
+    const reduceMotionCd = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // (5) Pacote 23: quando o dígito muda, ele desliza para o novo valor
+    const setDigit = (id, value) => {
+      const el = document.getElementById(id);
+      if (el.textContent !== String(value)) {
+        el.textContent = value;
+        if (!reduceMotionCd && el.animate) {
+          el.animate(
+            [{ transform: "translateY(-8px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }],
+            { duration: 250, easing: "ease-out" }
+          );
+        }
+      }
+    };
     const tick = () => {
       let diff = target - Date.now();
       if (diff < 0) diff = 0;
@@ -44,10 +58,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const hours = Math.floor(diff / 3600000) % 24;
       const mins = Math.floor(diff / 60000) % 60;
       const secs = Math.floor(diff / 1000) % 60;
-      document.getElementById("cd-days").textContent = days;
-      document.getElementById("cd-hours").textContent = pad(hours);
-      document.getElementById("cd-mins").textContent = pad(mins);
-      document.getElementById("cd-secs").textContent = pad(secs);
+      setDigit("cd-days", days);
+      setDigit("cd-hours", pad(hours));
+      setDigit("cd-mins", pad(mins));
+      setDigit("cd-secs", pad(secs));
     };
     tick();
     setInterval(tick, 1000);
@@ -96,6 +110,25 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }, { threshold: 0.1 });
     fadeEls.forEach((el) => fadeObserver.observe(el));
+
+    // (3) Pacote 23: entrada em cascata dos cartões — cada cartão surge
+    // com um pequeno atraso a mais que o anterior da mesma grade.
+    const staggerCards = document.querySelectorAll(".cards-3 .card, .events-grid .event-card, .ig-grid .ig-card");
+    staggerCards.forEach((el) => el.classList.add("stagger"));
+    const staggerObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const idx = Math.min(Array.from(el.parentElement.children).indexOf(el), 7);
+          el.style.transitionDelay = idx * 90 + "ms";
+          el.classList.add("visible");
+          staggerObserver.unobserve(el);
+          // Limpa o atraso depois da entrada, para não atrasar o hover
+          setTimeout(() => { el.style.transitionDelay = ""; }, 700 + idx * 90);
+        }
+      });
+    }, { threshold: 0.15 });
+    staggerCards.forEach((el) => staggerObserver.observe(el));
 
     // Números do "LAFIM em números" contam de 0 até o valor real
     const counters = document.querySelectorAll(".stat-item strong[data-count]");
