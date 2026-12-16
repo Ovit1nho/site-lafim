@@ -1277,3 +1277,66 @@ html, body { overflow-x: clip; }
 @media (max-width: 750px) {
   .pomo-focus-time { font-size: 3.5rem; }
 }
+
+/* ---------- Pacote 23: animações na home ---------- */
+
+/* Rolagem suave (só para quem não desliga animações) */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Transição base dos cartões (cascata + hover usam a mesma) */
+.event-card, .ig-card, .cards-3 .card {
+  transition: opacity .5s ease, transform .3s ease, box-shadow .3s ease, border-color .25s ease;
+}
+
+/* (3) Entrada em cascata dos cartões — o JS marca .stagger e .visible
+   com atraso crescente por posição na grade. */
+.stagger { opacity: 0; transform: translateY(14px); }
+.stagger.visible { opacity: 1; transform: none; }
+
+/* (1) Cartões com vida no hover — zoom da foto + levantamento.
+   Só em dispositivos com mouse; no celular não muda nada.
+   (Depois das regras de .stagger para o hover vencer o transform.) */
+.event-card img, .ig-card img { transition: transform .35s ease; }
+
+@media (hover: hover) {
+  .event-card:hover, .ig-card:hover, .cards-3 .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 50, 0, .14);
+  }
+  .event-card:hover img, .ig-card:hover img { transform: scale(1.05); }
+}
+
+/* (4) Seta "role para baixo" no banner */
+.hero-banner { position: relative; }
+
+.scroll-down {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(0, 50, 0, .45);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 50%;
+  animation: scroll-bob 2s ease-in-out infinite;
+}
+
+.scroll-down svg { width: 22px; height: 22px; }
+
+@keyframes scroll-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* Quem desliga animações no sistema: sem cascata, sem balanço da seta */
+@media (prefers-reduced-motion: reduce) {
+  .stagger { opacity: 1; transform: none; transition: none; }
+  .scroll-down { animation: none; }
+}
