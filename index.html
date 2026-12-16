@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LAFIM | Início</title>
   <meta name="description" content="Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada — Lorena, SP. Conhecimento que coloca você em movimento.">
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
 </head>
 <body id="topo">
@@ -325,7 +325,7 @@
 
 <section id="teste-se">
   <h2 class="section-title">Teste-se: aprenda brincando</h2>
-  <p class="section-desc">Três jeitos rápidos de testar o que você já sabe — direto aqui, sem sair da página.</p>
+  <p class="section-desc">Um quiz rápido para descobrir qual área da fisio combina com você.</p>
 
   <div class="quiz-box" id="quiz-areas">
     <h3>Qual área da fisio combina com você?</h3>
@@ -335,20 +335,6 @@
     <div class="quiz-opts" id="quiz-opts"></div>
     <div class="quiz-result" id="quiz-result" hidden></div>
   </div>
-
-  <h3 class="interativo-sub">Flashcards de anatomia</h3>
-  <p class="section-desc">Toque no cartão para virar. Depois marque se acertou — o placar fica salvo neste aparelho.</p>
-  <div class="flash-grid" id="flash-grid"></div>
-  <div class="flash-bar">
-    <span id="flash-score">Acertos: 0 · Erros: 0</span>
-    <button class="btn btn-outline" id="flash-shuffle" type="button">Embaralhar</button>
-    <button class="btn btn-outline" id="flash-reset" type="button">Zerar placar</button>
-  </div>
-
-  <h3 class="interativo-sub">Verdadeiro ou mito?</h3>
-  <p class="section-desc">Cinco afirmações que todo mundo ouve por aí. Você acerta quantas?</p>
-  <div id="mito-list"></div>
-  <p class="mito-score" id="mito-score" hidden></p>
 </section>
 
 <section id="instagram">
@@ -400,57 +386,14 @@
     </div>
     <a class="btn btn-primary" href="arquivos/resumo-lesoes-esportivas.pdf" download>Baixar o resumo (PDF)</a>
   </div>
-  <p class="section-desc freebie-note">Sem cadastro, sem e-mail — é só baixar. O próximo resumo será sobre disfunções da coluna vertebral.</p>
+  <p class="section-desc freebie-note">O próximo resumo será sobre disfunções da coluna vertebral.</p>
 </section>
 
-<section id="ferramentas">
-  <h2 class="section-title">Ferramentas pra você</h2>
-  <p class="section-desc">Calculadoras rápidas e um timer de estudos — tudo calculado no seu aparelho, sem enviar nada pra lugar nenhum.</p>
-  <div class="tools-grid">
-    <div class="tool-card">
-      <h3>IMC</h3>
-      <p class="tool-desc">Índice de massa corporal, a partir do peso e da altura.</p>
-      <label>Peso (kg)
-        <input id="imc-peso" type="number" min="1" step="0.1" inputmode="decimal" placeholder="ex.: 70">
-      </label>
-      <label>Altura (m)
-        <input id="imc-altura" type="number" min="0.5" step="0.01" inputmode="decimal" placeholder="ex.: 1,75">
-      </label>
-      <button class="btn btn-primary" id="imc-btn" type="button">Calcular</button>
-      <p class="tool-result" id="imc-result" hidden></p>
-      <p class="tool-note">O IMC é um indicador geral, não um diagnóstico.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Frequência cardíaca alvo</h3>
-      <p class="tool-desc">Zona de treino moderada a intensa (método de Karvonen).</p>
-      <label>Idade (anos)
-        <input id="fc-idade" type="number" min="10" max="100" inputmode="numeric" placeholder="ex.: 21">
-      </label>
-      <label>FC de repouso (bpm)
-        <input id="fc-repouso" type="number" min="30" max="120" inputmode="numeric" placeholder="ex.: 62">
-      </label>
-      <button class="btn btn-primary" id="fc-btn" type="button">Calcular</button>
-      <p class="tool-result" id="fc-result" hidden></p>
-      <p class="tool-note">Estimativa: FC máxima = 208 − 0,7 × idade.</p>
-    </div>
-    <div class="tool-card">
-      <h3>Horas complementares</h3>
-      <p class="tool-desc">Quanto falta para bater a sua meta de horas.</p>
-      <label>Horas que você já tem
-        <input id="horas-feitas" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 214">
-      </label>
-      <label>Sua meta (horas)
-        <input id="horas-meta" type="number" min="1" step="1" inputmode="numeric" placeholder="ex.: 300">
-      </label>
-      <button class="btn btn-primary" id="horas-btn" type="button">Calcular</button>
-      <p class="tool-result" id="horas-result" hidden></p>
-      <div class="horas-bar" id="horas-bar" hidden><span id="horas-fill"></span></div>
-    </div>
-  </div>
-
+<section id="pomodoro">
+  <h2 class="section-title">Pomodoro de estudos</h2>
+  <p class="section-desc">25 minutos de foco, 5 de pausa.</p>
   <div class="pomodoro-card">
-    <h3>Pomodoro de estudos</h3>
-    <p class="tool-desc">25 minutos de foco, 5 de pausa. Deixe a aba aberta enquanto estuda.</p>
+    <p class="pomo-desc">Ao iniciar, a tela fica branca com só a contagem no centro. Pausar ou reiniciar volta tudo ao normal.</p>
     <p class="pomo-time" id="pomo-time">25:00</p>
     <p class="pomo-mode" id="pomo-mode">Foco</p>
     <div class="pomo-btns">
@@ -459,6 +402,16 @@
       <button class="btn btn-outline" id="pomo-switch" type="button">Ir para a pausa (5 min)</button>
     </div>
     <p class="pomo-cycles" id="pomo-cycles">Ciclos de foco concluídos: 0</p>
+  </div>
+  <div class="pomo-focus" id="pomo-focus" hidden>
+    <div class="pomo-focus-inner">
+      <p class="pomo-focus-mode" id="pomo-focus-mode">Foco</p>
+      <p class="pomo-focus-time" id="pomo-focus-time">25:00</p>
+      <div class="pomo-btns">
+        <button class="btn btn-primary" id="pomo-focus-pause" type="button">Pausar</button>
+        <button class="btn btn-outline" id="pomo-focus-reset" type="button">Reiniciar</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -565,6 +518,6 @@
     <a class="back-to-top" href="#topo">Voltar ao topo &uarr;</a>
   </div>
 </footer>
-<script src="js/main.js?v=6"></script>
+<script src="js/main.js?v=7"></script>
 </body>
 </html>
