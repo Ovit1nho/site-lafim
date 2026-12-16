@@ -847,10 +847,14 @@ body {
 
 .hero-banner img {
   width: 100%;
-  height: 115%;
+  height: 160%;
   object-fit: cover;
   display: block;
   will-change: transform;
+  /* Posição de descanso: a imagem começa deslocada para cima de forma
+     que o brasão + "LAFIM" (que ficam no meio da arte) caiam no centro
+     do banner. O JS move a partir daqui ao rolar; sem JS, fica assim. */
+  transform: translateY(-15.625%);
 }
 
 .quem-somos-row {

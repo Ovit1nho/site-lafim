@@ -127,10 +127,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Parallax do banner — a imagem desliza mais devagar que a página,
-  // como no banner do site antigo. A imagem tem 115% da altura do
-  // banner: começa deslocada 15% para cima e desce até alinhar no topo
-  // enquanto o banner sai da tela, sem nunca mostrar fundo vazio.
-  // Respeita quem desliga animações no sistema (prefers-reduced-motion).
+  // como no banner do site antigo. A imagem tem 160% da altura do
+  // banner e começa deslocada 25% para cima: nessa posição o brasão +
+  // "LAFIM" (que ficam no meio da arte) caem exatamente no centro do
+  // banner. Ao rolar, a imagem desce até alinhar no topo enquanto o
+  // banner sai da tela — ela desliza a 0,75× da rolagem, sem nunca
+  // mostrar fundo vazio. O CSS já deixa a imagem nessa posição de
+  // descanso, então sem JS ela continua centralizada. Respeita quem
+  // desliga animações no sistema (prefers-reduced-motion).
   const banner = document.querySelector(".hero-banner");
   const bannerImg = banner ? banner.querySelector("img") : null;
   if (!reduceMotion && banner && bannerImg) {
@@ -139,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ticking = false;
       const h = banner.offsetHeight;
       const progress = Math.min(Math.max(window.scrollY / h, 0), 1);
-      const shift = -0.15 * h + 0.15 * h * progress;
+      const shift = -0.25 * h + 0.25 * h * progress;
       bannerImg.style.transform = "translateY(" + shift.toFixed(1) + "px)";
     };
     const requestParallax = () => {
