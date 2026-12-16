@@ -125,3 +125,30 @@ document.addEventListener("DOMContentLoaded", () => {
       countObserver.observe(el);
     });
   }
+
+  // Parallax do banner — a imagem desliza mais devagar que a página,
+  // como no banner do site antigo. A imagem tem 115% da altura do
+  // banner: começa deslocada 15% para cima e desce até alinhar no topo
+  // enquanto o banner sai da tela, sem nunca mostrar fundo vazio.
+  // Respeita quem desliga animações no sistema (prefers-reduced-motion).
+  const banner = document.querySelector(".hero-banner");
+  const bannerImg = banner ? banner.querySelector("img") : null;
+  if (!reduceMotion && banner && bannerImg) {
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      const h = banner.offsetHeight;
+      const progress = Math.min(Math.max(window.scrollY / h, 0), 1);
+      const shift = -0.15 * h + 0.15 * h * progress;
+      bannerImg.style.transform = "translateY(" + shift.toFixed(1) + "px)";
+    };
+    const requestParallax = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    };
+    updateParallax();
+    window.addEventListener("scroll", requestParallax, { passive: true });
+    window.addEventListener("resize", requestParallax);
+  }

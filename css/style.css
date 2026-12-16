@@ -840,11 +840,17 @@ body {
 }
 
 /* ---------- Banner grande + Quem somos com foto ---------- */
+.hero-banner {
+  overflow: hidden;
+  height: min(78vh, 640px);
+}
+
 .hero-banner img {
   width: 100%;
-  height: min(78vh, 640px);
+  height: 115%;
   object-fit: cover;
   display: block;
+  will-change: transform;
 }
 
 .quem-somos-row {
@@ -879,7 +885,7 @@ body {
 }
 
 @media (max-width: 750px) {
-  .hero-banner img { height: 52vh; }
+  .hero-banner { height: 52vh; }
   .quem-somos-row { flex-direction: column; align-items: stretch; }
   .quem-somos-foto { flex: none; width: 100%; }
   .serra-row { flex-direction: column; align-items: stretch; }
@@ -888,7 +894,7 @@ body {
 
 /* ---------- Pacote 02:13 — banner, hero branco, gap mobile, animações ---------- */
 /* Banner um pouco mais alto no computador */
-.hero-banner img { height: min(84vh, 700px); }
+.hero-banner { height: min(84vh, 700px); }
 
 /* Hero da home em cartão branco */
 .hero-home {
@@ -975,7 +981,7 @@ body {
 @media (max-width: 750px) {
   /* Banner volta ao tamanho anterior no celular (a regra de 84vh do
      computador estava valendo no celular por vir depois no arquivo) */
-  .hero-banner img { height: 52vh; }
+  .hero-banner { height: 52vh; }
   /* Um tiquinho mais de respiro entre eventos no celular */
   .event { padding: 32px 0; }
 }
