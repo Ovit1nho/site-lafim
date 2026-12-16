@@ -1409,3 +1409,24 @@ html, body { overflow-x: clip; }
   .tools-grid { grid-template-columns: 1fr; }
   .pomo-time { font-size: 2.5rem; }
 }
+
+/* ---------- Correções do Pacote 22 ---------- */
+/* O botão outline é branco (para fundo escuro); nas seções claras ele usa verde */
+.quiz-result .btn-outline,
+.flash-bar .btn-outline,
+.pomo-btns .btn-outline {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.quiz-result .btn-outline:hover,
+.flash-bar .btn-outline:hover,
+.pomo-btns .btn-outline:hover {
+  background: var(--green);
+  color: white;
+}
+
+/* Grade do Instagram: cartões com a mesma altura, data alinhada embaixo */
+.ig-card { display: flex; flex-direction: column; }
+.ig-cap { min-height: 2.4em; }
+.ig-date { margin-top: auto; }
