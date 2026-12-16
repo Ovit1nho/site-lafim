@@ -1415,8 +1415,8 @@ html, body { overflow-x: clip; }
 .quiz-result .btn-outline,
 .flash-bar .btn-outline,
 .pomo-btns .btn-outline {
-  color: var(--green);
-  border-color: var(--green);
+  color: var(--green) !important;
+  border-color: var(--green) !important;
 }
 
 .quiz-result .btn-outline:hover,
@@ -1428,5 +1428,5 @@ html, body { overflow-x: clip; }
 
 /* Grade do Instagram: cartões com a mesma altura, data alinhada embaixo */
 .ig-card { display: flex; flex-direction: column; }
-.ig-cap { min-height: 2.4em; }
+.ig-cap { line-height: 1.3; min-height: 2.6em; }
 .ig-date { margin-top: auto; }
