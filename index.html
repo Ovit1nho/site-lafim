@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LAFIM | Início</title>
   <meta name="description" content="Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada — Lorena, SP. Conhecimento que coloca você em movimento.">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
 </head>
 <body id="topo">
@@ -403,6 +403,65 @@
   <p class="section-desc freebie-note">Sem cadastro, sem e-mail — é só baixar. O próximo resumo será sobre disfunções da coluna vertebral.</p>
 </section>
 
+<section id="ferramentas">
+  <h2 class="section-title">Ferramentas pra você</h2>
+  <p class="section-desc">Calculadoras rápidas e um timer de estudos — tudo calculado no seu aparelho, sem enviar nada pra lugar nenhum.</p>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <h3>IMC</h3>
+      <p class="tool-desc">Índice de massa corporal, a partir do peso e da altura.</p>
+      <label>Peso (kg)
+        <input id="imc-peso" type="number" min="1" step="0.1" inputmode="decimal" placeholder="ex.: 70">
+      </label>
+      <label>Altura (m)
+        <input id="imc-altura" type="number" min="0.5" step="0.01" inputmode="decimal" placeholder="ex.: 1,75">
+      </label>
+      <button class="btn btn-primary" id="imc-btn" type="button">Calcular</button>
+      <p class="tool-result" id="imc-result" hidden></p>
+      <p class="tool-note">O IMC é um indicador geral, não um diagnóstico.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Frequência cardíaca alvo</h3>
+      <p class="tool-desc">Zona de treino moderada a intensa (método de Karvonen).</p>
+      <label>Idade (anos)
+        <input id="fc-idade" type="number" min="10" max="100" inputmode="numeric" placeholder="ex.: 21">
+      </label>
+      <label>FC de repouso (bpm)
+        <input id="fc-repouso" type="number" min="30" max="120" inputmode="numeric" placeholder="ex.: 62">
+      </label>
+      <button class="btn btn-primary" id="fc-btn" type="button">Calcular</button>
+      <p class="tool-result" id="fc-result" hidden></p>
+      <p class="tool-note">Estimativa: FC máxima = 208 − 0,7 × idade.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Horas complementares</h3>
+      <p class="tool-desc">Quanto falta para bater a sua meta de horas.</p>
+      <label>Horas que você já tem
+        <input id="horas-feitas" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 214">
+      </label>
+      <label>Sua meta (horas)
+        <input id="horas-meta" type="number" min="1" step="1" inputmode="numeric" placeholder="ex.: 300">
+      </label>
+      <button class="btn btn-primary" id="horas-btn" type="button">Calcular</button>
+      <p class="tool-result" id="horas-result" hidden></p>
+      <div class="horas-bar" id="horas-bar" hidden><span id="horas-fill"></span></div>
+    </div>
+  </div>
+
+  <div class="pomodoro-card">
+    <h3>Pomodoro de estudos</h3>
+    <p class="tool-desc">25 minutos de foco, 5 de pausa. Deixe a aba aberta enquanto estuda.</p>
+    <p class="pomo-time" id="pomo-time">25:00</p>
+    <p class="pomo-mode" id="pomo-mode">Foco</p>
+    <div class="pomo-btns">
+      <button class="btn btn-primary" id="pomo-start" type="button">Iniciar</button>
+      <button class="btn btn-outline" id="pomo-reset" type="button">Reiniciar</button>
+      <button class="btn btn-outline" id="pomo-switch" type="button">Ir para a pausa (5 min)</button>
+    </div>
+    <p class="pomo-cycles" id="pomo-cycles">Ciclos de foco concluídos: 0</p>
+  </div>
+</section>
+
 <section>
   <h2 class="section-title">LAFIM em n&uacute;meros</h2>
   <p class="section-desc">Um pouco da nossa trajet&oacute;ria at&eacute; aqui.</p>
@@ -506,6 +565,6 @@
     <a class="back-to-top" href="#topo">Voltar ao topo &uarr;</a>
   </div>
 </footer>
-<script src="js/main.js?v=5"></script>
+<script src="js/main.js?v=6"></script>
 </body>
 </html>
