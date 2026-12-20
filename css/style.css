@@ -107,12 +107,28 @@ a:hover { color: var(--teal); }
 .menu-toggle {
   display: none;
   background: none;
-  border: 1px solid #4a5a4d;
+  border: 1px solid var(--teal);
   color: white;
   font-size: 20px;
-  border-radius: 8px;
-  padding: 6px 12px;
+  line-height: 1;
+  border-radius: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
   cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+
+.menu-toggle:hover { background: rgba(255,255,255,.1); }
+
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.menu-toggle[aria-expanded="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
 }
 
 /* ---------- Hero ---------- */
@@ -182,13 +198,13 @@ a:hover { color: var(--teal); }
 }
 
 .btn-primary {
-  background: var(--teal);
+  background: var(--teal-dark);
   color: white;
-  box-shadow: 0 4px 14px rgba(31,122,104,.35);
+  box-shadow: 0 4px 12px rgba(21,94,79,.35);
 }
 
 .btn-primary:hover {
-  background: var(--teal-dark);
+  background: var(--green);
   transform: translateY(-1px);
 }
 
@@ -498,8 +514,12 @@ a:hover { color: var(--teal); }
 @media (max-width: 750px) {
   .menu-toggle { display: block; }
 
+  /* Menu mobile desliza para baixo em vez de apenas aparecer: fica
+     sempre renderizado, mas recolhido (altura zero + invisível), e a
+     classe .open expande com transição. O visibility com atraso faz o
+     menu continuar visível durante o fechamento e sumir só no fim. */
   .nav-links {
-    display: none;
+    display: flex;
     position: absolute;
     top: 100%;
     left: 0;
@@ -507,13 +527,37 @@ a:hover { color: var(--teal); }
     background: var(--charcoal);
     flex-direction: column;
     align-items: stretch;
-    padding: 10px 20px 16px;
+    gap: 2px;
+    padding: 0 20px;
     border-bottom: 3px solid var(--teal);
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 14px 28px rgba(0,0,0,.35);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    transition: max-height .35s ease, opacity .3s ease, transform .35s ease,
+      padding .35s ease, visibility 0s linear .35s;
   }
 
-  .nav-links.open { display: flex; }
+  .nav-links.open {
+    max-height: 520px;
+    opacity: 1;
+    transform: translateY(0);
+    padding: 10px 20px 16px;
+    visibility: visible;
+    transition: max-height .35s ease, opacity .3s ease, transform .35s ease,
+      padding .35s ease, visibility 0s linear 0s;
+  }
 
-  .nav-links a { padding: 12px 10px; }
+  .nav-links a { padding: 12px 12px; }
+
+  .nav-links a.active { background: rgba(31,122,104,.45); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-links, .nav-links.open { transition: none; }
+  }
 
   .steps { grid-template-columns: 1fr; }
 
@@ -830,7 +874,7 @@ a:hover { color: var(--teal); }
 }
 
 .faq-plus {
-  color: var(--teal);
+  color: var(--teal-dark);
   font-size: 22px;
   font-weight: bold;
   flex: 0 0 auto;
@@ -954,6 +998,11 @@ a:hover { color: var(--teal); }
   background: var(--green);
   color: white;
 }
+
+/* Páginas internas (Temas, Cronograma): mesmo cartão branco do hero da
+   home, sem botões — o parágrafo não precisa da margem inferior que
+   separa o texto dos botões na home. */
+.hero-home.hero-page p { margin-bottom: 0; }
 
 /* Fade-in ao rolar a página */
 .fade-in {
@@ -1603,7 +1652,7 @@ a.topic-card .topic-link { display: block; }
   font-weight: 600;
   cursor: pointer;
 }
-.install-install { border: none; background: var(--teal); color: #fff; }
+.install-install { border: none; background: var(--teal-dark); color: #fff; }
 .install-dismiss { border: 1px solid var(--border); background: #fff; color: var(--text); }
 @media (max-width: 480px) {
   .install-banner { left: 12px; right: 12px; bottom: 80px; }
@@ -1708,7 +1757,7 @@ a.topic-card .topic-link { display: block; }
   font-weight: 600;
   cursor: pointer;
 }
-.admin-tab.active { background: var(--teal); color: #fff; }
+.admin-tab.active { background: var(--teal-dark); color: #fff; }
 .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
 .admin-actions .btn { margin: 0; }
 .admin-row {
@@ -1778,8 +1827,8 @@ a.topic-card .topic-link { display: block; }
   background: var(--mint);
   color: var(--teal-dark);
 }
-.admin-page .btn-primary { background: var(--teal); color: #fff; }
-.admin-page .btn-primary:hover { background: var(--teal-dark); }
+.admin-page .btn-primary { background: var(--teal-dark); color: #fff; }
+.admin-page .btn-primary:hover { background: var(--green); }
 .admin-page .btn-small {
   min-height: 40px;
   padding: 10px 16px;
