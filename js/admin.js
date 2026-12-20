@@ -142,7 +142,7 @@
         // Exclusão em dois passos: o primeiro clique só pede confirmação.
         if (!delBtn.getAttribute("data-confirm")) {
           delBtn.setAttribute("data-confirm", "1");
-          delBtn.textContent = "Confirmar exclusão?";
+          delBtn.textContent = "Confirmar?";
           setTimeout(function () {
             delBtn.removeAttribute("data-confirm");
             delBtn.textContent = "Excluir";
