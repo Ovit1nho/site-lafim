@@ -1823,3 +1823,17 @@ a.topic-card .topic-link { display: block; }
   .nav-admin a { color: #d7e5dd; }
   .footer-bottom .admin-link { display: none; }
 }
+
+/* Atlas 3D — página atlas.html com o visualizador em iframe */
+.atlas-page .atlas-frame {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  min-height: 520px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #090e13;
+}
+@media (max-width: 750px) {
+  .atlas-page .atlas-frame { height: 70vh; min-height: 420px; }
+}
