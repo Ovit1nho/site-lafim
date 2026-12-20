@@ -85,7 +85,7 @@ a:hover { color: var(--teal); }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -207,13 +207,20 @@ a:hover { color: var(--teal); }
 }
 
 /* ---------- Botões ---------- */
+/* Pacote 30 — legibilidade: 14px em caixa-alta era pequeno demais
+   (o texto do botão ficava menor que o corpo de 16px) e o fundo
+   teal #155E4F, com sombra difusa e sem borda, parecia "apagado"
+   no celular — ainda mais com o CSS antigo em cache (ver sw.js).
+   15px alinha com o .btn do admin; o fundo vira o verde-escuro
+   #003200 (14,42:1, já era a cor do hover) e a sombra fica mais
+   contida, para a borda do botão não se dissolver no branco. */
 .btn {
   display: inline-block;
   border: none;
   border-radius: 30px;
   padding: 14px 28px;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: .5px;
   text-transform: uppercase;
   cursor: pointer;
@@ -222,13 +229,13 @@ a:hover { color: var(--teal); }
 }
 
 .btn-primary {
-  background: var(--teal-dark);
+  background: var(--green);
   color: white;
-  box-shadow: 0 4px 12px rgba(21,94,79,.35);
+  box-shadow: 0 3px 10px rgba(0,50,0,.30);
 }
 
 .btn-primary:hover {
-  background: var(--green);
+  background: var(--forest);
   transform: translateY(-1px);
 }
 
@@ -551,7 +558,11 @@ a:hover { color: var(--teal); }
     background: var(--charcoal);
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    /* Pacote 30 — respiro da pílula do ativo: o gap de 2px era menor
+       que o padding vertical do link, então a pílula encostava nos
+       vizinhos (o link era inline e o padding não contava na altura
+       da linha). Gap de 12px dá ≥10px livres ao redor da pílula. */
+    gap: 12px;
     padding: 0 20px;
     border-bottom: 3px solid var(--teal);
     border-radius: 0 0 14px 14px;
@@ -594,7 +605,12 @@ a:hover { color: var(--teal); }
   .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
   .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
 
-  .nav-links a { padding: 12px 12px; }
+  /* Pacote 30 — link em bloco com largura do conteúdo: o padding
+     vertical passa a contar na altura do item (antes, inline, o
+     padding transbordava a linha e a pílula invadia os vizinhos) e
+     a pílula continua do tamanho do texto. Padding vertical 12px ->
+     10px: pílula de 48px para 44px de altura. */
+  .nav-links a { display: block; width: fit-content; padding: 10px 12px; }
 
   .nav-links a.active { background: var(--teal); }
 
@@ -1964,3 +1980,138 @@ a.topic-card .topic-link { display: block; }
 @media (max-width: 750px) {
   .calendar-embed { height: 520px; }
 }
+
+/* ---------- Pacote 30 — site mais dinâmico ---------- */
+/* Padrões inspirados nas 9 referências do Pacote 29, reescritos em
+   CSS/JS puro (nenhum código das referências foi copiado):
+   - anterior/próximo nos artigos: Inspora (painel lateral de
+     navegação entre entradas — o visitante nunca chega a um beco
+     sem saída);
+   - filtros por área com chips dentro da página: Inspora e
+     Land-book (filtros vivem na página, nunca no menu);
+   - micro-interação "Press": Bencho (escala leve ao pressionar,
+     100–150 ms, sem mudar cores);
+   - botão flutuante "voltar ao topo": padrão comum de navegação,
+     sem sobrepor o FAB de instalar o PWA (canto inferior direito). */
+
+/* Navegação anterior/próximo no fim dos artigos */
+.article-prevnext {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+}
+.prevnext-card {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-decoration: none;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.prevnext-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 50, 0, .12);
+  border-color: var(--teal);
+}
+.prevnext-card:active { transform: scale(.98); transition-duration: .12s; }
+.prevnext-next { grid-column: 2; text-align: right; }
+.prevnext-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+  margin-bottom: 4px;
+}
+.prevnext-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--green);
+}
+.article-prevnext + .article-nav { margin-top: 20px; }
+@media (max-width: 750px) {
+  .article-prevnext { grid-template-columns: 1fr; }
+  .prevnext-next { grid-column: auto; text-align: left; }
+}
+
+/* Botão flutuante "voltar ao topo" — canto inferior ESQUERDO, para
+   não sobrepor o FAB de instalar o PWA (inferior direito, 56 px)
+   nem o banner de instalação (parte inferior, a partir de 84 px). */
+.back-to-top-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+  z-index: 150;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  pointer-events: none;
+}
+.back-to-top-fab.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear 0s;
+  pointer-events: auto;
+}
+.back-to-top-fab:hover { background: var(--green); }
+.back-to-top-fab:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-fab { transition: none; }
+}
+
+/* Micro-interação "Press" (Bencho): escala leve ao pressionar, rápida
+   (100–150 ms), sem mudar cores. Vale para .btn e para os cartões
+   clicáveis (.topic-card). O hover continua como antes. */
+.btn:active { transform: scale(.97); transition-duration: .12s; }
+.topic-card:active { transform: scale(.98); transition-duration: .12s; }
+
+/* Filtros por área na página Temas (chips dentro da página) */
+.topic-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.filter-chip {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--teal-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background var(--menu-timing), color var(--menu-timing),
+    border-color var(--menu-timing), transform .12s ease;
+}
+.filter-chip:hover { border-color: var(--teal); }
+.filter-chip.is-active {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+.filter-chip:active { transform: scale(.97); }
+.filter-chip:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+.filter-count { opacity: .75; font-weight: 600; margin-left: 2px; }
+.topic-filter-result { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+/* [hidden] precisa de regra própria: o display:flex do .topic-card
+   venceria o display:none do navegador. */
+.topic-card[hidden] { display: none; }
