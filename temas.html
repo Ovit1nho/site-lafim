@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Temas e estudos | LAFIM</title>
   <meta name="description" content="Artigos e temas de fisioterapia produzidos pela LAFIM — Faculdade Serra Dourada de Lorena. Em destaque: Lesão do LCA, é possível prevenir?">
-  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="stylesheet" href="css/style.css?v=36">
   <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
   <link rel="manifest" href="/site-lafim/manifest.json">
   <meta name="theme-color" content="#013824">
@@ -47,8 +47,20 @@
 <main class="container">
   <section>
     <p class="section-desc">Artigos produzidos pela LAFIM, com base na literatura científica e em linguagem direta — para estudar, revisar e aplicar na prática.</p>
+    <div class="topic-filters" role="group" aria-label="Filtrar artigos por área">
+      <button type="button" class="filter-chip is-active" data-filter="todos" aria-pressed="true">Todos <span class="filter-count">13</span></button>
+      <button type="button" class="filter-chip" data-filter="fisioterapia-esportiva" aria-pressed="false">Fisioterapia Esportiva <span class="filter-count">3</span></button>
+      <button type="button" class="filter-chip" data-filter="musculoesqueletica" aria-pressed="false">Musculoesquelética <span class="filter-count">4</span></button>
+      <button type="button" class="filter-chip" data-filter="dor-cronica" aria-pressed="false">Dor crônica <span class="filter-count">1</span></button>
+      <button type="button" class="filter-chip" data-filter="neurofuncional" aria-pressed="false">Neurofuncional <span class="filter-count">1</span></button>
+      <button type="button" class="filter-chip" data-filter="terapia-intensiva" aria-pressed="false">Terapia Intensiva <span class="filter-count">1</span></button>
+      <button type="button" class="filter-chip" data-filter="respiratoria" aria-pressed="false">Respiratória <span class="filter-count">1</span></button>
+      <button type="button" class="filter-chip" data-filter="pediatria" aria-pressed="false">Pediatria <span class="filter-count">1</span></button>
+      <button type="button" class="filter-chip" data-filter="geriatria" aria-pressed="false">Geriatria <span class="filter-count">1</span></button>
+    </div>
+    <p class="topic-filter-result" aria-live="polite">Mostrando 13 de 13 artigos</p>
     <div class="topic-grid">
-      <a class="topic-card" href="temas/lesao-do-lca.html">
+      <a class="topic-card" data-area="fisioterapia-esportiva" href="temas/lesao-do-lca.html">
         <span class="topic-cover"><img src="imagens/temas/lca-capa.jpg" alt="Atleta segurando o joelho durante uma corrida"></span>
         <span class="topic-body">
           <span class="topic-tag">Fisioterapia Esportiva</span>
@@ -58,7 +70,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/lombalgia-caminhar.html">
+      <a class="topic-card" data-area="musculoesqueletica" href="temas/lombalgia-caminhar.html">
         <span class="topic-cover"><img src="imagens/temas/lombalgia-capa.jpg" alt="Mulher caminhando em uma trilha arborizada ao ar livre"></span>
         <span class="topic-body">
           <span class="topic-tag">Musculoesquelética</span>
@@ -68,7 +80,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/tendinopatia-carga.html">
+      <a class="topic-card" data-area="fisioterapia-esportiva" href="temas/tendinopatia-carga.html">
         <span class="topic-cover"><img src="imagens/temas/tendinopatia-capa.jpg" alt="Corredor segurando a parte de trás da perna, acima do calcanhar, em uma pista de atletismo"></span>
         <span class="topic-body">
           <span class="topic-tag">Fisioterapia Esportiva</span>
@@ -78,7 +90,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/dor-cronica-neurociencia.html">
+      <a class="topic-card" data-area="dor-cronica" href="temas/dor-cronica-neurociencia.html">
         <span class="topic-cover"><img src="imagens/temas/dor-cronica-capa.jpg" alt="Pessoa de costas segurando a região lombar, com destaque em vermelho indicando dor"></span>
         <span class="topic-body">
           <span class="topic-tag">Dor crônica</span>
@@ -88,7 +100,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/avc-neuroplasticidade.html">
+      <a class="topic-card" data-area="neurofuncional" href="temas/avc-neuroplasticidade.html">
         <span class="topic-cover"><img src="imagens/temas/avc-capa.jpg" alt="Paciente treinando a marcha entre barras paralelas com ajuda de fisioterapeuta"></span>
         <span class="topic-body">
           <span class="topic-tag">Neurofuncional</span>
@@ -98,7 +110,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/manguito-rotador.html">
+      <a class="topic-card" data-area="musculoesqueletica" href="temas/manguito-rotador.html">
         <span class="topic-cover"><img src="imagens/temas/manguito-capa.jpg" alt="Fisioterapeuta orientando exercício de ombro com faixa elástica"></span>
         <span class="topic-body">
           <span class="topic-tag">Musculoesquelética</span>
@@ -108,7 +120,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/osteoartrite-joelho.html">
+      <a class="topic-card" data-area="musculoesqueletica" href="temas/osteoartrite-joelho.html">
         <span class="topic-cover"><img src="imagens/temas/oa-joelho-capa.jpg" alt="Grupo de idosos caminhando em um parque ensolarado"></span>
         <span class="topic-body">
           <span class="topic-tag">Musculoesquelética</span>
@@ -118,7 +130,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/mobilizacao-precoce-uti.html">
+      <a class="topic-card" data-area="terapia-intensiva" href="temas/mobilizacao-precoce-uti.html">
         <span class="topic-cover"><img src="imagens/temas/uti-capa.jpg" alt="Duas fisioterapeutas ajudando um paciente em ventilação mecânica a sentar na beira do leito na UTI"></span>
         <span class="topic-body">
           <span class="topic-tag">Terapia Intensiva</span>
@@ -128,7 +140,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/dpoc-reabilitacao-pulmonar.html">
+      <a class="topic-card" data-area="respiratoria" href="temas/dpoc-reabilitacao-pulmonar.html">
         <span class="topic-cover"><img src="imagens/temas/dpoc-capa.jpg" alt="Paciente com oxigênio suplementar se exercitando sob supervisão em programa de reabilitação pulmonar"></span>
         <span class="topic-body">
           <span class="topic-tag">Respiratória</span>
@@ -138,7 +150,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/dtm-dor-mandibula.html">
+      <a class="topic-card" data-area="musculoesqueletica" href="temas/dtm-dor-mandibula.html">
         <span class="topic-cover"><img src="imagens/temas/dtm-capa.jpg" alt="Mulher segurando a mandíbula com expressão de dor"></span>
         <span class="topic-body">
           <span class="topic-tag">Musculoesquelética</span>
@@ -148,7 +160,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/paralisia-cerebral-bobath.html">
+      <a class="topic-card" data-area="pediatria" href="temas/paralisia-cerebral-bobath.html">
         <span class="topic-cover"><img src="imagens/temas/bobath-capa.jpg" alt="Sala de fisioterapia pediátrica com bolas, colchonetes e equipamentos de treino"></span>
         <span class="topic-body">
           <span class="topic-tag">Pediatria</span>
@@ -158,7 +170,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/concussao-esporte.html">
+      <a class="topic-card" data-area="fisioterapia-esportiva" href="temas/concussao-esporte.html">
         <span class="topic-cover"><img src="imagens/temas/concussao-capa.jpg" alt="Jogador de futebol segurando a cabeça após um choque em campo"></span>
         <span class="topic-body">
           <span class="topic-tag">Fisioterapia Esportiva</span>
@@ -168,7 +180,7 @@
           <span class="topic-link">Ler artigo &rarr;</span>
         </span>
       </a>
-      <a class="topic-card" href="temas/sarcopenia-quedas.html">
+      <a class="topic-card" data-area="geriatria" href="temas/sarcopenia-quedas.html">
         <span class="topic-cover"><img src="imagens/temas/sarcopenia-capa.jpg" alt="Idosa treinando equilíbrio sobre uma plataforma, com acompanhamento de uma fisioterapeuta"></span>
         <span class="topic-body">
           <span class="topic-tag">Geriatria</span>
@@ -220,6 +232,6 @@
     <a class="back-to-top" href="#topo">Voltar ao topo &uarr;</a>
   </div>
 </footer>
-<script src="js/main.js?v=13"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>
