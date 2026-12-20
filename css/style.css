@@ -1735,3 +1735,79 @@ a.topic-card .topic-link { display: block; }
   .admin-row-btns { width: 100%; }
   .admin-card { padding: 18px; }
 }
+
+/* Pacote Admin 2 — legibilidade e respiro dos botões do painel */
+/* Causa raiz: .btn-outline é branco sobre transparente, feito para
+   fundo escuro (herói/banner). No painel, de fundo branco, os botões
+   outline ficavam brancos sobre branco — ilegíveis. O mesmo defeito
+   já tinha aparecido no site e foi corrigido com override com escopo
+   (serra-links, hero-home, quiz-result). Aqui o escopo é .admin-page,
+   então nada muda fora do painel. */
+.admin-page .btn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  white-space: normal;
+  text-align: center;
+}
+.admin-page .btn-outline {
+  background: #fff;
+  color: var(--teal-dark);
+  border: 2px solid var(--teal-dark);
+}
+.admin-page .btn-outline:hover {
+  background: var(--mint);
+  color: var(--teal-dark);
+}
+.admin-page .btn-primary { background: var(--teal); color: #fff; }
+.admin-page .btn-primary:hover { background: var(--teal-dark); }
+.admin-page .btn-small {
+  min-height: 40px;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.admin-page .btn-danger {
+  background: #fff;
+  color: #7a1f1a !important;
+  border: 2px solid #7a1f1a !important;
+}
+.admin-page .btn-danger:hover { background: #fdecea; }
+.admin-page .btn-danger[data-confirm] {
+  background: #7a1f1a;
+  color: #fff !important;
+  border-color: #7a1f1a !important;
+}
+.admin-page .btn:focus-visible,
+.admin-tab:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+/* Respiro entre os grupos de botões: 6–8px era pouco, principalmente no toque. */
+.admin-topbar-btns { gap: 12px; }
+.admin-tabs { gap: 12px; }
+.admin-tab { padding: 12px 20px; min-height: 44px; }
+.admin-actions { gap: 12px; margin: 20px 0 12px; }
+.admin-row-btns { gap: 10px; }
+.admin-form-btns { gap: 12px; margin-top: 24px; }
+.admin-row { margin-bottom: 12px; }
+#login-form .btn-primary { margin-top: 16px; }
+#f-photos-2026 .btn { margin: 12px 0 16px; }
+#f-order { max-width: 140px; }
+/* Link "Acesso admin" no rodapé: um pouco mais legível, ainda discreto. */
+.admin-link { color: rgba(255, 255, 255, 0.75); }
+@media (max-width: 750px) {
+  .admin-tabs { flex-wrap: wrap; }
+  .admin-tab { flex: 1 1 auto; text-align: center; }
+  .admin-actions .btn,
+  .admin-form-btns .btn,
+  .admin-topbar-btns .btn { flex: 1 1 200px; }
+  .admin-row-btns .btn { flex: 1 1 auto; padding: 10px 8px; }
+  #login-form .btn-primary { width: 100%; }
+}
