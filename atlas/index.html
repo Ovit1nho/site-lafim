@@ -167,7 +167,7 @@ details.about a{color:var(--acc)}
   .views{margin-left:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}
   .views::-webkit-scrollbar{display:none}
   .views .chipbtn{padding:5px 10px;font-size:11.5px}
-  .panel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);left:10px!important;right:10px!important;width:auto!important;max-height:44vh;border-radius:14px}
+  .panel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);left:10px!important;right:10px!important;width:auto!important;max-height:38vh;border-radius:14px}
   .panel:not(.show){display:none}
   .tabs{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .tabs button{background:none;border:0;border-radius:999px;padding:7px 16px;font-size:13px;color:var(--mut);cursor:pointer}
@@ -197,7 +197,8 @@ details.about a{color:var(--acc)}
     <button class="chipbtn" id="spin" aria-pressed="false" data-i18n="spin">Girar</button>
     <button class="chipbtn" id="reset" data-i18n="reset">Restablecer</button>
     <button class="chipbtn" id="lang" aria-label="Idioma" data-i18n-attr="aria-label:langLabel"></button>
-    <a class="chipbtn" href="../index.html" style="text-decoration:none">← Voltar ao site</a>
+    <button class="chipbtn" id="fs" type="button" aria-label="Tela cheia">⛶ Tela cheia</button>
+    <a class="chipbtn" href="../index.html" target="_top" style="text-decoration:none">← Voltar ao site</a>
   </nav>
 </header>
 
@@ -248,5 +249,22 @@ details.about a{color:var(--acc)}
 <script src="models/teg.js"></script>
 <script src="models/lin.js"></script>
 <script src="app.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('fs');
+  if (!btn || !document.fullscreenEnabled) { if (btn) btn.style.display = 'none'; return; }
+  function sync() {
+    var on = !!document.fullscreenElement;
+    btn.textContent = on ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
+    else { document.documentElement.requestFullscreen().catch(function () {}); }
+  });
+  document.addEventListener('fullscreenchange', sync);
+  sync();
+})();
+</script>
 </body>
 </html>
