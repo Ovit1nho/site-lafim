@@ -10,19 +10,33 @@ if ("serviceWorker" in navigator) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Menu mobile
+  // Menu mobile — abre/fecha com o menu deslizando (a animação está no
+  // CSS, na transição de .nav-links); o ícone vira × quando aberto.
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".nav-links");
   if (toggle && nav) {
+    const setMenu = (open) => {
+      nav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      toggle.textContent = open ? "✕" : "☰";
+    };
     toggle.addEventListener("click", () => {
-      nav.classList.toggle("open");
-      toggle.setAttribute(
-        "aria-expanded",
-        nav.classList.contains("open") ? "true" : "false"
-      );
+      setMenu(!nav.classList.contains("open"));
     });
     nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => nav.classList.remove("open"));
+      link.addEventListener("click", () => setMenu(false));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setMenu(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (
+        nav.classList.contains("open") &&
+        !event.target.closest(".site-header")
+      ) {
+        setMenu(false);
+      }
     });
   }
 
