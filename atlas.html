@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Atlas | LAFIM</title>
   <meta name="description" content="Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada — Lorena, SP. Conhecimento que coloca você em movimento.">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
   <link rel="manifest" href="/site-lafim/manifest.json">
   <meta name="theme-color" content="#013824">
@@ -43,7 +43,8 @@
   <h1 class="section-title">Atlas 3D do corpo humano</h1>
   <p class="lead">Gire, aproxime e clique em qualquer estrutura do corpo para ver seu nome e sua ficha. Use os botões de camada para retirar a pele, os músculos e ver o que está por dentro.</p>
   <p class="admin-note">O modelo pode demorar alguns segundos para carregar na primeira vez. As fichas em português cobrem as principais estruturas; as demais aparecem em espanhol por enquanto.</p>
-  <iframe class="atlas-frame" src="atlas/index.html" title="Atlas 3D do corpo humano" loading="lazy"></iframe>
+  <p><button class="btn btn-primary" id="atlas-fullscreen" type="button">⛶ Ver em tela cheia</button></p>
+  <iframe class="atlas-frame" id="atlas-viewer" src="atlas/index.html" title="Atlas 3D do corpo humano" loading="lazy" allowfullscreen></iframe>
   <section class="admin-card">
     <h2>Créditos</h2>
     <p class="admin-note">Modelo 3D: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a> © Database Center for Life Science (DBCLS), licenciado sob CC BY-SA 2.1 Japão; adaptação sob CC BY-SA 4.0. Visualizador: projeto <a href="https://github.com/niuxito/human-body" target="_blank" rel="noopener">niuxito/human-body</a> (código MIT, malhas e fichas CC BY-SA 4.0). Tradução para o português feita pela LAFIM a partir dos originais em espanhol; as fichas não foram revisadas por especialistas.</p>
@@ -92,5 +93,16 @@
 </footer>
 <script src="js/firebase-config.js"></script>
 <script src="js/main.js?v=12"></script>
+<script>
+(function () {
+  var btn = document.getElementById('atlas-fullscreen');
+  var frame = document.getElementById('atlas-viewer');
+  if (!btn || !frame || !document.fullscreenEnabled) { if (btn) btn.style.display = 'none'; return; }
+  btn.addEventListener('click', function () {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
+    else { frame.requestFullscreen().catch(function () {}); }
+  });
+})();
+</script>
 </body>
 </html>
