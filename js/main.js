@@ -462,9 +462,10 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 
 // Pacote 27 — instalação do PWA: botão flutuante + banner
-// O navegador só abre a janela de instalação depois de um toque do
-// usuário, por isso o banner oferece o botão Instalar em vez de um
-// pop-up automático no carregamento.
+// O botão e o banner aparecem mesmo sem o evento de instalação do
+// navegador (que nem sempre dispara, ex.: navegador embutido de outro
+// app, Firefox, ambiente automatizado); sem ele, o toque mostra o
+// passo a passo manual em vez da janela nativa.
 (() => {
   const isStandalone =
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -472,6 +473,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (isStandalone) return; // já instalado, nada a oferecer
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
   const DISMISS_KEY = "lafim-install-dismissed";
   const SHOWN_KEY = "lafim-install-banner-shown";
   const DAY = 24 * 60 * 60 * 1000;
@@ -480,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try { return localStorage.getItem(key); } catch { return null; }
   }
   function storeSet(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* sem armazenamento, segue sem lembrar */ }
+    try { localStorage.setItem(key, value); } catch { /* segue sem lembrar */ }
   }
   function sessionGet(key) {
     try { return sessionStorage.getItem(key); } catch { return null; }
@@ -495,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let deferredPrompt = null;
 
   const fab = document.createElement("button");
-  fab.className = "install-fab";
+  fab.className = "install-fab show";
   fab.setAttribute("aria-label", "Instalar o aplicativo da LAFIM");
   fab.innerHTML = '<img src="/site-lafim/imagens/icones/icon-192.png" alt="">';
   document.body.appendChild(fab);
@@ -515,6 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const installBtn = banner.querySelector(".install-install");
   const dismissBtn = banner.querySelector(".install-dismiss");
+  const bannerText = banner.querySelector("p");
 
   function hideBanner() { banner.classList.remove("show"); }
   function dismiss() {
@@ -528,6 +531,12 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => banner.classList.add("show"), 4000);
   }
 
+  function manualInstructions() {
+    if (isIOS) return "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”.";
+    if (isAndroid) return "No Chrome, toque nos três pontos e em “Instalar aplicativo”.";
+    return "No Chrome, toque no ícone de instalar na barra de endereço ou no menu ⋮ e em “Instalar”.";
+  }
+
   async function install() {
     if (deferredPrompt) {
       deferredPrompt.prompt();
@@ -539,13 +548,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       return;
     }
-    if (isIOS) {
-      // iPhone não tem instalação automática: mostra o passo a passo
-      banner.querySelector("p").textContent =
-        "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.";
-      installBtn.style.display = "none";
-      banner.classList.add("show");
-    }
+    // Sem o evento do navegador: mostra o passo a passo manual
+    bannerText.textContent = manualInstructions();
+    installBtn.style.display = "none";
+    banner.classList.add("show");
   }
 
   fab.addEventListener("click", install);
@@ -555,8 +561,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event;
-    fab.classList.add("show");
-    showBannerOnce();
   });
 
   window.addEventListener("appinstalled", () => {
@@ -565,9 +569,5 @@ document.addEventListener("DOMContentLoaded", () => {
     hideBanner();
   });
 
-  // iPhone: sem evento de instalação — o botão mostra o passo a passo
-  if (isIOS) {
-    fab.classList.add("show");
-    showBannerOnce();
-  }
+  showBannerOnce();
 })();
