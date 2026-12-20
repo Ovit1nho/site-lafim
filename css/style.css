@@ -1811,3 +1811,15 @@ a.topic-card .topic-link { display: block; }
   .admin-row-btns .btn { flex: 1 1 auto; padding: 10px 8px; }
   #login-form .btn-primary { width: 100%; }
 }
+
+/* Pacote Admin 3 — acesso admin no menu, e sessão com limite de inatividade */
+/* O menu de três barrinhas só existe até 750px: é ali que o link do
+   painel aparece, abaixo de "Em breve", como último item do menu.
+   No desktop não há menu hambúrguer, então o link do painel continua
+   no rodapé — e some do rodapé só no celular, para não duplicar. */
+.nav-admin { display: none; }
+@media (max-width: 750px) {
+  .nav-admin { display: block; }
+  .nav-admin a { color: #d7e5dd; }
+  .footer-bottom .admin-link { display: none; }
+}
