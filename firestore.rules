@@ -1,0 +1,22 @@
+// LAFIM — Pacote Admin 1: regras do Firestore.
+// Publicar no console do Firebase: Firestore Database > Regras.
+// Leitura pública: qualquer visitante do site lê os eventos.
+// Escrita só com login: apenas quem tem conta no Firebase Auth pode
+// criar, editar, ocultar ou excluir eventos. Não há cadastro público:
+// contas são criadas só no console do Firebase (Authentication >
+// Usuários > Adicionar usuário) — o admin.html tem só login, sem
+// formulário de cadastro.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /events2026/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /events2024_25/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel admin — Eventos | LAFIM</title>
+  <meta name="description" content="Painel administrativo da LAFIM para editar os eventos do site. Acesso restrito.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
+  <link rel="manifest" href="/site-lafim/manifest.json">
+  <meta name="theme-color" content="#013824">
+  <link rel="apple-touch-icon" href="/site-lafim/imagens/icones/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/events-seed.js"></script>
+</head>
+<body id="topo">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="imagens/logo-redonda.png" alt="Logo LAFIM">
+      <span class="brand-text">
+        <span class="logo">LAFIM<span>.</span></span>
+        <span class="tagline">Liga Acadêmica de Fisioterapia</span>
+      </span>
+    </a>
+    <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="https://ovit1nho.github.io/quiz-lafim/">Quiz</a></li>
+        <li><a href="temas.html">Temas</a></li>
+        <li><a href="cronograma.html">Cronograma</a></li>
+        <li><a href="em-breve.html">Em breve</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="container admin-page">
+  <h1 class="section-title">Painel admin — Eventos</h1>
+  <p class="section-desc">Edite os Eventos 2026 e os Eventos 2024/25 do site, sem mexer no código.</p>
+
+  <!-- Mostrado quando o Firebase ainda não foi configurado -->
+  <div class="admin-setup" id="admin-setup" hidden>
+    <h2>Firebase ainda não configurado</h2>
+    <p>Antes de usar o painel, falta criar o projeto no Firebase. É só uma vez:</p>
+    <ol>
+      <li>Acesse <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com a conta Google da LAFIM e crie um projeto (plano gratuito Spark, sem cartão).</li>
+      <li>No projeto, ative <strong>Firestore Database</strong> (modo de produção) e <strong>Authentication &gt; E-mail/senha</strong>.</li>
+      <li>Em Firestore &gt; Regras, cole o conteúdo do arquivo <code>firestore.rules</code> do repositório e publique.</li>
+      <li>Em Authentication &gt; Usuários, crie o primeiro usuário admin (e-mail + senha).</li>
+      <li>Em Configurações do projeto &gt; Seus apps, crie um app da Web e copie os valores para o arquivo <code>js/firebase-config.js</code>, no lugar do <code>null</code>.</li>
+      <li>Depois de configurar, entre aqui com o e-mail e a senha criados no passo 4 e use o botão <strong>Importar eventos atuais do site</strong> para copiar os eventos que já estão no site para o banco.</li>
+    </ol>
+    <p>Enquanto isso, o site continua funcionando normal com o conteúdo fixo.</p>
+  </div>
+
+  <!-- Login -->
+  <div class="admin-card" id="admin-login" hidden>
+    <h2>Entrar</h2>
+    <p class="admin-note">Acesso restrito a quem tem conta criada no Firebase. Não há cadastro público por aqui.</p>
+    <form id="login-form">
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" autocomplete="username" required>
+      <label for="login-password">Senha</label>
+      <input type="password" id="login-password" autocomplete="current-password" required>
+      <p class="admin-error" id="login-error" hidden></p>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <!-- Painel (depois do login) -->
+  <div id="admin-panel" hidden>
+    <div class="admin-topbar">
+      <p>Logado como <strong id="admin-user"></strong></p>
+      <div class="admin-topbar-btns">
+        <a class="btn btn-outline" href="index.html">Ver o site</a>
+        <button class="btn btn-outline" type="button" id="logout-btn">Sair</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="admin-tab active" data-collection="events2026">Eventos 2026</button>
+      <button type="button" class="admin-tab" data-collection="events2024_25">Eventos 2024/25</button>
+    </div>
+
+    <p class="admin-status" id="admin-status" hidden></p>
+
+    <div class="admin-actions">
+      <button class="btn btn-primary" type="button" id="add-btn">+ Adicionar evento</button>
+      <button class="btn btn-outline" type="button" id="import-btn">Importar eventos atuais do site</button>
+    </div>
+    <p class="admin-note">A importação só grava os eventos que já estão no site quando a coleção está vazia — ela nunca apaga nem duplica o que já existe no banco.</p>
+
+    <div id="admin-list"></div>
+
+    <!-- Formulário de adicionar / editar -->
+    <div class="admin-card" id="admin-form-card" hidden>
+      <h2 id="form-title">Adicionar evento</h2>
+      <form id="event-form">
+        <input type="hidden" id="f-id">
+        <label for="f-title">Título</label>
+        <input type="text" id="f-title" required>
+
+        <div id="f-desc-wrap">
+          <label for="f-description">Texto</label>
+          <textarea id="f-description" rows="5"></textarea>
+        </div>
+
+        <div id="f-photos-2026">
+          <label for="f-folder">Pasta de fotos (Eventos 2026)</label>
+          <select id="f-folder">
+            <option value="">— escolher pasta —</option>
+            <option value="asa">asa</option>
+            <option value="run-serra-dourada">run-serra-dourada</option>
+            <option value="roda-de-conversa">roda-de-conversa</option>
+            <option value="semana-academica">semana-academica</option>
+            <option value="capacitacao-recovery">capacitacao-recovery</option>
+            <option value="letape-campos">letape-campos</option>
+            <option value="letape-serra-negra">letape-serra-negra</option>
+          </select>
+          <button class="btn btn-outline" type="button" id="fill-photos-btn">Preencher fotos 1 a 10 dessa pasta</button>
+          <label for="f-photos">Fotos — um caminho por linha</label>
+          <textarea id="f-photos" rows="6" placeholder="imagens/eventos/asa/1.jpg"></textarea>
+        </div>
+
+        <div id="f-photo-2024" hidden>
+          <label for="f-photo">Foto (Eventos 2024/25)</label>
+          <select id="f-photo">
+            <option value="imagens/2024-25/letape-rio.jpg">L'Étape Rio — letape-rio.jpg</option>
+            <option value="imagens/2024-25/capacitacao-recovery.jpg">Capacitação em Recovery — capacitacao-recovery.jpg</option>
+            <option value="imagens/2024-25/setembro-amarelo.jpg">Setembro Amarelo — setembro-amarelo.jpg</option>
+            <option value="imagens/2024-25/fisio-week.jpg">I Fisio Week — fisio-week.jpg</option>
+            <option value="imagens/2024-25/visita-incor.jpg">Reunião InCor — visita-incor.jpg</option>
+            <option value="imagens/2024-25/recepcao-calouros.jpg">Recepção de calouros — recepcao-calouros.jpg</option>
+            <option value="imagens/2024-25/letape-cj.jpg">L'Étape CJ — letape-cj.jpg</option>
+            <option value="imagens/2024-25/reunioes-cientificas.jpg">Reuniões científicas — reunioes-cientificas.jpg</option>
+            <option value="imagens/2024-25/semana-academica.jpg">Semana Acadêmica — semana-academica.jpg</option>
+          </select>
+        </div>
+
+        <div id="f-video-wrap">
+          <label for="f-video">Vídeo do YouTube (opcional — só o código, ex.: EfUpDmqUiAg)</label>
+          <input type="text" id="f-video" placeholder="EfUpDmqUiAg">
+          <label for="f-video-title">Título do vídeo (opcional)</label>
+          <input type="text" id="f-video-title" placeholder="Recovery | L'Étape Campos do Jordão 2026 - LAFIM">
+        </div>
+
+        <label for="f-order">Ordem (1 aparece primeiro)</label>
+        <input type="number" id="f-order" min="1" step="1" value="1">
+
+        <label class="admin-check"><input type="checkbox" id="f-visible" checked> Visível no site</label>
+
+        <p class="admin-error" id="form-error" hidden></p>
+        <div class="admin-form-btns">
+          <button class="btn btn-primary" type="submit">Salvar</button>
+          <button class="btn btn-outline" type="button" id="form-cancel-btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo" href="index.html"><img src="imagens/logo-redonda.png" alt="Logotipo da LAFIM" width="52" height="52"><span class="logo">LAFIM<span>.</span></span></a>
+      <p>Liga Acad&ecirc;mica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada &mdash; Lorena, SP. Conhecimento que coloca voc&ecirc; em movimento.</p>
+      <a class="footer-social" href="https://www.instagram.com/lafim_sd/" target="_blank" rel="noopener" aria-label="Instagram da LAFIM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+    </div>
+    <nav class="footer-card" aria-label="Navegação do rodapé">
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="https://ovit1nho.github.io/quiz-lafim/">Fazer o quiz</a></li>
+        <li><a href="temas.html">Temas e estudos</a></li>
+        <li><a href="cronograma.html">Cronograma LAFIM</a></li>
+        <li><a href="em-breve.html">Loja LAFIM</a></li>
+      </ul>
+    </nav>
+    <div class="footer-card">
+      <h3>Conecte-se</h3>
+      <ul>
+        <li><a href="https://www.instagram.com/lafim_sd/">Instagram da LAFIM</a></li>
+        <li><a href="temas.html">Comunidade no WhatsApp</a></li>
+        <li><a href="https://serradouradalorena.com.br/">Faculdade Serra Dourada</a></li>
+      </ul>
+    </div>
+    <div class="footer-card footer-contact">
+      <h3>Contato</h3>
+      <address>
+        <a href="mailto:lafimserradourada24@gmail.com">lafimserradourada24@gmail.com</a>
+        <span>Faculdade Serra Dourada &mdash; Lorena, SP</span>
+      </address>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="copyright">&copy; <span data-year>2026</span> LAFIM &middot; Todos os direitos reservados.</p>
+    <a class="admin-link" href="admin.html">Acesso admin</a>
+    <a class="back-to-top" href="#topo">Voltar ao topo &uarr;</a>
+  </div>
+</footer>
+<script src="js/main.js?v=12"></script>
+<script src="js/admin.js?v=1"></script>
+</body>
+</html>
