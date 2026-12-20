@@ -26,6 +26,46 @@
   var currentCollection = "events2026";
   var currentDocs = [];
 
+  // ---------- Pacote Admin 3: sessão encerra após 10 min sem atividade ----------
+  // A última atividade fica guardada no navegador (localStorage), então
+  // vale mesmo se a aba for fechada e o painel for reaberto depois:
+  // se já passaram 10 minutos, o login é encerrado na hora. Qualquer
+  // clique, tecla, toque, rolagem ou digitação renova o tempo.
+  var INACTIVITY_LIMIT = 10 * 60 * 1000;
+  var LAST_ACTIVE_KEY = "lafim-admin-last-active";
+  var TIMEOUT_FLAG = "lafim-admin-timed-out";
+  var lastWrite = 0;
+  function storeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function storeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* segue sem lembrar */ } }
+  function storeRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* segue */ } }
+  function touchActivity() {
+    var now = Date.now();
+    if (now - lastWrite < 5000) return; // não grava a cada movimento do mouse
+    lastWrite = now;
+    storeSet(LAST_ACTIVE_KEY, String(now));
+  }
+  function inactivityElapsed() {
+    var last = Number(storeGet(LAST_ACTIVE_KEY) || 0);
+    return last ? Date.now() - last : 0;
+  }
+  function endSessionForInactivity() {
+    storeSet(TIMEOUT_FLAG, "1");
+    storeRemove(LAST_ACTIVE_KEY);
+    auth.signOut();
+  }
+  ["click", "keydown", "touchstart", "input", "change"].forEach(function (evt) {
+    document.addEventListener(evt, touchActivity, { passive: true });
+  });
+  ["mousemove", "scroll"].forEach(function (evt) {
+    document.addEventListener(evt, touchActivity, { passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && auth.currentUser && inactivityElapsed() > INACTIVITY_LIMIT) endSessionForInactivity();
+  });
+  setInterval(function () {
+    if (auth.currentUser && inactivityElapsed() > INACTIVITY_LIMIT) endSessionForInactivity();
+  }, 30000);
+
   function showStatus(msg, isError) {
     statusEl.hidden = false;
     statusEl.textContent = msg;
@@ -46,6 +86,11 @@
   // ---------- Login / logout ----------
   auth.onAuthStateChanged(function (user) {
     if (user) {
+      // Reabriu o painel depois de 10 min parado? Encerra na hora.
+      if (inactivityElapsed() > INACTIVITY_LIMIT) { endSessionForInactivity(); return; }
+      touchActivity();
+      var timeoutNote = document.getElementById("login-timeout-note");
+      if (timeoutNote) timeoutNote.hidden = true;
       loginEl.hidden = true;
       panelEl.hidden = false;
       document.getElementById("admin-user").textContent = user.email || "";
@@ -53,6 +98,12 @@
     } else {
       loginEl.hidden = false;
       panelEl.hidden = true;
+      var timedOut = storeGet(TIMEOUT_FLAG);
+      if (timedOut) {
+        storeRemove(TIMEOUT_FLAG);
+        var note = document.getElementById("login-timeout-note");
+        if (note) note.hidden = false;
+      }
     }
   });
 
@@ -72,6 +123,7 @@
   });
 
   document.getElementById("logout-btn").addEventListener("click", function () {
+    storeRemove(LAST_ACTIVE_KEY);
     auth.signOut();
   });
 
