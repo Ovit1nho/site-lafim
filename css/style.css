@@ -19,6 +19,9 @@
   --muted: #5b6b60;
   --border: #d9e5dc;
   --charcoal: #171a17;
+  /* Pacote 29 — um só timing para todo o menu (abrir, fechar, ativo,
+     stagger): 250 ms, na faixa de 150–250 ms das referências de motion. */
+  --menu-timing: .25s;
 }
 
 * { box-sizing: border-box; }
@@ -94,14 +97,35 @@ a:hover { color: var(--teal); }
   font-size: 15px;
   padding: 9px 13px;
   border-radius: 8px;
-  transition: .2s;
+  transition: background var(--menu-timing);
 }
 
 .nav-links a:hover { background: rgba(255,255,255,.1); }
 
+.nav-links a:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+/* Pacote 29 — item ativo com pílula sólida (não só cor de texto):
+   o ativo se reconhece de longe, no desktop e no mobile. */
 .nav-links a.active {
   font-weight: bold;
-  background: rgba(31,122,104,.35);
+  background: var(--teal);
+}
+
+/* Pacote 29 — selo discreto de novidade no item do menu. */
+.nav-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: var(--mint);
+  color: var(--green);
+  padding: 2px 6px;
+  border-radius: 20px;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 .menu-toggle {
@@ -116,7 +140,7 @@ a:hover { color: var(--teal); }
   min-height: 44px;
   padding: 8px 12px;
   cursor: pointer;
-  transition: background .2s, border-color .2s, transform .2s;
+  transition: background var(--menu-timing), border-color var(--menu-timing), transform var(--menu-timing);
 }
 
 .menu-toggle:hover { background: rgba(255,255,255,.1); }
@@ -537,8 +561,8 @@ a:hover { color: var(--teal); }
     opacity: 0;
     transform: translateY(-8px);
     visibility: hidden;
-    transition: max-height .35s ease, opacity .3s ease, transform .35s ease,
-      padding .35s ease, visibility 0s linear .35s;
+    transition: max-height var(--menu-timing) ease, opacity var(--menu-timing) ease, transform var(--menu-timing) ease,
+      padding var(--menu-timing) ease, visibility 0s linear var(--menu-timing);
   }
 
   .nav-links.open {
@@ -547,16 +571,35 @@ a:hover { color: var(--teal); }
     transform: translateY(0);
     padding: 10px 20px 16px;
     visibility: visible;
-    transition: max-height .35s ease, opacity .3s ease, transform .35s ease,
-      padding .35s ease, visibility 0s linear 0s;
+    transition: max-height var(--menu-timing) ease, opacity var(--menu-timing) ease, transform var(--menu-timing) ease,
+      padding var(--menu-timing) ease, visibility 0s linear 0s;
   }
+
+  /* Pacote 29 — stagger: os itens entram em sequência ao abrir o menu
+     (40 ms entre cada um), em vez de surgirem todos de uma vez. */
+  .nav-links li {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity var(--menu-timing) ease, transform var(--menu-timing) ease;
+  }
+
+  .nav-links.open li {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-links.open li:nth-child(2) { transition-delay: 40ms; }
+  .nav-links.open li:nth-child(3) { transition-delay: 80ms; }
+  .nav-links.open li:nth-child(4) { transition-delay: 120ms; }
+  .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
+  .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
 
   .nav-links a { padding: 12px 12px; }
 
-  .nav-links a.active { background: rgba(31,122,104,.45); }
+  .nav-links a.active { background: var(--teal); }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav-links, .nav-links.open { transition: none; }
+    .nav-links, .nav-links.open, .nav-links li { transition: none; }
   }
 
   .steps { grid-template-columns: 1fr; }
