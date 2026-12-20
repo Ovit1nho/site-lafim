@@ -1,5 +1,14 @@
 // LAFIM — interações do site
 
+// PWA — registra o service worker (instalação + offline)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/site-lafim/sw.js").catch(() => {
+      // sem service worker, o site continua funcionando normal
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // Menu mobile
   const toggle = document.querySelector(".menu-toggle");
