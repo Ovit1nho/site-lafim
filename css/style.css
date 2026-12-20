@@ -1,6 +1,9 @@
 /* LAFIM — identidade visual do site
    Verde-escuro #003200 · Verde-floresta #033820 · Teal #1F7A68
-   Menta #E8F1F0 · Branco · Texto #212121 */
+   Menta #E8F1F0 · Branco · Texto #212121
+   Exceções intencionais: vermelhos semânticos de erro (#7a1f1a,
+   #fdecea, #f5c6c0) só no admin; o visualizador do Atlas usa paleta
+   escura própria com acento #3fb89e; offline.html não tem header/footer. */
 
 :root {
   --green: #003200;
@@ -11,10 +14,10 @@
   --teal-bright: #3fb89e;
   --mint: #e8f1f0;
   --bg: #ffffff;
-  --bg-soft: #f8fafc;
+  --bg-soft: #f2f7f4;
   --text: #212121;
   --muted: #5b6b60;
-  --border: #e2e8f0;
+  --border: #d9e5dc;
   --charcoal: #171a17;
 }
 
@@ -27,6 +30,15 @@ body {
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   line-height: 1.6;
 }
+
+/* Pacote 28 — cor de link do site: sem ela, links sem regra própria
+   (créditos do Atlas, @lafim_sd na home, console do Firebase no admin,
+   "Tentar novamente" do offline) apareciam no azul padrão do navegador.
+   Regras com mais especificidade (.nav-links a, .btn, .footer-inner a,
+   .article a, .topic-card etc.) continuam valendo por cima desta. */
+a { color: var(--teal-dark); }
+a:visited { color: var(--teal-dark); }
+a:hover { color: var(--teal); }
 
 /* ---------- Cabeçalho ---------- */
 .site-header {
@@ -1555,7 +1567,7 @@ a.topic-card .topic-link { display: block; }
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #013824;
+  background: var(--banner);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   cursor: pointer;
   z-index: 200;
@@ -1580,7 +1592,7 @@ a.topic-card .topic-link { display: block; }
   display: none;
 }
 .install-banner.show { display: block; }
-.install-banner h2 { margin: 0 0 4px; font-size: 1.05rem; color: #013824; }
+.install-banner h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--banner); }
 .install-banner p { margin: 0 0 12px; font-size: 0.92rem; }
 .install-actions { display: flex; gap: 8px; }
 .install-actions button {
@@ -1591,8 +1603,8 @@ a.topic-card .topic-link { display: block; }
   font-weight: 600;
   cursor: pointer;
 }
-.install-install { border: none; background: #1f7a68; color: #fff; }
-.install-dismiss { border: 1px solid #ccc; background: #fff; color: #333; }
+.install-install { border: none; background: var(--teal); color: #fff; }
+.install-dismiss { border: 1px solid var(--border); background: #fff; color: var(--text); }
 @media (max-width: 480px) {
   .install-banner { left: 12px; right: 12px; bottom: 80px; }
 }
@@ -1837,3 +1849,13 @@ a.topic-card .topic-link { display: block; }
 @media (max-width: 750px) {
   .atlas-page .atlas-frame { height: 76vh; min-height: 440px; }
 }
+
+/* ---------- Pacote 28 — alinhamento de identidade visual ---------- */
+/* - Neutros azulados viraram tons esverdeados do banner
+   (--bg-soft #f8fafc -> #f2f7f4, --border #e2e8f0 -> #d9e5dc).
+   - Cor global de links (ver regra `a` no início do arquivo).
+   - Bloco PWA passou a usar var(--banner) e var(--teal).
+   - Botões no fim dos artigos: `.article a` (teal-escuro) vencia
+     `.btn-primary`/`.btn-dark` (branco) e deixava o texto ilegível
+     sobre o fundo escuro — `.article a.btn` devolve o branco. */
+.article a.btn { color: #fff; }
