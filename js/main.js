@@ -460,3 +460,114 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   }
 })();
+
+// Pacote 27 — instalação do PWA: botão flutuante + banner
+// O navegador só abre a janela de instalação depois de um toque do
+// usuário, por isso o banner oferece o botão Instalar em vez de um
+// pop-up automático no carregamento.
+(() => {
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return; // já instalado, nada a oferecer
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const DISMISS_KEY = "lafim-install-dismissed";
+  const SHOWN_KEY = "lafim-install-banner-shown";
+  const DAY = 24 * 60 * 60 * 1000;
+
+  function storeGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function storeSet(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* sem armazenamento, segue sem lembrar */ }
+  }
+  function sessionGet(key) {
+    try { return sessionStorage.getItem(key); } catch { return null; }
+  }
+  function sessionSet(key, value) {
+    try { sessionStorage.setItem(key, value); } catch { /* segue sem lembrar */ }
+  }
+
+  const dismissedAt = Number(storeGet(DISMISS_KEY) || 0);
+  const dismissedRecently = dismissedAt && Date.now() - dismissedAt < 30 * DAY;
+
+  let deferredPrompt = null;
+
+  const fab = document.createElement("button");
+  fab.className = "install-fab";
+  fab.setAttribute("aria-label", "Instalar o aplicativo da LAFIM");
+  fab.innerHTML = '<img src="/site-lafim/imagens/icones/icon-192.png" alt="">';
+  document.body.appendChild(fab);
+
+  const banner = document.createElement("div");
+  banner.className = "install-banner";
+  banner.setAttribute("role", "dialog");
+  banner.setAttribute("aria-label", "Instalar o aplicativo da LAFIM");
+  banner.innerHTML = `
+    <h2>Instalar o aplicativo da LAFIM</h2>
+    <p>Acesso rápido na tela inicial e funciona até sem internet.</p>
+    <div class="install-actions">
+      <button type="button" class="install-install">Instalar</button>
+      <button type="button" class="install-dismiss">Agora não</button>
+    </div>`;
+  document.body.appendChild(banner);
+
+  const installBtn = banner.querySelector(".install-install");
+  const dismissBtn = banner.querySelector(".install-dismiss");
+
+  function hideBanner() { banner.classList.remove("show"); }
+  function dismiss() {
+    storeSet(DISMISS_KEY, String(Date.now()));
+    hideBanner();
+  }
+  function showBannerOnce() {
+    if (dismissedRecently) return;
+    if (sessionGet(SHOWN_KEY)) return;
+    sessionSet(SHOWN_KEY, "1");
+    setTimeout(() => banner.classList.add("show"), 4000);
+  }
+
+  async function install() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        fab.classList.remove("show");
+        hideBanner();
+      }
+      return;
+    }
+    if (isIOS) {
+      // iPhone não tem instalação automática: mostra o passo a passo
+      banner.querySelector("p").textContent =
+        "Toque em Compartilhar e depois em “Adicionar à Tela de Início”.";
+      installBtn.style.display = "none";
+      banner.classList.add("show");
+    }
+  }
+
+  fab.addEventListener("click", install);
+  installBtn.addEventListener("click", install);
+  dismissBtn.addEventListener("click", dismiss);
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    fab.classList.add("show");
+    showBannerOnce();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    fab.classList.remove("show");
+    hideBanner();
+  });
+
+  // iPhone: sem evento de instalação — o botão mostra o passo a passo
+  if (isIOS) {
+    fab.classList.add("show");
+    showBannerOnce();
+  }
+})();
