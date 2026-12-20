@@ -571,3 +571,195 @@ document.addEventListener("DOMContentLoaded", () => {
 
   showBannerOnce();
 })();
+
+// ---------- Pacote Admin 1: eventos dinâmicos do Firestore ----------
+// Lê as coleções events2026 e events2024_25 e, só quando alguma delas
+// tem documentos, substitui o conteúdo daquela seção pelo conteúdo do
+// banco, mantendo a mesma estrutura e as mesmas classes do HTML fixo.
+// Sem configuração do Firebase, com coleção vazia, sem rede ou com
+// erro, NÃO FAZ NADA: o HTML fixo continua no ar e o site nunca fica
+// em branco.
+(function () {
+  var section2026 = document.getElementById("eventos-2026");
+  var section2425 = document.getElementById("eventos-2024-25");
+  if (!section2026 && !section2425) return;
+  if (!window.LAFIM_FIREBASE_CONFIG) return; // Firebase não configurado: mantém o HTML fixo
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement("script");
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = function () { reject(new Error("Falha ao carregar " + src)); };
+      document.head.appendChild(el);
+    });
+  }
+
+  function escText(parent, text) {
+    parent.textContent = text == null ? "" : String(text);
+  }
+
+  function bindGallery(gallery) {
+    var main = gallery.querySelector(".event-main");
+    if (!main) return;
+    gallery.querySelectorAll(".event-thumbs button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        main.src = btn.querySelector("img").src;
+        gallery.querySelectorAll(".event-thumbs button").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+      });
+    });
+  }
+
+  function renderEvent2026(doc) {
+    var d = doc.data();
+    var article = document.createElement("article");
+    article.className = "event";
+
+    var top = document.createElement("div");
+    top.className = "event-top";
+    var gallery = document.createElement("div");
+    gallery.className = "event-gallery";
+    var photos = Array.isArray(d.photos) && d.photos.length ? d.photos : [];
+    var mainImg = document.createElement("img");
+    mainImg.className = "event-main";
+    mainImg.src = photos[0] || "";
+    mainImg.alt = d.title || "";
+    gallery.appendChild(mainImg);
+    var thumbs = document.createElement("div");
+    thumbs.className = "event-thumbs";
+    photos.forEach(function (src, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      if (i === 0) btn.className = "active";
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.loading = "lazy";
+      btn.appendChild(img);
+      thumbs.appendChild(btn);
+    });
+    gallery.appendChild(thumbs);
+    top.appendChild(gallery);
+
+    var body = document.createElement("div");
+    body.className = "event-body";
+    var h3 = document.createElement("h3");
+    escText(h3, d.title || "");
+    var p = document.createElement("p");
+    escText(p, d.description || "");
+    body.appendChild(h3);
+    body.appendChild(p);
+    top.appendChild(body);
+    article.appendChild(top);
+    bindGallery(gallery);
+
+    // Vídeo opcional, na mesma estrutura do HTML fixo
+    if (d.videoId && /^[A-Za-z0-9_-]{6,20}$/.test(String(d.videoId))) {
+      var videoDiv = document.createElement("div");
+      videoDiv.className = "event-video";
+      var frame = document.createElement("div");
+      frame.className = "video-frame";
+      var iframe = document.createElement("iframe");
+      iframe.src = "https://www.youtube.com/embed/" + d.videoId;
+      iframe.title = d.videoTitle || (d.title || "");
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.loading = "lazy";
+      frame.appendChild(iframe);
+      videoDiv.appendChild(frame);
+      article.appendChild(videoDiv);
+    }
+    return article;
+  }
+
+  function renderCard2425(doc) {
+    var d = doc.data();
+    var card = document.createElement("div");
+    card.className = "event-card";
+    var h3 = document.createElement("h3");
+    escText(h3, d.title || "");
+    var img = document.createElement("img");
+    img.src = d.photo || "";
+    img.alt = d.title || "";
+    img.loading = "lazy";
+    card.appendChild(h3);
+    card.appendChild(img);
+    return card;
+  }
+
+  // Mantém título e descrição da seção; troca só os eventos abaixo deles.
+  function replaceSectionContent(section, nodes) {
+    var keep = [];
+    Array.from(section.children).forEach(function (child) {
+      if (child.classList.contains("section-title") || child.classList.contains("section-desc")) keep.push(child);
+    });
+    section.innerHTML = "";
+    keep.forEach(function (el) { section.appendChild(el); });
+    nodes.forEach(function (n) { section.appendChild(n); });
+  }
+
+  function staggerNewCards(grid) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      grid.querySelectorAll(".event-card").forEach(function (el) { el.classList.add("visible"); });
+      return;
+    }
+    var cards = grid.querySelectorAll(".event-card");
+    cards.forEach(function (el) { el.classList.add("stagger"); });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var idx = Math.min(Array.prototype.indexOf.call(el.parentElement.children, el), 7);
+          el.style.transitionDelay = idx * 90 + "ms";
+          el.classList.add("visible");
+          observer.unobserve(el);
+          setTimeout(function () { el.style.transitionDelay = ""; }, 700 + idx * 90);
+        }
+      });
+    }, { threshold: 0.15 });
+    cards.forEach(function (el) { observer.observe(el); });
+  }
+
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+    .then(function () { return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+    .then(function () {
+      if (typeof firebase === "undefined") return;
+      if (!firebase.apps.length) firebase.initializeApp(window.LAFIM_FIREBASE_CONFIG);
+      var db = firebase.firestore();
+      var jobs = [];
+      if (section2026) {
+        jobs.push(db.collection("events2026").orderBy("order").get().then(function (snap) {
+          if (snap.empty) return; // coleção vazia: mantém o HTML fixo
+          var nodes = [];
+          snap.forEach(function (doc) {
+            var d = doc.data();
+            if (d.visible === false) return;
+            nodes.push(renderEvent2026(doc));
+          });
+          if (nodes.length) replaceSectionContent(section2026, nodes);
+        }));
+      }
+      if (section2425) {
+        jobs.push(db.collection("events2024_25").orderBy("order").get().then(function (snap) {
+          if (snap.empty) return; // coleção vazia: mantém o HTML fixo
+          var grid = section2425.querySelector(".events-grid");
+          if (!grid) return;
+          var cards = [];
+          snap.forEach(function (doc) {
+            var d = doc.data();
+            if (d.visible === false) return;
+            cards.push(renderCard2425(doc));
+          });
+          if (!cards.length) return;
+          grid.innerHTML = "";
+          cards.forEach(function (c) { grid.appendChild(c); });
+          staggerNewCards(grid);
+        }));
+      }
+      return Promise.all(jobs);
+    })
+    .catch(function () {
+      // Sem rede, SDK indisponível ou erro no Firestore: o HTML fixo fica.
+    });
+})();
