@@ -777,3 +777,63 @@ document.addEventListener("DOMContentLoaded", () => {
       // Sem rede, SDK indisponível ou erro no Firestore: o HTML fixo fica.
     });
 })();
+
+// ---------- Pacote 30 — botão flutuante "voltar ao topo" ----------
+// Aparece depois de rolar ~600 px e some no topo. Fica no canto
+// inferior esquerdo para não sobrepor o FAB de instalar o PWA
+// (inferior direito) nem o banner de instalação. Respeita
+// prefers-reduced-motion (rolagem instantânea, sem transição).
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "back-to-top-fab";
+  btn.setAttribute("aria-label", "Voltar ao topo");
+  btn.textContent = "↑";
+  document.body.appendChild(btn);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    btn.classList.toggle("show", window.scrollY > 600);
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+})();
+
+// ---------- Pacote 30 — filtros por área na página Temas ----------
+// Chips dentro da página (Inspora / Land-book): filtram os cartões
+// pela área do artigo, sem tocar no menu. Só existe em temas.html.
+(() => {
+  const grid = document.querySelector(".topic-grid");
+  const chips = document.querySelectorAll(".topic-filters .filter-chip");
+  const result = document.querySelector(".topic-filter-result");
+  if (!grid || !chips.length) return;
+  const cards = Array.from(grid.querySelectorAll(".topic-card"));
+  const total = cards.length;
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const filter = chip.dataset.filter;
+      chips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle("is-active", active);
+        c.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      let shown = 0;
+      cards.forEach((card) => {
+        const match = filter === "todos" || card.dataset.area === filter;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (result) result.textContent = "Mostrando " + shown + " de " + total + " artigos";
+    });
+  });
+})();
