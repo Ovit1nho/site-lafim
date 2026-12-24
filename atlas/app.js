@@ -34850,6 +34850,8 @@ void main() {
       top: "Superior",
       spin: "Girar",
       reset: "Restablecer",
+      undo: "Deshacer",
+      undoTitle: "Deshacer la última acción",
       panelLayers: "Capas y sistemas",
       panelCard: "Ficha de la estructura",
       tabs: "Paneles",
@@ -34912,6 +34914,8 @@ void main() {
       top: "Superior",
       spin: "Rotate",
       reset: "Reset",
+      undo: "Undo",
+      undoTitle: "Undo the last hide",
       panelLayers: "Layers and systems",
       panelCard: "Structure card",
       tabs: "Panels",
@@ -34974,6 +34978,8 @@ void main() {
       top: "Superior",
       spin: "Girar",
       reset: "Restaurar",
+      undo: "Desfazer",
+      undoTitle: "Desfazer a última ação",
       panelLayers: "Camadas e sistemas",
       panelCard: "Ficha da estrutura",
       tabs: "Pain\xE9is",
@@ -35140,6 +35146,7 @@ void main() {
   var sysState = {};
   var hiddenGroups = /* @__PURE__ */ new Set();
   var hiddenParts = /* @__PURE__ */ new Set();
+  var undoStack = [];
   var isolated = null;
   var selected = null;
   var anchorLocal = null;
@@ -35377,7 +35384,8 @@ void main() {
         ge.dataset.gid = gid;
         ge.innerHTML = `<div class="grow"><input type="checkbox" ${hiddenGroups.has(gid) ? "" : "checked"} aria-label="${esc(t("showGroup", gname[g]))}"><button>${esc(gname[g])}</button><span class="count">${groups[g].length}</span></div><div class="plist"></div>`;
         ge.querySelector("input").addEventListener("change", (e) => {
-          e.target.checked ? hiddenGroups.delete(gid) : hiddenGroups.add(gid);
+          if (e.target.checked) hiddenGroups.delete(gid);
+          else { hiddenGroups.add(gid); undoStack.push({ k: "group", gid }); syncUndoBtn(); }
           exitIsolate();
           applyVisibility();
         });
@@ -35396,6 +35404,7 @@ void main() {
         e.currentTarget.setAttribute("aria-expanded", el.classList.contains("open"));
       });
       el.querySelector(".eye").addEventListener("click", () => {
+        if (sysState[s.k].on) { undoStack.push({ k: "sys", sys: s.k }); syncUndoBtn(); }
         setSys(s.k, !sysState[s.k].on);
         markPeel(-1);
       });
@@ -35567,8 +35576,9 @@ void main() {
   function hideSel() {
     if (!selected) return;
     const id = selected;
-    if (isolated) isolated.delete(id);
-    else hiddenParts.add(id);
+    if (isolated) { isolated.delete(id); undoStack.push({ k: "iso", id }); }
+    else { hiddenParts.add(id); undoStack.push({ k: "part", id }); }
+    syncUndoBtn();
     deselect();
     applyVisibility();
   }
@@ -35607,9 +35617,31 @@ void main() {
     controls.autoRotateSpeed = 1.2;
     e.currentTarget.setAttribute("aria-pressed", controls.autoRotate);
   });
+  function syncUndoBtn() {
+    const b = $("#undo");
+    if (b) b.disabled = undoStack.length === 0;
+  }
+  function undoHide() {
+    const e = undoStack.pop();
+    if (!e) return;
+    if (e.k === "part") hiddenParts.delete(e.id);
+    else if (e.k === "iso") { if (isolated) isolated.add(e.id); }
+    else if (e.k === "group") {
+      hiddenGroups.delete(e.gid);
+      const gi = document.querySelector('.grp[data-gid="' + e.gid + '"] input');
+      if (gi) gi.checked = true;
+    }
+    else if (e.k === "sys") sysState[e.sys].on = true;
+    applyVisibility();
+    syncUndoBtn();
+  }
+  $("#undo").addEventListener("click", undoHide);
+  syncUndoBtn();
   $("#reset").addEventListener("click", () => {
     hiddenGroups.clear();
     hiddenParts.clear();
+    undoStack.length = 0;
+    syncUndoBtn();
     isolated = null;
     focusMode = false;
     DATA2.systems.forEach((s) => {
