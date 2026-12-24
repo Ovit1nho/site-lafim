@@ -125,6 +125,9 @@ body {
   font-weight: 700;
   letter-spacing: -.01em;
   line-height: 1.15;
+  /* Revisão 2 do Pacote 33 (correção): o "LAFIM." do Quiz fica no
+     verde --action (#00704A), como o Victor pediu — só no Quiz. */
+  color: var(--action);
 }
 
 .brand .logo span { color: var(--action); }
@@ -160,13 +163,10 @@ body {
 }
 
 /* Pacote 29 — item ativo com pílula sólida (não só cor de texto). */
-/* Revisão 2 do Pacote 33 — no Quiz, a pílula do item ativo é verde
-   (--action), não escura: o "Quiz" no menu volta a ser verde, como
-   nas outras páginas. */
 .nav-links a.active {
   font-weight: bold;
-  background: var(--action);
-  color: #fff;
+  background: var(--deep);
+  color: var(--on-deep);
 }
 
 /* Pacote 29 — selo discreto de novidade no item do menu. */
@@ -876,7 +876,7 @@ select:focus {
   .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
   .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
 
-  .nav-links a.active { background: var(--action); color: #fff; }
+  .nav-links a.active { background: var(--deep); color: var(--on-deep); }
 
   @media (prefers-reduced-motion: reduce) {
     .nav-links, .nav-links.open, .nav-links li { transition: none; }
