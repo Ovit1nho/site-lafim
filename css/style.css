@@ -2423,3 +2423,64 @@ a.topic-card .topic-link { display: block; }
   .tools-grid { grid-template-columns: 1fr; }
   .cta-final { padding: 40px 24px; }
 }
+
+/* ============ Segunda revisão do Pacote 31 (2026-12-24) ============
+   Pedido do Victor depois de testar o site ao vivo pela segunda vez. */
+
+/* --- 1. Cartão de prontidão do hero: só a palavra "prontidão" desce ---
+   Correção do Victor sobre o briefing: o número 86 FICA no meio do
+   círculo verde, exatamente como os números ficam no meio dos círculos
+   nos três anéis — mesmo tamanho, sem mexer. Só o rótulo "prontidão"
+   sai de dentro do círculo e vai para baixo dele, com 8px de respiro
+   do círculo e 16px de respiro da borda inferior do cartão (o padding
+   inferior do .score-card subiu de 12px para 16px). */
+.score-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 auto; }
+.score-num-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); line-height: 1.2; }
+.score-card { padding: 14px 20px 16px 12px; }
+
+/* --- 2. Textos do cartão de prontidão harmonizados (16/14/13) ---
+   Antes strong 15px, span 14px e small 12px pareciam desencontrados;
+   agora a hierarquia é clara: título 16px em negrito, linha 14px,
+   detalhe 13px, todos com a mesma altura de linha. */
+.score-texto strong { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.score-texto span { font-size: 14px; line-height: 1.45; margin-top: 2px; }
+.score-texto small { font-size: 13px; line-height: 1.45; margin-top: 2px; }
+
+/* --- 3. Foto do hero maior na vertical ---
+   A foto é 1200×800 (3:2): o arco 4/5 já mostra a altura toda e
+   corta as laterais (visível: 640px centrais). O arco 3/4, simulado
+   antes de aplicar, mantém o grupo bem enquadrado (10 pessoas, frase
+   e logo visíveis) e deixa o arco ~80px mais alto; a coluna da foto
+   também alarga (1fr/1fr, só no desktop — a regra fica dentro do
+   min-width para não vencer o 1fr do mobile) para o ganho ser real
+   sem cortar ninguém. Sem distorção: só object-fit: cover. */
+@media (min-width: 751px) {
+  .hero-fala-inner { grid-template-columns: 1fr 1fr; }
+}
+.hero-fala-foto img { aspect-ratio: 3 / 4; }
+
+/* --- 4. Logo "LAFIM" do cabeçalho mais grossa (só ela) ---
+   A regra global da serifa (Pacote 31) fixa .brand .logo em 500;
+   esta regra vem depois e sobe só o logo do cabeçalho para 700.
+   O logo do rodapé (.footer-brand .logo) não muda. */
+.brand .logo { font-weight: 700; }
+
+/* --- 6. Título "Eventos 2026" um nível mais grosso ---
+   Só esse título: 500 → 600. Os outros .section-title continuam 500. */
+#eventos-2026 .section-title { font-weight: 600; }
+
+/* --- 7. Fundos alternados por bloco ---
+   O site era todo creme #F2F0EB; os blocos maiores agora alternam
+   com o bege #E9E6DD (var(--paper-2), já nos tokens): um bloco claro,
+   o seguinte um pouco mais escuro, e assim por diante. Só blocos
+   maiores, em painel de raio 24px dentro do container (não full-bleed):
+   hero, banner, rodapé e blocos com fundo próprio (contagem com foto,
+   fechamento escuro) não mudam. Na home: anéis, ferramentas,
+   Eventos 2026, Teste-se, Resumo gratuito, LAFIM em números,
+   Encontre-nos e o formulário. Na página Temas: o bloco dos artigos. */
+.bloco-escuro { background: var(--paper-2); border-radius: 24px; padding: 48px 32px; }
+
+/* --- Segunda revisão do Pacote 31 — mobile --- */
+@media (max-width: 750px) {
+  .bloco-escuro { padding: 32px 20px; }
+}
