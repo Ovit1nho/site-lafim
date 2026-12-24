@@ -2208,6 +2208,17 @@ a.topic-card .topic-link { display: block; }
 .hero-home h1 { color: var(--ink); }
 .hero-home .eyebrow { color: var(--action); }
 
+/* Revisão 2 do Pacote 33 — menos respiro abaixo do herói das páginas
+   internas (Temas, Cronograma): o vão até o conteúdo era 64px (herói)
+   + 64px (container) = 128px no desktop. Agora é 40px + 40px = 80px.
+   No celular já era 40px + 40px, então nada muda lá. */
+.hero-home.hero-page .hero-inner { padding-bottom: 40px; }
+.hero-page + .container { padding-top: 40px; }
+
+/* Revisão 2 do Pacote 33 — menos vão depois do calendário (só na
+   página do Cronograma): o rodapé vinha 96px abaixo do conteúdo. */
+.container.calendario { padding-bottom: 64px; }
+
 .hero-home .btn-outline {
   color: var(--deep);
   border-color: var(--deep);
