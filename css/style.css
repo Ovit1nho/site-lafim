@@ -19,6 +19,11 @@
   --action: #00704a;
   --action-hover: #005c3d;
   --gold: #cba258;
+  /* Revisão do Pacote 31 — tons dos cartões "Três anéis" da prévia v1:
+     menta mais escuro do "Praticar" (#b7d8cb, o tom que o Victor
+     preferiu) e ocre claro do "Aprofundar" (#f3e9d2). */
+  --mint-deep: #b7d8cb;
+  --ochre-soft: #f3e9d2;
   --on-deep: #f2f0eb;
   --on-deep-soft: #c4d8cf;
   /* Tokens antigos remapeados para a nova paleta — o resto do arquivo
@@ -552,14 +557,6 @@ a:hover { color: var(--teal); }
   font-size: 13px;
   margin: 0;
 }
-
-.back-to-top {
-  color: #cfe0d8;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.back-to-top:hover { color: white; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 750px) {
@@ -1741,12 +1738,6 @@ a.topic-card .topic-link { display: block; }
 /* Bloco no fim do arquivo, como manda o histórico do site: regras de
    desktop no fim vencem media queries anteriores na mesma especificidade. */
 .admin-page { padding-top: 24px; padding-bottom: 48px; }
-.admin-link {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
-  text-decoration: none;
-}
-.admin-link:hover { color: #fff; text-decoration: underline; }
 .admin-card {
   background: #fff;
   border: 1px solid var(--border);
@@ -1940,8 +1931,6 @@ a.topic-card .topic-link { display: block; }
 #login-form .btn-primary { margin-top: 16px; }
 #f-photos-2026 .btn { margin: 12px 0 16px; }
 #f-order { max-width: 140px; }
-/* Link "Acesso admin" no rodapé: um pouco mais legível, ainda discreto. */
-.admin-link { color: rgba(255, 255, 255, 0.75); }
 @media (max-width: 750px) {
   .admin-tabs { flex-wrap: wrap; }
   .admin-tab { flex: 1 1 auto; text-align: center; }
@@ -1952,17 +1941,12 @@ a.topic-card .topic-link { display: block; }
   #login-form .btn-primary { width: 100%; }
 }
 
-/* Pacote Admin 3 — acesso admin no menu, e sessão com limite de inatividade */
-/* O menu de três barrinhas só existe até 750px: é ali que o link do
-   painel aparece, abaixo de "Em breve", como último item do menu.
-   No desktop não há menu hambúrguer, então o link do painel continua
-   no rodapé — e some do rodapé só no celular, para não duplicar. */
-.nav-admin { display: none; }
-@media (max-width: 750px) {
-  .nav-admin { display: block; }
-  .nav-admin a { color: #d7e5dd; }
-  .footer-bottom .admin-link { display: none; }
-}
+/* Pacote Admin 3 (revisão do Pacote 31) — acesso admin no menu em
+   qualquer largura, como último item. Antes o link só aparecia no
+   menu até 750px e no desktop ficava no rodapé; o Victor pediu o
+   mesmo nos dois, porque o rodapé exige rolar demais. O link do
+   rodapé foi removido de todas as páginas. */
+.nav-admin { display: block; }
 
 /* Atlas 3D — página atlas.html com o visualizador em iframe */
 .atlas-page .atlas-frame {
@@ -2304,4 +2288,138 @@ a.topic-card .topic-link { display: block; }
     box-shadow: 0 14px 28px rgba(30, 57, 50, .18);
   }
   .nav-admin a { color: var(--ink); }
+}
+
+/* ============ Revisão do Pacote 31 — home seguindo a prévia híbrida v1 ============
+   Pedido do Victor depois de testar o site ao vivo: a home passa a
+   seguir de fato a prévia (hero "Seu corpo fala", anéis, ferramenta
+   de prontidão, ferramentas da liga, fechamento "Escute seu corpo").
+   O hero novo substitui o hero antigo e o bloco "Quem somos nós?". */
+
+/* --- Correção: botões verdes com texto verde (legibilidade) ---
+   Causa raiz: `a:visited` (0,1,1) e `a:hover` (0,1,1) venciam o
+   `color: white` de `.btn-primary`/`.btn-dark` (0,1,0). Todo botão
+   verde que aponta para um link já visitado — "Fazer o quiz",
+   "Seguir @lafim_sd", "Inscreva-se!" — ficava com o texto
+   verde-escuro sobre o fundo verde. Força o texto branco em todos
+   os estados do link, em todas as páginas. Os `.btn-outline` com
+   escopo próprio precisam da regra `:visited` no mesmo escopo,
+   senão o `a:visited` genérico vence o deles também. */
+.btn-primary:visited,
+.btn-primary:hover,
+.btn-dark:visited,
+.btn-dark:hover { color: #fff; }
+.hero-fala .btn-outline:visited { color: var(--deep); }
+.serra-links .btn-outline:visited { color: var(--green); }
+.cta-final .btn-outline:visited { color: #fff; }
+
+/* --- FAQ em cartões ---
+   Antes os itens eram só linhas com 4px de respiro lateral — título,
+   "+" e texto colados nas bordas. Agora cada pergunta é um cartão
+   branco de raio 24px, com 12px de gap entre os cartões e 24px de
+   respiro interno. A altura vertical (20px) foi mantida, como pedido. */
+.faq { border-top: none; display: flex; flex-direction: column; gap: 12px; }
+.faq-item { border: 1px solid var(--border); border-radius: 24px; background: #fff; overflow: hidden; }
+.faq-item.open { border-color: var(--action); }
+.faq-q { padding: 20px 24px; }
+.faq-q:hover { background: var(--paper); }
+.faq-a p { padding: 0 24px 20px; }
+
+/* --- Anéis (círculos de progresso) ---
+   SVG 120×120, raio 46 → circunferência ≈ 289. O arco é girado -90°
+   para começar no topo; o offset é 289 × (1 − pontos/100):
+   86 → 40,5 · 92 → 23,1 · 78 → 63,6 · 85 → 43,4. O anel da
+   ferramenta de prontidão é atualizado pelo JS (main.js). */
+.ring-wrap { position: relative; flex: 0 0 auto; width: 120px; height: 120px; }
+.ring-wrap.ring-sm { width: 88px; height: 88px; }
+.ring-wrap.ring-lg { width: 140px; height: 140px; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--mint); stroke-width: 10; }
+.ring-arc { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ring-arc--action { stroke: var(--action); }
+.ring-arc--gold { stroke: var(--gold); }
+.ring-arc--deep { stroke: var(--deep); }
+.ring-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--ink); line-height: 1; }
+.ring-num small { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 4px; }
+.ring-sm .ring-num { font-size: 24px; }
+.ring-lg .ring-num { font-size: 36px; }
+
+/* --- Hero novo: "Seu corpo fala. A fisioterapia traduz." ---
+   Texto à esquerda, foto do grupo em arco à direita, com o cartão
+   de prontidão (86) sobre a foto. */
+.hero-fala { padding: 72px 20px 64px; }
+.hero-fala-inner { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+.hero-fala .eyebrow { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--action); margin-bottom: 16px; }
+.hero-fala h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(38px, 5.5vw, 56px); line-height: 1.15; letter-spacing: -.01em; color: var(--ink); margin: 0 0 16px; }
+.hero-fala h1 em { color: var(--action); }
+.hero-fala p { color: var(--muted); margin: 0; max-width: 560px; }
+.hero-fala .hero-actions { margin: 28px 0 20px; }
+.hero-fala .btn-outline { color: var(--deep); border-color: var(--deep); }
+.hero-fala .btn-outline:hover { background: var(--deep); color: var(--on-deep); }
+.hero-proof { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; color: var(--muted); }
+.hero-proof span + span::before { content: "·"; margin-right: 12px; color: var(--gold); }
+.hero-fala-foto { position: relative; margin-bottom: 24px; }
+.hero-fala-foto img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 260px 260px 24px 24px; }
+.score-card { position: absolute; left: 50%; transform: translateX(-50%); bottom: -24px; display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 12px 20px 12px 12px; box-shadow: 0 10px 30px rgba(30, 57, 50, .18); max-width: calc(100% - 32px); }
+.score-texto strong { display: block; color: var(--ink); font-size: 15px; }
+.score-texto span { display: block; color: var(--muted); font-size: 14px; }
+.score-texto small { display: block; color: var(--muted); font-size: 12px; }
+
+/* --- Três anéis, um ritmo --- */
+.aneis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.anel-card { border-radius: 24px; padding: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.anel-card h3 { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--ink); margin: 16px 0 8px; }
+.anel-card p { color: var(--muted); margin: 0 0 16px; }
+.anel-aprender { background: var(--mint); }
+.anel-praticar { background: var(--mint-deep); }
+.anel-aprofundar { background: var(--ochre-soft); }
+.anel-tag { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--action); }
+/* A tag do "Praticar" precisa do verde mais escuro: o --action sobre
+   a menta escura #b7d8cb dá só 4,01:1 (abaixo do AA); o hover dá 5,29:1. */
+.anel-praticar .anel-tag { color: var(--action-hover); }
+.aneis-nota { font-size: 13px; color: var(--muted); text-align: center; margin: 20px 0 0; }
+
+/* --- Ferramenta "Como você está hoje?" --- */
+.prontidao-card { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 28px; }
+.prontidao-resultado { display: flex; gap: 28px; align-items: center; }
+.prontidao-texto strong { font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--ink); display: block; margin-bottom: 4px; }
+.prontidao-texto p { color: var(--muted); margin: 0 0 8px; }
+.prontidao-texto .prontidao-rec { font-weight: 700; color: var(--action); }
+.prontidao-controles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+.prontidao-controle span { display: flex; justify-content: space-between; font-weight: 600; color: var(--ink); font-size: 15px; margin-bottom: 8px; }
+.prontidao-controle output { color: var(--action); }
+.prontidao-controle input[type="range"] { width: 100%; accent-color: var(--action); }
+
+/* --- Ferramentas da liga --- */
+.tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.tool-card { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; }
+.tool-kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--action); }
+.tool-card h3 { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--ink); margin: 8px 0; }
+.tool-card p { color: var(--muted); margin: 0 0 16px; }
+.tool-card ul { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tool-card li { padding-left: 26px; position: relative; color: var(--text); font-size: 15px; }
+.tool-card li::before { content: "✓"; position: absolute; left: 0; color: var(--action); font-weight: 700; }
+.tool-card .btn { margin-top: auto; align-self: flex-start; }
+
+/* --- Fechamento "Escute seu corpo, estude com a liga." ---
+   Banda escura em cartão, antes do rodapé. O itálico usa o tom
+   claro sobre escuro (#c4d8cf, 8,34:1) — nunca o dourado, que é
+   só decorativo. O botão "Falar com a liga" usa provisoriamente o
+   wa.me da faculdade; o link certo da liga ainda vai chegar. */
+.cta-final { background: var(--deep); border-radius: 24px; padding: 48px 32px; text-align: center; }
+.cta-final h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; color: var(--on-deep); margin: 0 0 12px; }
+.cta-final h2 em { color: var(--on-deep-soft); }
+.cta-final p { color: var(--on-deep-soft); max-width: 560px; margin: 0 auto 28px; }
+.cta-final-botoes { justify-content: center; }
+
+/* --- Revisão do Pacote 31 — mobile (no fim do arquivo, como manda o
+   histórico: regras de desktop no fim vencem media queries anteriores). */
+@media (max-width: 750px) {
+  .hero-fala { padding: 48px 20px 40px; }
+  .hero-fala-inner { grid-template-columns: 1fr; gap: 32px; }
+  .aneis-grid { grid-template-columns: 1fr; }
+  .prontidao-resultado { flex-direction: column; text-align: center; }
+  .prontidao-controles { grid-template-columns: 1fr; }
+  .tools-grid { grid-template-columns: 1fr; }
+  .cta-final { padding: 40px 24px; }
 }
