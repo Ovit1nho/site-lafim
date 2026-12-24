@@ -189,16 +189,14 @@ details.about a{color:var(--acc)}
     <p id="stats">Atlas 3D do corpo humano · homem adulto · dados BodyParts3D</p>
   </div>
   <nav class="views" aria-label="Vistas" data-i18n-attr="aria-label:views">
+    <button class="chipbtn" id="lang" aria-label="Idioma" data-i18n-attr="aria-label:langLabel"></button>
+    <button class="chipbtn" id="reset" data-i18n="reset">Restablecer</button>
     <button class="chipbtn" data-view="front" data-i18n="front">Anterior</button>
     <button class="chipbtn" data-view="back" data-i18n="back">Posterior</button>
     <button class="chipbtn" data-view="right" data-i18n="right">Lateral dcho.</button>
     <button class="chipbtn" data-view="left" data-i18n="left">Lateral izq.</button>
     <button class="chipbtn" data-view="top" data-i18n="top">Superior</button>
     <button class="chipbtn" id="spin" aria-pressed="false" data-i18n="spin">Girar</button>
-    <button class="chipbtn" id="reset" data-i18n="reset">Restablecer</button>
-    <button class="chipbtn" id="lang" aria-label="Idioma" data-i18n-attr="aria-label:langLabel"></button>
-    <button class="chipbtn" id="fs" type="button" aria-label="Tela cheia">⛶ Tela cheia</button>
-    <a class="chipbtn" href="../index.html" target="_top" style="text-decoration:none">← Voltar ao site</a>
   </nav>
 </header>
 
@@ -249,22 +247,5 @@ details.about a{color:var(--acc)}
 <script src="models/teg.js"></script>
 <script src="models/lin.js"></script>
 <script src="app.js"></script>
-<script>
-(function () {
-  var btn = document.getElementById('fs');
-  if (!btn || !document.fullscreenEnabled) { if (btn) btn.style.display = 'none'; return; }
-  function sync() {
-    var on = !!document.fullscreenElement;
-    btn.textContent = on ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
-  btn.addEventListener('click', function () {
-    if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); }
-    else { document.documentElement.requestFullscreen().catch(function () {}); }
-  });
-  document.addEventListener('fullscreenchange', sync);
-  sync();
-})();
-</script>
 </body>
 </html>

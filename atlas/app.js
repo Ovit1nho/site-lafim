@@ -35220,7 +35220,7 @@ void main() {
     BASE_CONC = DATA2.concepts;
     BASE_CONC.forEach((c) => c.gk = c.g);
     BASE_SYS.forEach((s) => {
-      sysState[s.k] = { on: true, op: s.k === "teg" ? 0.28 : 1 };
+      sysState[s.k] = { on: true, op: s.k === "teg" ? 0.1 : 1 };
     });
     DATA2.parts.forEach((p) => PARTS[p.id] = { p, mesh: null });
     try {
@@ -35613,7 +35613,7 @@ void main() {
     isolated = null;
     focusMode = false;
     DATA2.systems.forEach((s) => {
-      sysState[s.k] = { on: true, op: s.k === "teg" ? 0.28 : 1 };
+      sysState[s.k] = { on: true, op: s.k === "teg" ? 0.1 : 1 };
     });
     document.querySelectorAll(".sys").forEach((el) => {
       const r = el.querySelector("input[type=range]");
