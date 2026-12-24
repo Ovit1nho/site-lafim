@@ -160,10 +160,13 @@ body {
 }
 
 /* Pacote 29 — item ativo com pílula sólida (não só cor de texto). */
+/* Revisão 2 do Pacote 33 — no Quiz, a pílula do item ativo é verde
+   (--action), não escura: o "Quiz" no menu volta a ser verde, como
+   nas outras páginas. */
 .nav-links a.active {
   font-weight: bold;
-  background: var(--deep);
-  color: var(--on-deep);
+  background: var(--action);
+  color: #fff;
 }
 
 /* Pacote 29 — selo discreto de novidade no item do menu. */
@@ -873,7 +876,7 @@ select:focus {
   .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
   .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
 
-  .nav-links a.active { background: var(--deep); color: var(--on-deep); }
+  .nav-links a.active { background: var(--action); color: #fff; }
 
   @media (prefers-reduced-motion: reduce) {
     .nav-links, .nav-links.open, .nav-links li { transition: none; }
@@ -955,13 +958,13 @@ select:focus {
       <div>
         <label for="amount">Quantidade de perguntas</label>
         <select id="amount">
-          <option value="10">10 perguntas</option>
+          <option value="10" selected>10 perguntas</option>
           <option value="15">15 perguntas</option>
           <option value="20">20 perguntas</option>
           <option value="30">30 perguntas</option>
           <option value="40">40 perguntas</option>
           <option value="50">50 perguntas</option>
-          <option value="60" selected>60 perguntas</option>
+          <option value="60">60 perguntas</option>
         </select>
       </div>
 
@@ -1052,7 +1055,7 @@ select:focus {
         <li><a href="./">Fazer o quiz</a></li>
         <li><a href="../temas.html">Temas e estudos</a></li>
         <li><a href="../cronograma.html">Cronograma LAFIM</a></li>
-        <li><a href="../em-breve.html">Loja LAFIM</a></li>
+        <li><a href="../atlas.html">Atlas</a></li>
       </ul>
     </nav>
     <div class="footer-card">
