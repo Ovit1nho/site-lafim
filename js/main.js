@@ -337,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       var fullLink = document.createElement("a");
       fullLink.className = "btn btn-outline";
-      fullLink.href = "https://ovit1nho.github.io/quiz-lafim/";
+      fullLink.href = "/site-lafim/quiz/";
       fullLink.textContent = "Fazer o quiz completo de anatomia";
       var redo = document.createElement("button");
       redo.type = "button";
@@ -888,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const energiaValor = root.querySelector("#prontidao-energia-valor");
   const tempoValor = root.querySelector("#prontidao-tempo-valor");
   const CIRC = 289;
-  const QUIZ_URL = "https://ovit1nho.github.io/quiz-lafim/";
+  const QUIZ_URL = "/site-lafim/quiz/";
   const update = () => {
     const s = parseFloat(sono.value);
     const e = parseFloat(energia.value);
