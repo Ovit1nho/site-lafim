@@ -837,3 +837,75 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 })();
+
+// ---------- Revisão do Pacote 31 — ferramenta "Como você está hoje?" ----------
+// Prontidão do dia (sono, energia, tempo livre) → recomenda quiz, atlas
+// ou leitura leve. Fórmula copiada da prévia híbrida v1:
+// sonoScore = max(0, 100 − |8 − sono| × 18);
+// score = round(sonoScore × 0,45 + energia × 10 × 0,4 +
+//               min(tempo, 4) / 4 × 100 × 0,15), entre 5 e 99.
+// Só existe na home (index.html); nas outras páginas não faz nada.
+(() => {
+  const root = document.querySelector("#prontidao");
+  if (!root) return;
+  const sono = root.querySelector("#prontidao-sono");
+  const energia = root.querySelector("#prontidao-energia");
+  const tempo = root.querySelector("#prontidao-tempo");
+  const num = root.querySelector("#prontidao-num");
+  const arco = root.querySelector("#prontidao-arco");
+  const veredito = root.querySelector("#prontidao-veredito");
+  const sub = root.querySelector("#prontidao-sub");
+  const recomendacao = root.querySelector("#prontidao-recomendacao");
+  const texto = root.querySelector("#prontidao-texto");
+  const botao = root.querySelector("#prontidao-botao");
+  const sonoValor = root.querySelector("#prontidao-sono-valor");
+  const energiaValor = root.querySelector("#prontidao-energia-valor");
+  const tempoValor = root.querySelector("#prontidao-tempo-valor");
+  const CIRC = 289;
+  const QUIZ_URL = "https://ovit1nho.github.io/quiz-lafim/";
+  const update = () => {
+    const s = parseFloat(sono.value);
+    const e = parseFloat(energia.value);
+    const t = parseFloat(tempo.value);
+    const sonoScore = Math.max(0, 100 - Math.abs(8 - s) * 18);
+    let score = Math.round(
+      sonoScore * 0.45 + e * 10 * 0.4 + (Math.min(t, 4) / 4) * 100 * 0.15
+    );
+    score = Math.max(5, Math.min(99, score));
+    num.textContent = score;
+    arco.style.strokeDashoffset = (CIRC * (1 - score / 100)).toFixed(1);
+    sonoValor.textContent = s + "h";
+    energiaValor.textContent = e + "/10";
+    tempoValor.textContent = t + "h";
+    if (score >= 75) {
+      veredito.textContent = "Pronto pra render.";
+      sub.textContent =
+        "Sono e energia em dia. Aproveite pra atacar o conteúdo mais difícil.";
+      recomendacao.textContent = "Recomendado: Quiz de anatomia";
+      texto.textContent =
+        "100 questões com explicação em cada resposta. Comece pelo nível difícil, você aguenta.";
+      botao.textContent = "Começar o quiz";
+      botao.href = QUIZ_URL;
+    } else if (score >= 50) {
+      veredito.textContent = "Ritmo moderado.";
+      sub.textContent =
+        "Dá pra estudar, mas sem forçar. Conteúdo visual rende mais que decoreba hoje.";
+      recomendacao.textContent = "Recomendado: Atlas 3D";
+      texto.textContent =
+        "Explore as 934 estruturas com calma — aprender vendo cansa menos que reler resumo.";
+      botao.textContent = "Abrir o atlas";
+      botao.href = "atlas.html";
+    } else {
+      veredito.textContent = "Hoje pede calma.";
+      sub.textContent =
+        "Sono curto cobra caro na memória. Leitura leve e descanso valem mais que maratona.";
+      recomendacao.textContent = "Recomendado: um tema, sem pressa";
+      texto.textContent =
+        "Escolha um artigo curto de Temas e feche o dia cedo. Amanhã o quiz rende o dobro.";
+      botao.textContent = "Ver os temas";
+      botao.href = "temas.html";
+    }
+  };
+  [sono, energia, tempo].forEach((el) => el.addEventListener("input", update));
+  update();
+})();
