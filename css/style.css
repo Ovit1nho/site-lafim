@@ -2170,6 +2170,10 @@ a.topic-card .topic-link { display: block; }
 }
 
 .brand { color: var(--ink); }
+/* Revisão 2 do Pacote 33 (correção): o logo "LAFIM." do cabeçalho
+   fica no verde --action (#00704A) em todas as páginas do site,
+   igual ao Quiz — o logo do rodapé (.footer-brand .logo) não muda. */
+.brand .logo { color: var(--action); }
 .brand .logo span { color: var(--action); }
 .brand .tagline { color: var(--muted); }
 
