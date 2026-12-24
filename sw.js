@@ -2,7 +2,7 @@
 // Estratégia: navegação tenta a rede primeiro e cai para o cache;
 // arquivos do próprio site usam o cache e atualizam em segundo plano.
 
-const CACHE = "lafim-v18";
+const CACHE = "lafim-v19";
 const BASE = "/site-lafim";
 
 const PRECACHE = [
@@ -13,6 +13,9 @@ const PRECACHE = [
   `${BASE}/em-breve.html`,
   `${BASE}/admin.html`,
   `${BASE}/atlas.html`,
+  `${BASE}/quiz/`,
+  `${BASE}/quiz/index.html`,
+  `${BASE}/quiz/imagens/logo-redonda.png`,
   `${BASE}/atlas/index.html`,
   `${BASE}/atlas/app.js`,
   `${BASE}/atlas/data/anatomia.js`,
@@ -35,7 +38,7 @@ const PRECACHE = [
   `${BASE}/temas/concussao-esporte.html`,
   `${BASE}/temas/sarcopenia-quedas.html`,
   `${BASE}/css/style.css?v=41`,
-  `${BASE}/js/main.js?v=16`,
+  `${BASE}/js/main.js?v=17`,
   `${BASE}/manifest.json`,
   `${BASE}/imagens/logo-redonda.png`,
   `${BASE}/imagens/banner.jpg`,

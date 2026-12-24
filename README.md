@@ -17,5 +17,5 @@ Site estático em HTML/CSS/JavaScript, hospedado de graça no GitHub Pages:
 ## Status
 
 Fase 0 concluída: base do site (template, menu, rodapé, identidade visual).
-O quiz continua em https://ovit1nho.github.io/quiz-lafim/ até ser integrado aqui.
+O quiz foi integrado aqui, em quiz/ (https://ovit1nho.github.io/site-lafim/quiz/).
 O site antigo no Google Sites continua no ar até a virada.
