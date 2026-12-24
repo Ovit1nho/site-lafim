@@ -1,27 +1,47 @@
 /* LAFIM — identidade visual do site
-   Verde-escuro #003200 · Verde-floresta #033820 · Teal #1F7A68
-   Menta #E8F1F0 · Branco · Texto #212121
+   Pacote 31: Oura (estrutura) + Starbucks (paleta), look da v1 da
+   prévia híbrida. Creme #F2F0EB · Verde-escuro #1E3932 · Ação #00704A
+   Menta #D4E9E2 · Dourado #CBA258 (só decorativo) · Texto #212121
    Exceções intencionais: vermelhos semânticos de erro (#7a1f1a,
    #fdecea, #f5c6c0) só no admin; o visualizador do Atlas usa paleta
    escura própria com acento #3fb89e; offline.html não tem header/footer. */
 
 :root {
-  --green: #003200;
+  /* Pacote 31 — Oura (estrutura) + Starbucks (paleta), look da v1 da
+     prévia híbrida (opção A: verde de ação emprestado #00704A, não o
+     verde oficial #003200). Canvas creme, bandas #1E3932, menta
+     #D4E9E2, dourado #CBA258 só decorativo — nunca para texto
+     (2,08:1 no creme, medido no Pacote 31). */
+  --paper: #f2f0eb;
+  --paper-2: #e9e6dd;
+  --deep: #1e3932;
+  --ink: #1e3932;
+  --action: #00704a;
+  --action-hover: #005c3d;
+  --gold: #cba258;
+  --on-deep: #f2f0eb;
+  --on-deep-soft: #c4d8cf;
+  /* Tokens antigos remapeados para a nova paleta — o resto do arquivo
+     continua usando os mesmos nomes: */
+  --green: #1e3932;
   --forest: #033820;
-  --banner: #013824;
-  --teal: #1f7a68;
-  --teal-dark: #155e4f;
+  --banner: #1e3932;
+  --teal: #00704a;
+  --teal-dark: #005c3d;
   --teal-bright: #3fb89e;
-  --mint: #e8f1f0;
-  --bg: #ffffff;
-  --bg-soft: #f2f7f4;
+  --mint: #d4e9e2;
+  --bg: #f2f0eb;
+  --bg-soft: #e9e6dd;
   --text: #212121;
-  --muted: #5b6b60;
-  --border: #d9e5dc;
+  --muted: #4a5d55;
+  --border: #d3d8cf;
   --charcoal: #171a17;
   /* Pacote 29 — um só timing para todo o menu (abrir, fechar, ativo,
      stagger): 250 ms, na faixa de 150–250 ms das referências de motion. */
   --menu-timing: .25s;
+  /* Pacote 31 — serifa editorial (pilha do sistema, sem fonte externa,
+     para o PWA continuar funcionando offline). */
+  --serif: Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
@@ -2115,3 +2135,173 @@ a.topic-card .topic-link { display: block; }
 /* [hidden] precisa de regra própria: o display:flex do .topic-card
    venceria o display:none do navegador. */
 .topic-card[hidden] { display: none; }
+
+/* ---------- Pacote 31 — Oura (estrutura) + Starbucks (paleta), look da v1 ---------- */
+/* Retrabalho do sistema global de design + home, seguindo a prévia
+   híbrida aprovada (Space previa-lafim-oura-com-paleta-starbucks, v1):
+   canvas creme #F2F0EB, bandas escuras #1E3932, CTAs #00704A, menta
+   #D4E9E2, dourado #CBA258 só decorativo. Títulos em serifa editorial
+   (pilha do sistema — sem fonte externa, o PWA continua offline),
+   corpo em sans humanista como antes, cartões com raio 24px e respiro
+   generoso entre seções. O dourado nunca vira cor de texto (2,08:1
+   no creme, medido). Os tokens foram remapeados no :root, então as
+   outras páginas herdam a nova paleta; os ajustes de layout delas
+   ficam para os próximos pacotes. */
+
+/* Títulos de exibição em serifa — sistema global. Rótulos pequenos de
+   interface (rodapé, selos, botões) continuam em sans. */
+.hero h1,
+.section-title,
+.panel h2,
+.card h3,
+.timeline-card h3,
+.event-body h3,
+.event-card h3,
+.countdown-card h2,
+.quiz-box h3,
+.freebie-card h3,
+.pomodoro-card h3,
+.article h1,
+.article h2,
+.topic-card h3,
+.brand .logo,
+.footer-brand .logo {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+
+.hero h1 { font-size: clamp(38px, 5.5vw, 56px); }
+.section-title { font-size: clamp(28px, 4vw, 40px); }
+
+/* Cabeçalho branco (v1): texto verde-escuro, item ativo em pílula
+   escura com texto creme, borda fina. O cabeçalho charcoal sai com o
+   retrabalho — a decisão pendente "charcoal vs. verde oficial" fica
+   resolvida pelo visual aprovado na prévia híbrida. */
+.site-header {
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { color: var(--ink); }
+.brand .logo span { color: var(--action); }
+.brand .tagline { color: var(--muted); }
+
+.nav-links a { color: var(--ink); border-radius: 999px; }
+.nav-links a:hover { background: var(--paper-2); }
+.nav-links a:focus-visible { outline-color: var(--action); }
+.nav-links a.active { background: var(--deep); color: var(--on-deep); }
+
+.menu-toggle {
+  border-color: var(--deep);
+  color: var(--ink);
+}
+.menu-toggle:hover { background: var(--paper-2); }
+.menu-toggle:focus-visible { outline-color: var(--action); }
+.menu-toggle[aria-expanded="true"] {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--on-deep);
+}
+
+.nav-badge { color: var(--action); }
+
+/* Herói da home sem cartão: título direto sobre o creme, com o
+   respiro do Oura. A foto do banner acima continua guiando o herói. */
+.hero-home { background: transparent; }
+
+.hero-home .hero-inner {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 72px 0 64px;
+  margin: 0 auto;
+}
+
+.hero-home h1 { color: var(--ink); }
+.hero-home .eyebrow { color: var(--action); }
+
+.hero-home .btn-outline {
+  color: var(--deep);
+  border-color: var(--deep);
+}
+
+.hero-home .btn-outline:hover {
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+/* Botões em pílula total, peso 600. O primário usa o verde de ação
+   #00704A (branco 6,15:1); o hover, #005C3D (8,08:1). */
+.btn { border-radius: 999px; font-weight: 600; }
+
+.btn-primary {
+  background: var(--action);
+  box-shadow: 0 3px 10px rgba(0, 112, 74, .30);
+}
+
+.btn-primary:hover { background: var(--action-hover); }
+.btn-dark:hover { background: var(--action-hover); }
+
+/* Respiro do Oura: seções mais separadas. */
+.container { padding: 64px 20px 96px; }
+.container > section { margin-bottom: 96px; }
+
+/* Cartões com raio 24px (o raio do Oura). */
+.card,
+.panel,
+.step,
+.timeline-card,
+.event-card,
+.quiz-box,
+.freebie-card,
+.pomodoro-card,
+.ig-card,
+.stat-item,
+.footer-card,
+.video-frame,
+.map-frame iframe,
+.serra-foto,
+.quem-somos-foto,
+.event-main,
+.article-cover img,
+.article figure img {
+  border-radius: 24px;
+}
+
+/* Rodapé em banda escura #1E3932, sem o gradiente/padrão de pontos;
+   o filete dourado é só decorativo. */
+.site-footer {
+  background: var(--deep);
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+.footer-inner h3::after { background: var(--gold); }
+
+/* Flutuantes no novo verde. */
+.back-to-top-fab { background: var(--action); }
+.back-to-top-fab:hover { background: var(--action-hover); }
+.back-to-top-fab:focus-visible { outline-color: var(--action); }
+
+/* Seta do banner e tela de foco do Pomodoro no tom do novo canvas. */
+.scroll-down { background: rgba(30, 57, 50, .55); }
+.pomo-focus { background: rgba(242, 240, 235, .97); }
+
+/* Pacote 31 — mobile (no fim do arquivo, como manda o histórico:
+   regras de desktop no fim vencem media queries anteriores). */
+@media (max-width: 750px) {
+  .container { padding: 40px 20px 64px; }
+  .container > section { margin-bottom: 64px; }
+  .hero-home .hero-inner { padding: 48px 0 40px; }
+  /* Menu mobile claro, como o cabeçalho: o fundo charcoal sumiu, e o
+     link do admin (#d7e5dd) ficaria invisível sobre branco. */
+  .nav-links {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 14px 28px rgba(30, 57, 50, .18);
+  }
+  .nav-admin a { color: var(--ink); }
+}
