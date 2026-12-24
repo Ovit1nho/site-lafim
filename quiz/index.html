@@ -7,31 +7,60 @@
 <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
 
 <style>
+/* Revisão 1 do Pacote 33 — tokens do DESIGN.md (Oura + Starbucks,
+   mesma paleta do resto do site). O resto do arquivo continua usando
+   os mesmos nomes de variáveis. */
 :root {
-  --green: #003200;
+  --paper: #f2f0eb;
+  --paper-2: #e9e6dd;
+  --deep: #1e3932;
+  --ink: #1e3932;
+  --action: #00704a;
+  --action-hover: #005c3d;
+  --gold: #cba258;
+  --mint-deep: #b7d8cb;
+  --ochre-soft: #f3e9d2;
+  --on-deep: #f2f0eb;
+  --on-deep-soft: #c4d8cf;
+  --green: #1e3932;
   --forest: #033820;
-  --banner: #013824;
-  --charcoal: #171a17;
-  --teal: #1f7a68;
-  --teal-dark: #155e4f;
+  --banner: #1e3932;
+  --teal: #00704a;
+  --teal-dark: #005c3d;
   --teal-bright: #3fb89e;
-  --mint: #e8f1f0;
-  --bg: #ffffff;
-  --bg-soft: #f8fafc;
+  --mint: #d4e9e2;
+  --bg: #f2f0eb;
+  --bg-soft: #e9e6dd;
   --text: #212121;
-  --muted: #5b6b60;
-  --border: #e2e8f0;
-  --correct: #e8f1f0;
-  --correct-text: #155e4f;
+  --muted: #4a5d55;
+  --border: #d3d8cf;
+  --charcoal: #171a17;
+  --correct: #d4e9e2;
+  --correct-text: #005c3d;
   --wrong: #fdecea;
   --wrong-border: #f5c6c0;
   --wrong-text: #7a1f1a;
   /* Pacote 29 — um só timing para todo o menu (abrir, fechar, ativo,
      stagger): 250 ms, na faixa de 150–250 ms das referências de motion. */
   --menu-timing: .25s;
+  /* Pacote 31 — serifa editorial (pilha do sistema, sem fonte externa,
+     para o PWA continuar funcionando offline). */
+  --serif: Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
+
+/* Pacote 32 — rolagem suave e barra de rolagem fina nas cores do site,
+   igual ao resto do site. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--action); border-radius: 5px; border: 2px solid var(--paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+html { scrollbar-width: thin; scrollbar-color: var(--action) transparent; }
 
 body {
   margin: 0;
@@ -41,14 +70,23 @@ body {
   line-height: 1.6;
 }
 
-/* Cabeçalho igual ao do site — navegação entre as páginas */
+/* Cabeçalho igual ao do site — branco com texto verde-escuro (Pacote 31),
+   some ao descer e volta ao subir (Pacote 32). */
 .site-header {
-  background: var(--charcoal);
-  color: white;
-  border-bottom: 3px solid var(--teal);
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
+}
+
+/* Pacote 32 — cabeçalho que some ao descer (depois de 120px) e volta ao
+   subir; nunca some com o menu mobile aberto. */
+.site-header-hidden { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { transition: transform .3s ease; }
 }
 
 .header-inner {
@@ -66,7 +104,7 @@ body {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: white;
+  color: var(--ink);
   line-height: 1.2;
 }
 
@@ -82,16 +120,18 @@ body {
 }
 
 .brand .logo {
+  font-family: var(--serif);
   font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.15;
 }
 
-.brand .logo span { color: var(--teal-bright); }
+.brand .logo span { color: var(--action); }
 
 .brand .tagline {
   font-size: 12px;
-  color: #b9c4bb;
+  color: var(--muted);
 }
 
 .nav-links {
@@ -104,25 +144,26 @@ body {
 }
 
 .nav-links a {
-  color: white;
+  color: var(--ink);
   text-decoration: none;
   font-size: 15px;
   padding: 9px 13px;
-  border-radius: 8px;
+  border-radius: 999px;
   transition: background var(--menu-timing);
 }
 
-.nav-links a:hover { background: rgba(255,255,255,.1); }
+.nav-links a:hover { background: var(--paper-2); }
 
 .nav-links a:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
 /* Pacote 29 — item ativo com pílula sólida (não só cor de texto). */
 .nav-links a.active {
   font-weight: bold;
-  background: var(--teal);
+  background: var(--deep);
+  color: var(--on-deep);
 }
 
 /* Pacote 29 — selo discreto de novidade no item do menu. */
@@ -132,20 +173,22 @@ body {
   text-transform: uppercase;
   letter-spacing: .04em;
   background: var(--mint);
-  color: var(--green);
+  color: var(--action);
   padding: 2px 6px;
   border-radius: 20px;
   margin-left: 6px;
   vertical-align: middle;
 }
 
-.nav-admin { display: none; }
+/* Revisão 1 do Pacote 31 — "Acesso admin" aparece no menu também no
+   desktop (o link do rodapé foi removido de todas as páginas). */
+.nav-admin { display: block; }
 
 .menu-toggle {
   display: none;
   background: none;
-  border: 1px solid var(--teal);
-  color: white;
+  border: 1px solid var(--deep);
+  color: var(--ink);
   font-size: 20px;
   line-height: 1;
   border-radius: 10px;
@@ -156,16 +199,17 @@ body {
   transition: background var(--menu-timing), border-color var(--menu-timing), transform var(--menu-timing);
 }
 
-.menu-toggle:hover { background: rgba(255,255,255,.1); }
+.menu-toggle:hover { background: var(--paper-2); }
 
 .menu-toggle:focus-visible {
-  outline: 2px solid var(--teal-bright);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
 .menu-toggle[aria-expanded="true"] {
-  background: var(--teal);
-  border-color: var(--teal);
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
 }
 
 main {
@@ -189,7 +233,7 @@ main section { scroll-margin-top: 88px; }
     radial-gradient(circle at 50% 100%, rgba(255,255,255,.05) 7px, transparent 8px),
     linear-gradient(125deg, var(--forest), var(--green));
   background-size: 36px 24px, 36px 24px, cover;
-  border-radius: 16px;
+  border-radius: 24px;
   padding: 42px 38px;
   color: white;
   position: relative;
@@ -210,15 +254,17 @@ main section { scroll-margin-top: 88px; }
 }
 
 .hero h1 {
+  font-family: var(--serif);
   font-size: clamp(30px, 5vw, 44px);
   line-height: 1.15;
   max-width: 700px;
   margin: 18px 0 13px;
-  font-weight: 800;
+  font-weight: 500;
+  letter-spacing: -.01em;
 }
 
 .hero p {
-  color: #d7e5dd;
+  color: var(--on-deep-soft);
   line-height: 1.6;
   max-width: 620px;
   margin-bottom: 0;
@@ -228,16 +274,17 @@ main section { scroll-margin-top: 88px; }
 .panel {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 24px;
   padding: 26px;
   margin-bottom: 24px;
   box-shadow: 0 4px 18px rgba(0,50,0,.05);
 }
 
 .panel h2 {
+  font-family: var(--serif);
   color: var(--green);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 500;
   margin: 0 0 8px;
 }
 
@@ -323,7 +370,7 @@ select:focus {
 .btn {
   display: inline-block;
   border: none;
-  border-radius: 30px;
+  border-radius: 999px;
   padding: 14px 28px;
   font-weight: bold;
   font-size: 15px;
@@ -334,22 +381,23 @@ select:focus {
   transition: .2s;
 }
 
-/* Pacote 30 (site) — espelho da correção de legibilidade do site:
-   15px em vez de 14px, fundo verde-escuro #003200 (14,42:1) em vez
-   do teal #155E4F, sombra mais contida. Hover vai para --forest,
-   pois a base agora já é --green. */
+/* Micro-interação "press" do site: escala leve ao pressionar, sem mudar cores. */
+.btn:active { transform: scale(.97); transition-duration: .12s; }
+
+/* Pacote 31 — botão primário do DESIGN.md: fundo verde de ação #00704A,
+   texto branco, pílula, sombra contida. Hover vai para #005C3D. */
 .btn-primary {
-  background: var(--green);
+  background: var(--action);
   color: white;
-  border-radius: 30px;
+  border-radius: 999px;
   padding: 15px 28px;
   letter-spacing: .5px;
   text-transform: uppercase;
-  box-shadow: 0 3px 10px rgba(0,50,0,.30);
+  box-shadow: 0 3px 10px rgba(0,112,74,.30);
 }
 
 .btn-primary:hover {
-  background: var(--forest);
+  background: var(--action-hover);
   transform: translateY(-1px);
 }
 
@@ -423,7 +471,7 @@ select:focus {
 .question-card {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 24px;
   padding: 28px;
   box-shadow: 0 4px 18px rgba(0,50,0,.05);
 }
@@ -528,8 +576,10 @@ select:focus {
 }
 
 .result h2 {
+  font-family: var(--serif);
   color: var(--green);
   font-size: 25px;
+  font-weight: 500;
 }
 
 .result p {
@@ -563,15 +613,12 @@ select:focus {
   font-size: 12px;
 }
 
-/* Rodapé igual ao da home */
+/* Rodapé igual ao do site — banda escura #1E3932, sem gradiente nem
+   padrão de pontos (Pacote 31); o filete dourado é só decorativo. */
 .site-footer {
-  background:
-    radial-gradient(circle at 50% 0, rgba(255,255,255,.05) 7px, transparent 8px),
-    radial-gradient(circle at 50% 100%, rgba(255,255,255,.03) 7px, transparent 8px),
-    var(--banner);
-  background-size: 36px 24px, 36px 24px, cover;
+  background: var(--deep);
   color: white;
-  border-top: 4px solid var(--teal);
+  border-top: 1px solid rgba(255,255,255,.12);
 }
 
 .footer-inner {
@@ -599,14 +646,18 @@ select:focus {
 }
 
 .footer-brand .logo {
+  font-family: var(--serif);
   font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.15;
   color: white;
 }
 
 .footer-brand .logo span { color: var(--mint); }
 
 .footer-brand p {
-  color: #cfe0d8;
+  color: var(--on-deep-soft);
   font-size: 15px;
   line-height: 1.6;
   margin: 16px 0 20px;
@@ -621,7 +672,7 @@ select:focus {
   height: 44px;
   border: 1px solid rgba(255,255,255,.25);
   border-radius: 50%;
-  color: #e8f1f0;
+  color: var(--on-deep);
   transition: border-color .2s, background .2s, color .2s;
 }
 
@@ -656,13 +707,13 @@ select:focus {
   bottom: 0;
   width: 24px;
   height: 2px;
-  background: var(--teal-bright);
+  background: var(--gold);
 }
 
 .footer-card {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 24px;
   box-shadow: 0 8px 28px rgba(0,50,0,.08);
   padding: 24px;
 }
@@ -675,7 +726,7 @@ select:focus {
 
 .footer-inner .footer-card.footer-contact span { color: var(--muted); }
 
-.footer-inner p { color: #d7e5dd; margin: 0 0 12px; }
+.footer-inner p { color: var(--on-deep-soft); margin: 0 0 12px; }
 
 .footer-inner ul {
   list-style: none;
@@ -685,7 +736,7 @@ select:focus {
 
 .footer-inner li { margin-bottom: 12px; }
 
-.footer-inner a { color: #e8f1f0; }
+.footer-inner a { color: var(--on-deep); }
 
 .footer-inner a:hover { color: white; padding-left: 3px; }
 
@@ -697,7 +748,7 @@ select:focus {
 }
 
 .footer-contact span {
-  color: #cfe0d8;
+  color: var(--on-deep-soft);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -719,13 +770,45 @@ select:focus {
   margin: 0;
 }
 
-.back-to-top {
-  color: #cfe0d8;
-  font-size: 13px;
-  text-decoration: none;
+/* Pacote 30 — botão flutuante "voltar ao topo" (o link do rodapé foi
+   removido na revisão do Pacote 31; o FAB já cumpre esse papel).
+   Canto inferior esquerdo, aparece depois de rolar ~600 px. */
+.back-to-top-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  pointer-events: none;
+  z-index: 90;
 }
 
-.back-to-top:hover { color: white; }
+.back-to-top-fab.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear 0s;
+  pointer-events: auto;
+}
+
+.back-to-top-fab:hover { background: var(--action-hover); }
+.back-to-top-fab:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-fab { transition: none; }
+}
 
 @media (max-width: 750px) {
   .category-grid { grid-template-columns: repeat(2, 1fr); }
@@ -744,16 +827,16 @@ select:focus {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--charcoal);
+    background: #fff;
     flex-direction: column;
     align-items: stretch;
     /* Pacote 30 — mesmo respiro do site: gap 2px -> 12px, para a
        pílula do ativo não encostar nos vizinhos (ver style.css). */
     gap: 12px;
     padding: 0 20px;
-    border-bottom: 3px solid var(--teal);
-    border-radius: 0 0 14px 14px;
-    box-shadow: 0 14px 28px rgba(0,0,0,.35);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 14px 28px rgba(30,57,50,.16);
     max-height: 0;
     overflow: hidden;
     opacity: 0;
@@ -790,14 +873,11 @@ select:focus {
   .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
   .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
 
-  .nav-links a.active { background: var(--teal); }
+  .nav-links a.active { background: var(--deep); color: var(--on-deep); }
 
   @media (prefers-reduced-motion: reduce) {
     .nav-links, .nav-links.open, .nav-links li { transition: none; }
   }
-
-  .nav-admin { display: block; }
-  .nav-admin a { color: #d7e5dd; }
 
   /* Pacote 30 — link em bloco com largura do conteúdo, igual ao
      site: o padding vertical passa a contar na altura do item e a
@@ -820,7 +900,7 @@ select:focus {
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="https://ovit1nho.github.io/site-lafim/">
+    <a class="brand" href="../">
       <img class="brand-logo" src="imagens/logo-redonda.png" alt="Logo LAFIM">
       <span class="brand-text">
         <span class="logo">LAFIM<span>.</span></span>
@@ -830,12 +910,12 @@ select:focus {
     <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
     <nav>
       <ul class="nav-links">
-        <li><a href="https://ovit1nho.github.io/site-lafim/">Início</a></li>
+        <li><a href="../">Início</a></li>
         <li><a href="./" class="active" aria-current="page">Quiz</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/temas.html">Temas</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/cronograma.html">Cronograma</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/atlas.html">Atlas<span class="nav-badge">Novo</span></a></li>
-        <li class="nav-admin"><a href="https://ovit1nho.github.io/site-lafim/admin.html">Acesso admin</a></li>
+        <li><a href="../temas.html">Temas</a></li>
+        <li><a href="../cronograma.html">Cronograma</a></li>
+        <li><a href="../atlas.html">Atlas<span class="nav-badge">Novo</span></a></li>
+        <li class="nav-admin"><a href="../admin.html">Acesso admin</a></li>
       </ul>
     </nav>
   </div>
@@ -961,25 +1041,25 @@ select:focus {
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="footer-logo" href="https://ovit1nho.github.io/site-lafim/"><img src="imagens/logo-redonda.png" alt="Logotipo da LAFIM" width="52" height="52"><span class="logo">LAFIM<span>.</span></span></a>
+      <a class="footer-logo" href="../"><img src="imagens/logo-redonda.png" alt="Logotipo da LAFIM" width="52" height="52"><span class="logo">LAFIM<span>.</span></span></a>
       <p>Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada &mdash; Lorena, SP. Conhecimento que coloca voc&ecirc; em movimento.</p>
       <a class="footer-social" href="https://www.instagram.com/lafim_sd/" target="_blank" rel="noopener" aria-label="Instagram da LAFIM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
     </div>
     <nav class="footer-card" aria-label="Navegação do rodapé">
       <h3>Explore</h3>
       <ul>
-        <li><a href="https://ovit1nho.github.io/site-lafim/">Início</a></li>
+        <li><a href="../">Início</a></li>
         <li><a href="./">Fazer o quiz</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/temas.html">Temas e estudos</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/cronograma.html">Cronograma LAFIM</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/em-breve.html">Loja LAFIM</a></li>
+        <li><a href="../temas.html">Temas e estudos</a></li>
+        <li><a href="../cronograma.html">Cronograma LAFIM</a></li>
+        <li><a href="../em-breve.html">Loja LAFIM</a></li>
       </ul>
     </nav>
     <div class="footer-card">
       <h3>Conecte-se</h3>
       <ul>
         <li><a href="https://www.instagram.com/lafim_sd/">Instagram da LAFIM</a></li>
-        <li><a href="https://ovit1nho.github.io/site-lafim/temas.html">Comunidade no WhatsApp</a></li>
+        <li><a href="https://chat.whatsapp.com/D4ZOub2zOjpBwaIan39Ugf">Comunidade no WhatsApp</a></li>
         <li><a href="https://serradouradalorena.com.br/">Faculdade Serra Dourada</a></li>
       </ul>
     </div>
@@ -993,7 +1073,6 @@ select:focus {
   </div>
   <div class="footer-bottom">
     <p class="copyright">&copy; 2026 LAFIM &middot; Todos os direitos reservados.</p>
-    <a class="back-to-top" href="#topo">Voltar ao topo &uarr;</a>
   </div>
 </footer>
 
@@ -2183,6 +2262,71 @@ if (menuToggle && navLinks) {
     }
   });
 }
+
+// PWA — registra o service worker do site (instalação + offline), igual
+// às outras páginas. O service worker do site já inclui o quiz no cache.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/site-lafim/sw.js").catch(() => {
+      // sem service worker, o quiz continua funcionando normal
+    });
+  });
+}
+
+// ---------- Pacote 30 — botão flutuante "voltar ao topo" ----------
+// Aparece depois de rolar ~600 px e some no topo. Fica no canto
+// inferior esquerdo. Respeita prefers-reduced-motion.
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "back-to-top-fab";
+  btn.setAttribute("aria-label", "Voltar ao topo");
+  btn.textContent = "↑";
+  document.body.appendChild(btn);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    btn.classList.toggle("show", window.scrollY > 600);
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+})();
+
+// ---------- Pacote 32 — cabeçalho que some ao descer e volta ao subir ----------
+// Some ao descer (depois de 120px, para não piscar no topo) e volta ao
+// subir; nunca some com o menu mobile aberto nem no topo da página.
+(() => {
+  const header = document.querySelector(".site-header");
+  const nav = document.querySelector(".nav-links");
+  if (!header) return;
+  let lastY = window.scrollY;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const menuOpen = nav && nav.classList.contains("open");
+    const hide = y > 120 && y > lastY && !menuOpen;
+    header.classList.toggle("site-header-hidden", hide);
+    lastY = y;
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
 
 renderCategories();
 </script>
