@@ -2469,18 +2469,20 @@ a.topic-card .topic-link { display: block; }
    Só esse título: 500 → 600. Os outros .section-title continuam 500. */
 #eventos-2026 .section-title { font-weight: 600; }
 
-/* --- 7. Fundos alternados por bloco ---
-   O site era todo creme #F2F0EB; os blocos maiores agora alternam
-   com o bege #E9E6DD (var(--paper-2), já nos tokens): um bloco claro,
-   o seguinte um pouco mais escuro, e assim por diante. Só blocos
-   maiores, em painel de raio 24px dentro do container (não full-bleed):
-   hero, banner, rodapé e blocos com fundo próprio (contagem com foto,
-   fechamento escuro) não mudam. Na home: anéis, ferramentas,
-   Eventos 2026, Teste-se, Resumo gratuito, LAFIM em números,
-   Encontre-nos e o formulário. Na página Temas: o bloco dos artigos. */
-.bloco-escuro { background: var(--paper-2); border-radius: 24px; padding: 48px 32px; }
+/* --- Revisão 3 do Pacote 31 — faixas de fundo (correção) ---
+   O tom mais escuro NÃO vai no bloco, e sim no fundo ATRÁS do bloco:
+   uma faixa de largura total em bege #E9E6DD (var(--paper-2)), só atrás
+   das seções Anéis e Ferramentas. O bloco em si volta à cor original
+   (creme #F2F0EB, var(--paper)), no mesmo painel de raio 24px.
+   Todas as demais seções (Eventos 2026, Teste-se, Resumo gratuito,
+   LAFIM em números, Encontre-nos, formulário e o bloco de artigos do
+   Temas) voltam ao tom original, sem faixa e sem bloco escuro. */
+.bloco-claro { background: var(--paper); border-radius: 24px; padding: 48px 32px; }
+.faixa { background: var(--paper-2); width: 100vw; margin-left: calc(50% - 50vw); padding: 48px 0; margin-bottom: 96px; }
+.faixa-inner { max-width: 1150px; margin: 0 auto; padding: 0 20px; }
 
-/* --- Segunda revisão do Pacote 31 — mobile --- */
+/* --- Revisão 3 do Pacote 31 — mobile --- */
 @media (max-width: 750px) {
-  .bloco-escuro { padding: 32px 20px; }
+  .bloco-claro { padding: 32px 20px; }
+  .faixa { padding: 32px 0; }
 }
