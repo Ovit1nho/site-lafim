@@ -2486,3 +2486,22 @@ a.topic-card .topic-link { display: block; }
   .bloco-claro { padding: 32px 20px; }
   .faixa { padding: 32px 0; }
 }
+
+/* ---------- Pacote 32 — fluidez de navegação ---------- */
+
+/* 1. Cabeçalho que some ao descer e volta ao subir (a classe é
+   ligada/desligada pelo JS em main.js). A transição só existe para
+   quem não desliga animações; com movimento reduzido, some e volta
+   sem animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { transition: transform .3s ease; }
+}
+.site-header-hidden { transform: translateY(-100%); }
+
+/* 2. Barra de rolagem fina, nas cores do site (versão simples, sem
+   sumiço automático). No Firefox, só dá para afinar e colorir. */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--action); border-radius: 5px; border: 2px solid var(--paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+html { scrollbar-width: thin; scrollbar-color: var(--action) transparent; }
