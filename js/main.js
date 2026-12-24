@@ -809,6 +809,32 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 })();
 
+// ---------- Pacote 32 — cabeçalho que some ao descer e volta ao subir ----------
+// Some ao descer (depois de 120px, para não piscar no topo) e volta ao
+// subir; nunca some com o menu mobile aberto nem no topo da página.
+(() => {
+  const header = document.querySelector(".site-header");
+  const nav = document.querySelector(".nav-links");
+  if (!header) return;
+  let lastY = window.scrollY;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const menuOpen = nav && nav.classList.contains("open");
+    const hide = y > 120 && y > lastY && !menuOpen;
+    header.classList.toggle("site-header-hidden", hide);
+    lastY = y;
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
+
 // ---------- Pacote 30 — filtros por área na página Temas ----------
 // Chips dentro da página (Inspora / Land-book): filtram os cartões
 // pela área do artigo, sem tocar no menu. Só existe em temas.html.
