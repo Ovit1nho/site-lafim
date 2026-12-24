@@ -2362,7 +2362,12 @@ a.topic-card .topic-link { display: block; }
 /* --- Hero novo: "Seu corpo fala. A fisioterapia traduz." ---
    Texto à esquerda, foto do grupo em arco à direita, com o cartão
    de prontidão (86) sobre a foto. */
-.hero-fala { padding: 72px 20px 64px; }
+.hero-fala { padding: 72px 20px 48px; }
+/* Revisão 2 do Pacote 33 (espaços): o vão entre "Quem somos nós?" e
+   "Como você está hoje?" cresce de 96px para 128px no desktop
+   (o seletor é mais específico que o ".container > section" geral,
+   de propósito, para valer só aqui). */
+.container > section.quem-somos { margin-bottom: 128px; }
 .hero-fala-inner { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
 .hero-fala .eyebrow { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--action); margin-bottom: 16px; }
 .hero-fala h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(38px, 5.5vw, 56px); line-height: 1.15; letter-spacing: -.01em; color: var(--ink); margin: 0 0 16px; }
@@ -2430,7 +2435,10 @@ a.topic-card .topic-link { display: block; }
 /* --- Revisão do Pacote 31 — mobile (no fim do arquivo, como manda o
    histórico: regras de desktop no fim vencem media queries anteriores). */
 @media (max-width: 750px) {
-  .hero-fala { padding: 48px 20px 40px; }
+  .hero-fala { padding: 48px 20px 32px; }
+  /* Revisão 2 do Pacote 33 (espaços): o vão abaixo de "Quem somos nós?"
+     cresce de 64px para 88px no celular. */
+  .container > section.quem-somos { margin-bottom: 88px; }
   .hero-fala-inner { grid-template-columns: 1fr; gap: 32px; }
   .aneis-grid { grid-template-columns: 1fr; }
   .prontidao-resultado { flex-direction: column; text-align: center; }
