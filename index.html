@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LAFIM | Início</title>
   <meta name="description" content="Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada — Lorena, SP. Conhecimento que coloca você em movimento.">
-  <link rel="stylesheet" href="css/style.css?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
   <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
   <link rel="manifest" href="/site-lafim/manifest.json">
   <meta name="theme-color" content="#f2f0eb">
@@ -39,7 +39,10 @@
 </header>
 
 <div class="hero-banner">
-  <img src="imagens/banner.jpg" alt="LAFIM &mdash; Liga Acad&ecirc;mica de Fisioterapia Multidisciplinar">
+  <picture>
+    <source srcset="imagens/banner.webp" type="image/webp">
+    <img src="imagens/banner.jpg" alt="LAFIM &mdash; Liga Acad&ecirc;mica de Fisioterapia Multidisciplinar">
+  </picture>
   <a class="scroll-down" href="#inicio" aria-label="Rolar para a próxima seção">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
   </a>
@@ -62,11 +65,11 @@
       <div class="score-card">
         <div class="score-ring">
           <div class="ring-wrap ring-sm">
-            <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Prontid&atilde;o 86 de 100">
+            <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Prontid&atilde;o 100 de 100">
               <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-              <circle class="ring-arc ring-arc--action" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="40.5"></circle>
+              <circle class="ring-arc ring-arc--action" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
             </svg>
-            <span class="ring-num">86</span>
+            <span class="ring-num">100</span>
           </div>
           <span class="score-num-label">prontid&atilde;o</span>
         </div>
@@ -82,48 +85,22 @@
 
 <main class="container">
 
-    <section class="aneis" id="aneis">
-  <h2 class="section-title">Tr&ecirc;s an&eacute;is, um ritmo</h2>
-  <p class="section-desc">O Oura resume a sa&uacute;de em tr&ecirc;s pontua&ccedil;&otilde;es &mdash; prontid&atilde;o, sono e atividade. Na LAFIM, o ritmo do acad&ecirc;mico tamb&eacute;m tem tr&ecirc;s frentes que se equilibram.</p>
-  <div class="aneis-grid">
-    <div class="anel-card anel-aprender">
-      <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Aprender: 92 de 100">
-          <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-          <circle class="ring-arc ring-arc--action" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="23.1"></circle>
-        </svg>
-        <span class="ring-num">92</span>
-      </div>
-      <h3>Aprender</h3>
-      <p>Atlas 3D pra fixar o conte&uacute;do antes da prova &mdash; pouco por dia, todo dia, como um bom sono.</p>
-      <span class="anel-tag">Atlas 3D</span>
+<section class="quem-somos" id="quem-somos">
+  <h2 class="section-title">Quem somos n&oacute;s?</h2>
+  <div class="cards-3">
+    <div class="card">
+      <h3>Nossa Comunidade</h3>
+      <p>A LAFIM &eacute; feita por e para estudantes apaixonados por fisioterapia. Criamos um espa&ccedil;o aberto para trocar ideias, fazer conex&otilde;es e aprender juntos desde os primeiros dias de faculdade.</p>
     </div>
-    <div class="anel-card anel-praticar">
-      <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Praticar: 78 de 100">
-          <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-          <circle class="ring-arc ring-arc--gold" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="63.6"></circle>
-        </svg>
-        <span class="ring-num">78</span>
-      </div>
-      <h3>Praticar</h3>
-      <p>Quiz de anatomia pra fixar o conte&uacute;do antes da prova &mdash; pouco por dia, todo dia, como um bom sono.</p>
-      <span class="anel-tag">Quiz de anatomia</span>
+    <div class="card">
+      <h3>Crescer na Pr&aacute;tica</h3>
+      <p>Vai muito al&eacute;m da sala de aula. Aqui a gente coloca a m&atilde;o na massa organizando eventos, treinando a orat&oacute;ria e desenvolvendo habilidades de lideran&ccedil;a que fazem a diferen&ccedil;a na carreira.</p>
     </div>
-    <div class="anel-card anel-aprofundar">
-      <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Aprofundar: 85 de 100">
-          <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-          <circle class="ring-arc ring-arc--deep" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="43.4"></circle>
-        </svg>
-        <span class="ring-num">85</span>
-      </div>
-      <h3>Aprofundar</h3>
-      <p>Os artigos de Temas pra ir al&eacute;m da sala de aula, no seu tempo, com leitura calma e referenciada.</p>
-      <span class="anel-tag">Temas &middot; Leitura</span>
+    <div class="card">
+      <h3>Vivendo a Fisioterapia</h3>
+      <p>Nosso objetivo &eacute; descomplicar a teoria e aproxim&aacute;-la da realidade da profiss&atilde;o, trazendo um olhar atento para a reabilita&ccedil;&atilde;o, a pr&aacute;tica cl&iacute;nica e o futuro do mercado.</p>
     </div>
   </div>
-  <p class="aneis-nota">As pontua&ccedil;&otilde;es s&atilde;o ilustrativas, s&oacute; pra mostrar como os an&eacute;is ficariam &mdash; n&atilde;o medem ningu&eacute;m de verdade.</p>
 </section>
 
 <section class="prontidao" id="prontidao">
@@ -647,7 +624,7 @@
         <li><a href="quiz/">Fazer o quiz</a></li>
         <li><a href="temas.html">Temas e estudos</a></li>
         <li><a href="cronograma.html">Cronograma LAFIM</a></li>
-        <li><a href="em-breve.html">Loja LAFIM</a></li>
+        <li><a href="atlas.html">Atlas</a></li>
       </ul>
     </nav>
     <div class="footer-card">
