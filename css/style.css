@@ -1332,6 +1332,9 @@ html, body { overflow-x: clip; }
 
 .freebie-note { margin-top: 14px; }
 
+/* Pacote 34 — espaço entre os cartões de resumo quando há mais de um. */
+.freebie-card + .freebie-card { margin-top: 16px; }
+
 @media (max-width: 750px) {
   .freebie-card { flex-direction: column; align-items: flex-start; }
 }
