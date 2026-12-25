@@ -2221,6 +2221,28 @@ let timeLeft = RELAMPAGO_TEMPO;
 let viewerReady = false;
 let pendingEstrutura = null;
 let viewerFallbackId = null;
+let timerWaitingForModel = false;
+
+function pausarTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+function retomarTimer() {
+  if (timerId || !relampagoMode || answered) return;
+  const timer = document.getElementById("timer");
+  timer.classList.remove("timer-waiting");
+  timerId = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      atualizarTimer();
+      pararTimer();
+      tempoEsgotado();
+      return;
+    }
+    atualizarTimer();
+  }, 100);
+}
 
 function mostrarEstrutura(id) {
   if (!id) return;
@@ -2246,8 +2268,10 @@ window.addEventListener("message", (e) => {
       viewerFallbackId = null;
     }
     // Se uma pergunta já está na tela esperando o modelo, o cronômetro começa agora.
-    if (relampagoMode && !answered &&
-        document.getElementById("timer").classList.contains("timer-waiting")) {
+    // Se o modelo chegou tarde (a pergunta já estava na tela), o cronômetro
+    // recomeça do zero: o usuário só viu a estrutura agora.
+    if (relampagoMode && !answered && timerWaitingForModel) {
+      timerWaitingForModel = false;
       iniciarTimer();
     }
   }
@@ -2288,18 +2312,20 @@ function iniciarTimer() {
 
 // O cronômetro só começa quando o modelo 3D está pronto — sem isso, o
 // carregamento do visualizador comeria os segundos da primeira pergunta.
+// Se o modelo demorar, o cronômetro fica esperando (não começa às cegas):
+// a segurança de 60 s só existe para o caso de o modelo falhar de vez.
 function aguardarModeloEIniciarTimer() {
   const timer = document.getElementById("timer");
   if (viewerReady) { iniciarTimer(); return; }
+  timerWaitingForModel = true;
   timer.classList.add("timer-waiting");
   document.getElementById("timerNum").textContent = "Carregando o modelo 3D…";
   document.getElementById("timerBar").style.width = "100%";
-  // Segurança: se o modelo falhar, o desafio começa mesmo assim.
   viewerFallbackId = setTimeout(() => {
-    viewerReady = true;
     viewerFallbackId = null;
+    timerWaitingForModel = false;
     if (relampagoMode && !answered) iniciarTimer();
-  }, 20000);
+  }, 60000);
 }
 
 function tempoEsgotado() {
@@ -2627,11 +2653,18 @@ function exitQuiz() {
     exitArmed = true;
     btn.classList.add("confirming");
     btn.textContent = "Sair mesmo? Clique para confirmar";
+    // Pacote 34 — no Desafio relâmpago o cronômetro pausa enquanto a
+    // confirmação está armada: sem isso, o tempo estourava no meio da
+    // decisão e a confirmação expirava antes do segundo clique.
+    if (relampagoMode && !answered) pausarTimer();
     exitTimer = setTimeout(() => {
       exitArmed = false;
       btn.classList.remove("confirming");
       btn.textContent = "← Sair do desafio";
-    }, 4000);
+      // Só retoma se o modelo já estava pronto: se ele ainda está
+      // carregando, o cronômetro continua esperando por ele.
+      if (relampagoMode && !answered && !timerWaitingForModel) retomarTimer();
+    }, 10000);
     return;
   }
 
