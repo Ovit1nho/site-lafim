@@ -35083,6 +35083,34 @@ void main() {
   controls.minDistance = 0.12;
   controls.maxDistance = 7;
   controls.zoomToCursor = true;
+  // Pacote 34 — correção 1: no modo embutido no quiz, o visualizador perde
+  // funções: sem clicar para selecionar outra estrutura, sem mover a imagem
+  // (pan), sem atalhos de teclado — só girar e zoom, sempre sobre a
+  // estrutura da pergunta. O zoom passa a ser centrado no alvo (a estrutura),
+  // para não dar para "passear" até outra estrutura com o zoom.
+  var EMBED = new URLSearchParams(location.search).get("embed") === "1";
+  if (EMBED) {
+    controls.enablePan = false;
+    controls.zoomToCursor = false;
+  }
+  // Pacote 34 — correção 1: no modo embutido o modelo gira sozinho e
+  // devagar; qualquer interação para o giro, que volta após 5 s sem mexer.
+  var giroTimer = null;
+  var ponteirosAtivos = 0;
+  function pararGiro() {
+    controls.autoRotate = false;
+    if (giroTimer) { clearTimeout(giroTimer); giroTimer = null; }
+  }
+  function agendarGiro() {
+    if (giroTimer) clearTimeout(giroTimer);
+    giroTimer = setTimeout(() => { controls.autoRotate = true; }, 5000);
+  }
+  if (EMBED) {
+    renderer.domElement.addEventListener("pointerdown", () => { ponteirosAtivos++; pararGiro(); });
+    renderer.domElement.addEventListener("pointerup", () => { if (ponteirosAtivos > 0) ponteirosAtivos--; if (ponteirosAtivos === 0) agendarGiro(); });
+    renderer.domElement.addEventListener("pointercancel", () => { if (ponteirosAtivos > 0) ponteirosAtivos--; if (ponteirosAtivos === 0) agendarGiro(); });
+    renderer.domElement.addEventListener("wheel", () => { pararGiro(); agendarGiro(); }, { passive: true });
+  }
   var root = new Group();
   root.position.set(-6e-4, 0.0135, -0.0965);
   scene.add(root);
@@ -35290,6 +35318,13 @@ void main() {
     // de estrutura sem recarregar via postMessage. O visualizador avisa o
     // quiz quando o modelo termina de carregar, para o cronômetro de 15 s
     // só começar com a estrutura na tela.
+    // Pacote 34 — correção 1: no modo embutido o modelo já começa girando
+    // devagar (mesma velocidade do botão Girar); cada troca de estrutura
+    // recomeça o giro.
+    if (EMBED) {
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 1.2;
+    }
     const qp = new URLSearchParams(location.search);
     if (qp.get("embed") === "1") document.body.classList.add("embed");
     const estruturaInicial = qp.get("estrutura");
@@ -35300,6 +35335,7 @@ void main() {
       const d = (e && e.data) || {};
       if (d.type === "mostrar-estrutura" && d.id && PARTS[d.id] && PARTS[d.id].mesh) {
         select(d.id, null, true);
+        if (EMBED) { pararGiro(); controls.autoRotate = true; }
       }
     });
     try { window.parent.postMessage({ type: "atlas-pronto" }, "*"); } catch (err) {}
@@ -35699,6 +35735,7 @@ void main() {
     down = { x: e.clientX, y: e.clientY };
   });
   renderer.domElement.addEventListener("pointerup", (e) => {
+    if (EMBED) { down = null; return; }
     if (!down) return;
     const d = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
@@ -35722,6 +35759,7 @@ void main() {
   });
   function doHover() {
     hoverPending = false;
+    if (EMBED) return;
     const e = lastMove;
     const tip = $("#tip");
     if (!e || e.buttons || !DATA2) {
@@ -35740,6 +35778,7 @@ void main() {
     renderer.domElement.style.cursor = "pointer";
   }
   addEventListener("keydown", (e) => {
+    if (EMBED) return;
     if (e.target.matches("input")) return;
     if (e.key === "Escape") deselect();
     else if (e.key === "f" || e.key === "F") focusSel();

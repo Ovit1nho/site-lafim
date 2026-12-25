@@ -6,6 +6,8 @@
 <meta name="description" data-i18n-attr="content:metaDesc" content="Atlas 3D interativo do corpo humano com 934 estruturas anatômicas em camadas, fichas e busca. Disponível em português, espanhol e inglês. Uso educativo.">
 <title>Atlas LAFIM | LAFIM</title>
 <meta name="theme-color" content="#013824">
+<script>/* Pacote 34 — correção 1: o modo embutido esconde os painéis desde o primeiro paint, sem piscar. */
+if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ovit1nho.github.io/site-lafim/atlas.html">
@@ -179,11 +181,16 @@ details.about a{color:var(--acc)}
 /* Pacote 34 — modo embutido no Desafio relâmpago do quiz: só o modelo 3D,
    sem barra superior, painéis, abas nem créditos. O rótulo flutuante da
    estrutura continua aparecendo sobre o modelo. */
-body.embed .top,
-body.embed #left,
-body.embed #right,
-body.embed .tabs,
-body.embed .credit { display: none !important; }
+/* Pacote 34 — modo embutido no Desafio relâmpago do quiz: só o modelo 3D,
+   sem barra superior, painéis, abas, créditos, rótulo com o nome da
+   estrutura nem tooltip (o nome é a resposta e não pode aparecer). */
+html.embed .top,
+html.embed #left,
+html.embed #right,
+html.embed .tabs,
+html.embed .credit,
+html.embed #labelLayer,
+html.embed #tip { display: none !important; }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -256,8 +263,6 @@ body.embed .credit { display: none !important; }
 <script src="models/res.js"></script>
 <script src="models/teg.js"></script>
 <script src="models/lin.js"></script>
-<script>/* Pacote 34 — esconde os painéis desde o primeiro paint no modo embutido. */
-if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");</script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
