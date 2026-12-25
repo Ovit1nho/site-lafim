@@ -439,6 +439,67 @@ select:focus {
   margin: 0;
 }
 
+/* Pacote 34 — Desafio relâmpago: painel do modo com tempo e modelo 3D. */
+.relampago-panel {
+  border: 2px solid var(--action);
+  background: var(--mint);
+}
+.relampago-panel h2 { color: var(--action); }
+.relampago-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Pacote 34 — Desafio relâmpago: modelo 3D embutido + cronômetro de 15 s. */
+.relampago-viewer {
+  margin-bottom: 16px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090e13;
+}
+.relampago-viewer iframe {
+  display: block;
+  width: 100%;
+  height: 340px;
+  border: 0;
+}
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.timer-track {
+  flex: 1;
+  height: 8px;
+  background: var(--paper-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--action);
+  border-radius: 999px;
+}
+.timer-num {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.timer.low .timer-bar { background: var(--wrong-text); }
+.timer.low .timer-num { color: var(--wrong-text); }
+.timer-waiting .timer-num { color: var(--muted); font-weight: 400; }
+
+@media (min-width: 751px) {
+  .relampago-viewer iframe { height: 440px; }
+}
+
 .hidden { display: none !important; }
 
 .game-top {
@@ -986,6 +1047,15 @@ select:focus {
     <button class="btn btn-primary" onclick="startQuiz()">Começar desafio →</button>
   </div>
 
+  <!-- Pacote 34 — Desafio relâmpago: 30 perguntas com o modelo 3D, 15 s cada. -->
+  <div class="panel start-area relampago-panel">
+    <div>
+      <h2>Desafio relâmpago</h2>
+      <p>30 perguntas com o modelo 3D: veja a estrutura destacada e responda em 15 segundos.</p>
+    </div>
+    <button class="btn btn-primary" onclick="startRelampago()">⚡ Desafio relâmpago</button>
+  </div>
+
 </section>
 
 <section id="game" class="hidden">
@@ -997,6 +1067,16 @@ select:focus {
 
   <div class="progress-track">
     <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Pacote 34 — Desafio relâmpago: modelo 3D embutido + cronômetro. -->
+  <div class="relampago-viewer hidden" id="relampagoViewer">
+    <iframe id="atlasFrame" title="Modelo 3D da estrutura" src="about:blank"></iframe>
+  </div>
+
+  <div class="timer hidden" id="timer">
+    <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+    <span class="timer-num" id="timerNum">15 s</span>
   </div>
 
   <div class="question-card">
@@ -1016,7 +1096,7 @@ select:focus {
 <section id="results" class="panel hidden">
   <div class="result">
     <div class="eyebrow">Desafio concluído</div>
-    <h2>Você chegou ao final!</h2>
+    <h2 id="resultTitle">Você chegou ao final!</h2>
     <div class="result-score" id="finalScore">0%</div>
     <p id="resultMessage"></p>
 
@@ -1098,6 +1178,7 @@ const questions = [
 /* ANATOMIA — 6 QUESTÕES */
 {
 category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA24474",
 q:"Qual é o maior osso do corpo humano?",
 opts:["Tíbia","Fêmur","Úmero","Fíbula"],
 a:1,
@@ -1138,6 +1219,7 @@ ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica, 9ª ed."
 },
 {
 category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA34682",
 q:"Na abdução do ombro entre aproximadamente 15° e 90°, qual músculo exerce papel principal na produção do movimento?",
 opts:["Latíssimo do dorso","Deltoide, especialmente suas fibras médias","Peitoral maior","Redondo maior"],
 a:1,
@@ -1164,6 +1246,7 @@ ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
 },
 {
 category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA22544",
 q:"Qual músculo é um dos principais responsáveis pela dorsiflexão do tornozelo?",
 opts:["Gastrocnêmio","Sóleo","Tibial anterior","Fibular longo"],
 a:2,
@@ -1256,6 +1339,7 @@ ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
 },
 {
 category:"Fisiologia", difficulty:"Básico",
+estrutura:"FMA13295",
 q:"Qual músculo é considerado o principal responsável pela inspiração em repouso?",
 opts:["Reto abdominal","Diafragma","Intercostal interno","Transverso do abdome"],
 a:1,
@@ -1298,6 +1382,7 @@ ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
 /* NEUROLOGIA — 6 QUESTÕES */
 {
 category:"Neurologia", difficulty:"Básico",
+estrutura:"FMA67944",
 q:"Qual estrutura do sistema nervoso central está diretamente relacionada à coordenação dos movimentos e ao equilíbrio?",
 opts:["Hipotálamo","Cerebelo","Tálamo","Hipocampo"],
 a:1,
@@ -1338,6 +1423,7 @@ ref:"Shumway-Cook & Woollacott. Motor Control, 5ª ed."
 },
 {
 category:"Neurologia", difficulty:"Avançado",
+estrutura:"FMA67944",
 q:"Durante uma tarefa funcional, o paciente apresenta movimentos descoordenados, dificuldade para ajustar a trajetória e alterações de equilíbrio. Qual estrutura deve ser considerada na investigação?",
 opts:["Cerebelo","Nervo óptico","Hipófise","Medula óssea"],
 a:0,
@@ -1548,6 +1634,7 @@ ref:"World Guidelines for Falls Prevention and Management for Older Adults. Age 
 /* FISIOTERAPIA RESPIRATÓRIA — 6 QUESTÕES */
 {
 category:"Fisioterapia Respiratória", difficulty:"Básico",
+estrutura:"FMA7394",
 q:"Qual estrutura conduz o ar da laringe em direção aos brônquios?",
 opts:["Esôfago","Traqueia","Pleura","Diafragma"],
 a:1,
@@ -1598,6 +1685,7 @@ ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
 /* ANATOMIA — +4 QUESTÕES */
 {
 category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA52738",
 q:"Qual osso do crânio abriga as estruturas do ouvido interno e está localizado na região lateral da cabeça?",
 opts:["Osso frontal","Osso parietal","Osso temporal","Osso occipital"],
 a:2,
@@ -1614,6 +1702,7 @@ ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
 },
 {
 category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA13414",
 q:"Qual músculo do manguito rotador é responsável principalmente pela rotação interna do ombro?",
 opts:["Supraespinal","Infraespinal","Redondo menor","Subescapular"],
 a:3,
@@ -1734,6 +1823,7 @@ ref:"McArdle, Katch & Katch. Fisiologia do Exercício."
 /* NEUROLOGIA — +4 QUESTÕES */
 {
 category:"Neurologia", difficulty:"Básico",
+estrutura:"FMA50875",
 q:"Qual nervo craniano é responsável pela visão?",
 opts:["Nervo craniano I, olfatório","Nervo craniano II, óptico","Nervo craniano III, oculomotor","Nervo craniano VIII, vestibulococlear"],
 a:1,
@@ -1904,6 +1994,7 @@ ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
 /* FISIOTERAPIA RESPIRATÓRIA — +4 QUESTÕES */
 {
 category:"Fisioterapia Respiratória", difficulty:"Básico",
+estrutura:"FMA13408",
 q:"Qual músculo acessório da respiração é frequentemente recrutado em situações de dispneia?",
 opts:["Diafragma","Esternocleidomastoideo","Reto abdominal","Intercostais externos"],
 a:1,
@@ -1937,11 +2028,322 @@ ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
 
 ];
 
+const REF_MOORE = "Moore, Dalley & Agur. Anatomia Orientada para a Clínica.";
+
+// Pacote 34 — Desafio relâmpago: 19 perguntas novas, cada uma com a
+// estrutura do Atlas 3D que o modo destaca (campo `estrutura` com o ID da
+// parte). Somadas às 11 do banco com `estrutura`, formam as 30 do modo.
+const relampagoQuestions = [
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA23130",
+q:"Qual osso do braço se articula com a escápula na articulação glenoumeral?",
+opts:["Úmero","Rádio","Ulna","Clavícula"],
+a:0,
+exp:"O úmero é o osso do braço. Sua cabeça se articula com a cavidade glenoidal da escápula, formando a articulação glenoumeral, a mais móvel do corpo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA23464",
+q:"Na posição anatômica, qual osso do antebraço fica do lado do polegar?",
+opts:["Ulna","Rádio","Úmero","Escápula"],
+a:1,
+exp:"Na posição anatômica, o rádio fica lateralmente, do lado do polegar, e a ulna fica medialmente, do lado do dedo mínimo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA24477",
+q:"Qual osso da perna suporta a maior parte do peso corporal?",
+opts:["Fíbula","Tíbia","Patela","Calcâneo"],
+a:1,
+exp:"A tíbia é o osso que sustenta o peso do corpo na perna. A fíbula, mais fina e lateral, tem função principalmente de inserção muscular e estabilidade do tornozelo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA13395",
+q:"Qual osso possui a cavidade glenoidal, onde se articula a cabeça do úmero?",
+opts:["Clavícula","Escápula","Esterno","Úmero"],
+a:1,
+exp:"A escápula é o osso triangular da parte posterior do tórax. Sua cavidade glenoidal recebe a cabeça do úmero, formando a articulação do ombro.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA24486",
+q:"Qual é o maior osso sesamoide do corpo humano?",
+opts:["Patela","Calcâneo","Pisiforme","Sesamoide do hálux"],
+a:0,
+exp:"A patela é o maior osso sesamoide do corpo: ela se desenvolve dentro do tendão do quadríceps femoral e aumenta a vantagem mecânica da extensão do joelho.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA24497",
+q:"Qual osso do tarso recebe a inserção do tendão calcâneo (de Aquiles)?",
+opts:["Tálus","Calcâneo","Navicular","Cuboide"],
+a:1,
+exp:"O tendão calcâneo, o mais forte do corpo, se insere na face posterior do calcâneo, o maior osso do tarso e o que forma o calcanhar.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA13322",
+q:"Qual osso liga o esterno à escápula e é o mais fraturado do corpo humano?",
+opts:["Clavícula","Costela","Úmero","Esterno"],
+a:0,
+exp:"A clavícula conecta o esterno à escápula e funciona como uma escora que mantém o ombro afastado do tórax. Por sua posição superficial, é o osso mais fraturado do corpo.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA37686",
+q:"Qual músculo é o principal flexor do cotovelo e também supina o antebraço?",
+opts:["Tríceps braquial","Bíceps braquial","Braquial","Pronador redondo"],
+a:1,
+exp:"O bíceps braquial é o principal flexor do cotovelo e o supinador mais forte do antebraço. Suas duas cabeças se originam na escápula e se inserem no rádio.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA37699",
+q:"Qual músculo é o principal extensor do cotovelo?",
+opts:["Bíceps braquial","Braquial","Tríceps braquial","Anconeu"],
+a:2,
+exp:"O tríceps braquial é o principal extensor do cotovelo. Sua cabeça longa se origina na escápula e as outras duas no úmero; as três se inserem no olécrano da ulna.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA45957",
+q:"Qual músculo superficial da panturrilha cruza o joelho e o tornozelo, fazendo flexão do joelho e flexão plantar?",
+opts:["Sóleo","Gastrocnêmio","Tibial anterior","Fibular longo"],
+a:1,
+exp:"O gastrocnêmio é biarticular: se origina nos côndilos do fêmur e se insere no calcâneo pelo tendão calcâneo. Por isso ele flexiona o joelho e faz a flexão plantar do tornozelo.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA22558",
+q:"Qual músculo profundo da panturrilha é chamado de 'segundo coração' por bombear o sangue venoso de volta ao coração?",
+opts:["Gastrocnêmio","Sóleo","Plantar","Tibial posterior"],
+a:1,
+exp:"O sóleo, abaixo do gastrocnêmio, contrai-se a cada passo e comprime as veias profundas da perna, empurrando o sangue venoso para cima — por isso é chamado de 'segundo coração' ou bomba venosa.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA79979",
+q:"Qual músculo é o principal adutor e rotador interno do ombro?",
+opts:["Deltoide","Peitoral maior","Latíssimo do dorso","Redondo maior"],
+a:1,
+exp:"O peitoral maior, músculo largo da parede anterior do tórax, é o principal adutor e rotador interno do ombro, além de auxiliar na flexão e na extensão dele conforme a porção ativada.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA22328",
+q:"Qual é o maior e mais potente músculo extensor do quadril?",
+opts:["Glúteo médio","Glúteo máximo","Iliopsoas","Piriforme"],
+a:1,
+exp:"O glúteo máximo é o maior músculo do corpo e o extensor mais potente do quadril, fundamental para subir escadas, levantar-se da cadeira e correr.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA13358",
+q:"Qual músculo largo das costas realiza extensão, adução e rotação interna do ombro, como ao nadar crawl?",
+opts:["Trapézio","Latíssimo do dorso","Romboides","Serrátil anterior"],
+a:1,
+exp:"O latíssimo do dorso é o músculo mais largo do corpo. Ele estende, aduz e roda internamente o ombro — o gesto principal da braçada do nado crawl e da remada.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA38928",
+q:"Qual músculo do quadríceps é o único que cruza duas articulações (quadril e joelho)?",
+opts:["Vasto lateral","Vasto medial","Reto femoral","Vasto intermédio"],
+a:2,
+exp:"O reto femoral é o único músculo do quadríceps que cruza duas articulações: ele se origina no quadril e se insere na patela. Por isso ele flexiona o quadril e estende o joelho.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA12519",
+q:"Qual é o nome da primeira vértebra cervical, que sustenta o crânio e não tem corpo vertebral?",
+opts:["Áxis","Atlas","C3","Vértebra proeminente"],
+a:1,
+exp:"O atlas (C1) sustenta o crânio e não tem corpo vertebral nem processo espinhoso — ele é um anel. Seu nome vem do titã Atlas, que sustentava o mundo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA12520",
+q:"Qual vértebra cervical tem o processo odontoide (dente), que permite a rotação da cabeça?",
+opts:["Atlas","Áxis","C3","C7"],
+a:1,
+exp:"O áxis (C2) tem o processo odontoide, um 'dente' que se encaixa no atlas e funciona como eixo: é ele que permite girar a cabeça para os lados, como ao dizer 'não'.",
+ref:REF_MOORE
+},
+{
+category:"Neurologia", difficulty:"Avançado",
+estrutura:"FMA258714",
+q:"Qual estrutura do diencéfalo funciona como estação de retransmissão de quase todas as informações sensitivas a caminho do córtex?",
+opts:["Hipotálamo","Tálamo","Cerebelo","Ponte"],
+a:1,
+exp:"O tálamo é a estação de retransmissão do cérebro: quase toda a informação sensitiva passa por ele antes de chegar ao córtex. A exceção é o olfato, que não passa pelo tálamo.",
+ref:REF_MOORE
+},
+{
+category:"Fisiologia", difficulty:"Básico",
+estrutura:"FMA3736",
+q:"Qual é a maior artéria do corpo humano?",
+opts:["Artéria pulmonar","Aorta","Artéria femoral","Artéria carótida"],
+a:1,
+exp:"A aorta é a maior artéria do corpo. Ela sai do ventrículo esquerdo e distribui o sangue oxigenado para todo o organismo através de seus ramos.",
+ref:REF_MOORE
+}
+];
+
 let selectedCategory = "Todas";
 let quizQuestions = [];
 let currentQuestion = 0;
 let score = 0;
 let answered = false;
+
+// Pacote 34 — Desafio relâmpago: 30 perguntas com modelo 3D, 15 s cada.
+const RELAMPAGO_TEMPO = 15;
+let relampagoMode = false;
+let timerId = null;
+let timeLeft = RELAMPAGO_TEMPO;
+let viewerReady = false;
+let pendingEstrutura = null;
+let viewerFallbackId = null;
+
+function mostrarEstrutura(id) {
+  if (!id) return;
+  const frame = document.getElementById("atlasFrame");
+  if (viewerReady && frame && frame.contentWindow) {
+    frame.contentWindow.postMessage({ type: "mostrar-estrutura", id }, "*");
+  } else {
+    pendingEstrutura = id;
+  }
+}
+
+// O visualizador avisa quando termina de carregar o modelo 3D.
+window.addEventListener("message", (e) => {
+  const d = e.data || {};
+  if (d.type === "atlas-pronto") {
+    viewerReady = true;
+    if (pendingEstrutura) {
+      mostrarEstrutura(pendingEstrutura);
+      pendingEstrutura = null;
+    }
+    if (viewerFallbackId) {
+      clearTimeout(viewerFallbackId);
+      viewerFallbackId = null;
+    }
+    // Se uma pergunta já está na tela esperando o modelo, o cronômetro começa agora.
+    if (relampagoMode && !answered &&
+        document.getElementById("timer").classList.contains("timer-waiting")) {
+      iniciarTimer();
+    }
+  }
+});
+
+function pararTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (viewerFallbackId) { clearTimeout(viewerFallbackId); viewerFallbackId = null; }
+}
+
+function atualizarTimer() {
+  const bar = document.getElementById("timerBar");
+  const num = document.getElementById("timerNum");
+  const timer = document.getElementById("timer");
+  bar.style.width = `${Math.max(0, (timeLeft / RELAMPAGO_TEMPO) * 100)}%`;
+  num.textContent = `${Math.ceil(timeLeft)} s`;
+  timer.classList.toggle("low", timeLeft <= 5);
+}
+
+function iniciarTimer() {
+  pararTimer();
+  const timer = document.getElementById("timer");
+  timer.classList.remove("timer-waiting");
+  timeLeft = RELAMPAGO_TEMPO;
+  atualizarTimer();
+  timerId = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      atualizarTimer();
+      pararTimer();
+      tempoEsgotado();
+      return;
+    }
+    atualizarTimer();
+  }, 100);
+}
+
+// O cronômetro só começa quando o modelo 3D está pronto — sem isso, o
+// carregamento do visualizador comeria os segundos da primeira pergunta.
+function aguardarModeloEIniciarTimer() {
+  const timer = document.getElementById("timer");
+  if (viewerReady) { iniciarTimer(); return; }
+  timer.classList.add("timer-waiting");
+  document.getElementById("timerNum").textContent = "Carregando o modelo 3D…";
+  document.getElementById("timerBar").style.width = "100%";
+  // Segurança: se o modelo falhar, o desafio começa mesmo assim.
+  viewerFallbackId = setTimeout(() => {
+    viewerReady = true;
+    viewerFallbackId = null;
+    if (relampagoMode && !answered) iniciarTimer();
+  }, 20000);
+}
+
+function tempoEsgotado() {
+  if (answered) return;
+  answerQuestion(null, true);
+}
+
+function fecharRelampago() {
+  pararTimer();
+  relampagoMode = false;
+  document.getElementById("relampagoViewer").classList.add("hidden");
+  document.getElementById("timer").classList.add("hidden");
+  document.getElementById("atlasFrame").src = "about:blank";
+  viewerReady = false;
+  pendingEstrutura = null;
+}
+
+function startRelampago() {
+  const pool = shuffle([
+    ...questions.filter(q => q.estrutura),
+    ...relampagoQuestions
+  ]);
+
+  quizQuestions = pool.slice(0, 30);
+  currentQuestion = 0;
+  score = 0;
+  answered = false;
+  relampagoMode = true;
+  viewerReady = false;
+  pendingEstrutura = null;
+
+  const first = quizQuestions[0];
+  const frame = document.getElementById("atlasFrame");
+  frame.src = `../atlas/index.html?lang=pt&embed=1&estrutura=${first.estrutura}`;
+
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("relampagoViewer").classList.remove("hidden");
+  document.getElementById("timer").classList.remove("hidden");
+
+  showQuestion();
+  requestAnimationFrame(() => scrollBelowHeader(document.getElementById("game")));
+}
 
 function shuffle(array) {
   const result = [...array];
@@ -2046,6 +2448,7 @@ function scrollBelowHeader(el) {
 }
 
 function startQuiz() {
+  fecharRelampago();
   let available = getAvailableQuestions();
 
   if (available.length === 0) {
@@ -2109,12 +2512,18 @@ function showQuestion() {
     button.onclick = () => answerQuestion(index);
     optionsContainer.appendChild(button);
   });
+
+  if (relampagoMode) {
+    mostrarEstrutura(q.estrutura);
+    aguardarModeloEIniciarTimer();
+  }
 }
 
-function answerQuestion(selected) {
+function answerQuestion(selected, timedOut) {
   if (answered) return;
 
   answered = true;
+  pararTimer();
 
   const q = quizQuestions[currentQuestion];
   const buttons = document.querySelectorAll(".option");
@@ -2139,7 +2548,7 @@ function answerQuestion(selected) {
   feedback.classList.remove("hidden");
 
   feedback.innerHTML = `
-    <strong>${isCorrect ? "Resposta correta!" : "Não foi dessa vez."}</strong>
+    <strong>${timedOut ? "Tempo esgotado!" : (isCorrect ? "Resposta correta!" : "Não foi dessa vez.")}</strong>
     <br>
     ${q.exp}
     ${q.ref ? `<span class="reference">Referência: ${q.ref}</span>` : ""}
@@ -2171,8 +2580,12 @@ function nextQuestion() {
 }
 
 function finishQuiz() {
+  const eraRelampago = relampagoMode;
   document.getElementById("game").classList.add("hidden");
   document.getElementById("results").classList.remove("hidden");
+  document.getElementById("resultTitle").textContent =
+    eraRelampago ? "Você completou o Desafio relâmpago!" : "Você chegou ao final!";
+  fecharRelampago();
   scrollBelowHeader(document.getElementById("results"));
 
   const total = quizQuestions.length;
@@ -2226,12 +2639,14 @@ function exitQuiz() {
   exitArmed = false;
   btn.classList.remove("confirming");
   btn.textContent = "← Sair do desafio";
+  fecharRelampago();
   document.getElementById("game").classList.add("hidden");
   document.getElementById("results").classList.add("hidden");
   document.getElementById("setup").classList.remove("hidden");
 }
 
 function backToSetup() {
+  fecharRelampago();
   document.getElementById("results").classList.add("hidden");
   document.getElementById("setup").classList.remove("hidden");
 }
