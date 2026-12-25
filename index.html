@@ -1,23 +1,970 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAFIM | Início</title>
-  <meta name="description" content="Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada — Lorena, SP. Conhecimento que coloca você em movimento.">
-  <link rel="stylesheet" href="css/style.css?v=45">
-  <link rel="icon" type="image/png" href="imagens/logo-redonda.png">
-  <link rel="manifest" href="/site-lafim/manifest.json">
-  <meta name="theme-color" content="#f2f0eb">
-  <link rel="apple-touch-icon" href="/site-lafim/imagens/icones/apple-touch-icon.png">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz LAFIM | Conhecimento em movimento</title>
+<link rel="icon" type="image/png" href="imagens/logo-redonda.png">
+
+<style>
+/* Revisão 1 do Pacote 33 — tokens do DESIGN.md (Oura + Starbucks,
+   mesma paleta do resto do site). O resto do arquivo continua usando
+   os mesmos nomes de variáveis. */
+:root {
+  --paper: #f2f0eb;
+  --paper-2: #e9e6dd;
+  --deep: #1e3932;
+  --ink: #1e3932;
+  --action: #00704a;
+  --action-hover: #005c3d;
+  --gold: #cba258;
+  --mint-deep: #b7d8cb;
+  --ochre-soft: #f3e9d2;
+  --on-deep: #f2f0eb;
+  --on-deep-soft: #c4d8cf;
+  --green: #1e3932;
+  --forest: #033820;
+  --banner: #1e3932;
+  --teal: #00704a;
+  --teal-dark: #005c3d;
+  --teal-bright: #3fb89e;
+  --mint: #d4e9e2;
+  --bg: #f2f0eb;
+  --bg-soft: #e9e6dd;
+  --text: #212121;
+  --muted: #4a5d55;
+  --border: #d3d8cf;
+  --charcoal: #171a17;
+  --correct: #d4e9e2;
+  --correct-text: #005c3d;
+  --wrong: #fdecea;
+  --wrong-border: #f5c6c0;
+  --wrong-text: #7a1f1a;
+  /* Pacote 29 — um só timing para todo o menu (abrir, fechar, ativo,
+     stagger): 250 ms, na faixa de 150–250 ms das referências de motion. */
+  --menu-timing: .25s;
+  /* Pacote 31 — serifa editorial (pilha do sistema, sem fonte externa,
+     para o PWA continuar funcionando offline). */
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+/* Pacote 32 — rolagem suave e barra de rolagem fina nas cores do site,
+   igual ao resto do site. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--action); border-radius: 5px; border: 2px solid var(--paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+html { scrollbar-width: thin; scrollbar-color: var(--action) transparent; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+/* Cabeçalho igual ao do site — branco com texto verde-escuro (Pacote 31),
+   some ao descer e volta ao subir (Pacote 32). */
+.site-header {
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Pacote 32 — cabeçalho que some ao descer (depois de 120px) e volta ao
+   subir; nunca some com o menu mobile aberto. */
+.site-header-hidden { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { transition: transform .3s ease; }
+}
+
+.header-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand .logo {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  /* Revisão 2 do Pacote 33 (correção): o "LAFIM." do Quiz fica no
+     verde --action (#00704A), como o Victor pediu — só no Quiz. */
+  color: var(--action);
+}
+
+.brand .logo span { color: var(--action); }
+
+.brand .tagline {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  transition: background var(--menu-timing);
+}
+
+.nav-links a:hover { background: var(--paper-2); }
+
+.nav-links a:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* Pacote 29 — item ativo com pílula sólida (não só cor de texto). */
+.nav-links a.active {
+  font-weight: bold;
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+/* Pacote 29 — selo discreto de novidade no item do menu. */
+.nav-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: var(--mint);
+  color: var(--action);
+  padding: 2px 6px;
+  border-radius: 20px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Revisão 1 do Pacote 31 — "Acesso admin" aparece no menu também no
+   desktop (o link do rodapé foi removido de todas as páginas). */
+.nav-admin { display: block; }
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--deep);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  border-radius: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background var(--menu-timing), border-color var(--menu-timing), transform var(--menu-timing);
+}
+
+.menu-toggle:hover { background: var(--paper-2); }
+
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.menu-toggle[aria-expanded="true"] {
+  background: var(--action);
+  border-color: var(--action);
+  color: #fff;
+}
+
+main {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 48px 20px 60px;
+}
+
+/* Selo "Desafio concluído" no resultado: o .eyebrow foi feito para fundo
+   escuro (herói); sobre o cartão branco ficava verde-menta quase ilegível */
+#results .eyebrow {
+  background: var(--mint);
+  color: var(--teal-dark);
+}
+
+main section { scroll-margin-top: 88px; }
+
+.hero {
+  background:
+    radial-gradient(circle at 50% 0, rgba(255,255,255,.07) 7px, transparent 8px),
+    radial-gradient(circle at 50% 100%, rgba(255,255,255,.05) 7px, transparent 8px),
+    linear-gradient(125deg, var(--forest), var(--green));
+  background-size: 36px 24px, 36px 24px, cover;
+  border-radius: 24px;
+  padding: 42px 38px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: rgba(232,241,240,.16);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 30px;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.15;
+  max-width: 700px;
+  margin: 18px 0 13px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+
+.hero p {
+  color: var(--on-deep-soft);
+  line-height: 1.6;
+  max-width: 620px;
+  margin-bottom: 0;
+  font-size: 16px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(0,50,0,.05);
+}
+
+.panel h2 {
+  font-family: var(--serif);
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.section-desc {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.category {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 10px;
+  cursor: pointer;
+  background: white;
+  text-align: center;
+  transition: .2s;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.category:hover {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
+.category.active {
+  border: 2px solid var(--teal);
+  background: var(--mint);
+  color: var(--green);
+}
+
+.category .emoji {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.category small {
+  display: block;
+  color: var(--muted);
+  font-weight: normal;
+  margin-top: 5px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+label {
+  display: block;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+select:focus {
+  border-color: var(--teal);
+}
+
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 28px;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: .2s;
+}
+
+/* Micro-interação "press" do site: escala leve ao pressionar, sem mudar cores. */
+.btn:active { transform: scale(.97); transition-duration: .12s; }
+
+/* Pacote 31 — botão primário do DESIGN.md: fundo verde de ação #00704A,
+   texto branco, pílula, sombra contida. Hover vai para #005C3D. */
+.btn-primary {
+  background: var(--action);
+  color: white;
+  border-radius: 999px;
+  padding: 15px 28px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  box-shadow: 0 3px 10px rgba(0,112,74,.30);
+}
+
+.btn-primary:hover {
+  background: var(--action-hover);
+  transform: translateY(-1px);
+}
+
+
+.btn-danger {
+  background: white;
+  color: #7a1f1a;
+  border: 2px solid #7a1f1a;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-danger:hover {
+  border-color: #7a1f1a;
+  color: #7a1f1a;
+  background: #fdecea;
+}
+
+.btn-danger.confirming {
+  background: #7a1f1a;
+  border-color: #7a1f1a;
+  color: #fff;
+}
+
+.start-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.start-area p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Pacote 34 — Desafio relâmpago: painel do modo com tempo e modelo 3D. */
+.relampago-panel {
+  border: 2px solid var(--action);
+  background: var(--mint);
+}
+.relampago-panel h2 { color: var(--action); }
+.relampago-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Pacote 34 — Desafio relâmpago: modelo 3D embutido + cronômetro de 15 s. */
+.relampago-viewer {
+  margin-bottom: 16px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090e13;
+}
+.relampago-viewer iframe {
+  display: block;
+  width: 100%;
+  height: 340px;
+  border: 0;
+}
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.timer-track {
+  flex: 1;
+  height: 8px;
+  background: var(--paper-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--action);
+  border-radius: 999px;
+}
+.timer-num {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.timer.low .timer-bar { background: var(--wrong-text); }
+.timer.low .timer-num { color: var(--wrong-text); }
+.timer-waiting .timer-num { color: var(--muted); font-weight: 400; }
+
+@media (min-width: 751px) {
+  .relampago-viewer iframe { height: 440px; }
+}
+
+.hidden { display: none !important; }
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.game-info {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--green);
+}
+
+.progress-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0 25px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--teal);
+  width: 0%;
+  transition: width .3s;
+}
+
+.question-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 4px 18px rgba(0,50,0,.05);
+}
+
+.question-category {
+  display: inline-block;
+  color: var(--teal-dark);
+  background: var(--mint);
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.question-card h2 {
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--green);
+  margin: 18px 0 23px;
+}
+
+.options {
+  display: grid;
+  gap: 11px;
+}
+
+.option {
+  width: 100%;
+  padding: 15px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: white;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+
+.option.correct {
+  background: var(--correct);
+  border-color: var(--teal);
+  color: var(--correct-text);
+}
+
+.option.wrong {
+  background: var(--wrong);
+  border-color: var(--wrong-border);
+  color: var(--wrong-text);
+}
+
+.option:disabled { cursor: default; }
+
+.feedback {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--mint);
+  border-left: 4px solid var(--teal);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.feedback strong {
+  color: var(--green);
+}
+
+.feedback .reference {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.result {
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.result-score {
+  font-size: 58px;
+  color: var(--teal);
+  font-weight: 800;
+  margin: 15px 0 5px;
+}
+
+.result h2 {
+  font-family: var(--serif);
+  color: var(--green);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.result p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+
+.stat {
+  background: var(--bg-soft);
+  padding: 15px 22px;
+  border-radius: 12px;
+  min-width: 110px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+  color: var(--green);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Rodapé igual ao do site — banda escura #1E3932, sem gradiente nem
+   padrão de pontos (Pacote 31); o filete dourado é só decorativo. */
+.site-footer {
+  background: var(--deep);
+  color: white;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.footer-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 64px 20px 40px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 40px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.footer-logo img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.footer-brand .logo {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  color: white;
+}
+
+.footer-brand .logo span { color: var(--mint); }
+
+.footer-brand p {
+  color: var(--on-deep-soft);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 16px 0 20px;
+  max-width: 340px;
+}
+
+.footer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  color: var(--on-deep);
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.footer-social:hover {
+  color: white;
+  border-color: var(--teal-bright);
+  background: rgba(255,255,255,.06);
+  padding-left: 0;
+}
+
+.footer-social svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  display: block;
+}
+
+.footer-inner h3 {
+  margin: 6px 0 16px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mint);
+  padding-bottom: 10px;
+  position: relative;
+}
+
+.footer-inner h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 24px;
+  height: 2px;
+  background: var(--gold);
+}
+
+.footer-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 8px 28px rgba(0,50,0,.08);
+  padding: 24px;
+}
+
+.footer-card h3 { color: var(--green); }
+
+.footer-inner .footer-card a { color: #1f2f27; }
+
+.footer-inner .footer-card a:hover { color: var(--teal-dark); }
+
+.footer-inner .footer-card.footer-contact span { color: var(--muted); }
+
+.footer-inner p { color: var(--on-deep-soft); margin: 0 0 12px; }
+
+.footer-inner ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-inner li { margin-bottom: 12px; }
+
+.footer-inner a { color: var(--on-deep); }
+
+.footer-inner a:hover { color: white; padding-left: 3px; }
+
+.footer-contact address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-contact span {
+  color: var(--on-deep-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.footer-bottom {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(255,255,255,.15);
+}
+
+.copyright {
+  color: #9db8ab;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Pacote 30 — botão flutuante "voltar ao topo" (o link do rodapé foi
+   removido na revisão do Pacote 31; o FAB já cumpre esse papel).
+   Canto inferior esquerdo, aparece depois de rolar ~600 px. */
+.back-to-top-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.back-to-top-fab.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear 0s;
+  pointer-events: auto;
+}
+
+.back-to-top-fab:hover { background: var(--action-hover); }
+.back-to-top-fab:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-fab { transition: none; }
+}
+
+@media (max-width: 750px) {
+  .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .filters { grid-template-columns: 1fr; }
+  .hero { padding: 28px 23px; }
+  .panel { padding: 20px; }
+  .question-card { padding: 21px; }
+  .menu-toggle { display: block; }
+
+  /* Pacote 29 — mesmo menu deslizante do site (Pacote 28): fica sempre
+     renderizado, mas recolhido, e a classe .open expande com transição;
+     os itens entram em sequência (stagger de 40 ms). */
+  .nav-links {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: stretch;
+    /* Pacote 30 — mesmo respiro do site: gap 2px -> 12px, para a
+       pílula do ativo não encostar nos vizinhos (ver style.css). */
+    gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 14px 28px rgba(30,57,50,.16);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    transition: max-height var(--menu-timing) ease, opacity var(--menu-timing) ease, transform var(--menu-timing) ease,
+      padding var(--menu-timing) ease, visibility 0s linear var(--menu-timing);
+  }
+
+  .nav-links.open {
+    max-height: 520px;
+    opacity: 1;
+    transform: translateY(0);
+    padding: 10px 20px 16px;
+    visibility: visible;
+    transition: max-height var(--menu-timing) ease, opacity var(--menu-timing) ease, transform var(--menu-timing) ease,
+      padding var(--menu-timing) ease, visibility 0s linear 0s;
+  }
+
+  .nav-links li {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity var(--menu-timing) ease, transform var(--menu-timing) ease;
+  }
+
+  .nav-links.open li {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-links.open li:nth-child(2) { transition-delay: 40ms; }
+  .nav-links.open li:nth-child(3) { transition-delay: 80ms; }
+  .nav-links.open li:nth-child(4) { transition-delay: 120ms; }
+  .nav-links.open li:nth-child(5) { transition-delay: 160ms; }
+  .nav-links.open li:nth-child(6) { transition-delay: 200ms; }
+
+  .nav-links a.active { background: var(--deep); color: var(--on-deep); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-links, .nav-links.open, .nav-links li { transition: none; }
+  }
+
+  /* Pacote 30 — link em bloco com largura do conteúdo, igual ao
+     site: o padding vertical passa a contar na altura do item e a
+     pílula continua do tamanho do texto; 12px -> 10px na vertical. */
+  .nav-links a { display: block; width: fit-content; padding: 10px 10px; }
+
+  .footer-inner { grid-template-columns: 1fr; gap: 32px; padding: 48px 20px 32px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+@media (max-width: 380px) {
+  .category-grid { grid-template-columns: 1fr 1fr; }
+  .category { padding: 12px 6px; }
+}
+
+</style>
 </head>
+
 <body id="topo">
+
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="#inicio" title="Voltar ao topo">
+    <a class="brand" href="../">
       <img class="brand-logo" src="imagens/logo-redonda.png" alt="Logo LAFIM">
       <span class="brand-text">
         <span class="logo">LAFIM<span>.</span></span>
@@ -27,592 +974,148 @@
     <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
     <nav>
       <ul class="nav-links">
-        <li><a href="index.html" class="active" aria-current="page">Início</a></li>
-        <li><a href="quiz/">Quiz</a></li>
-        <li><a href="temas.html">Temas</a></li>
-        <li><a href="cronograma.html">Cronograma</a></li>
-        <li><a href="atlas.html">Atlas<span class="nav-badge">Novo</span></a></li>
-        <li class="nav-admin"><a href="admin.html">Acesso admin</a></li>
+        <li><a href="../">Início</a></li>
+        <li><a href="./" class="active" aria-current="page">Quiz</a></li>
+        <li><a href="../temas.html">Temas</a></li>
+        <li><a href="../cronograma.html">Cronograma</a></li>
+        <li><a href="../atlas.html">Atlas<span class="nav-badge">Novo</span></a></li>
+        <li class="nav-admin"><a href="../admin.html">Acesso admin</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
-<div class="hero-banner">
-  <picture>
-    <source srcset="imagens/banner.webp" type="image/webp">
-    <img src="imagens/banner.jpg" alt="LAFIM &mdash; Liga Acad&ecirc;mica de Fisioterapia Multidisciplinar">
-  </picture>
-  <a class="scroll-down" href="#inicio" aria-label="Rolar para a próxima seção">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-  </a>
-</div>
+<main>
 
-<section class="hero-fala" id="inicio">
-  <div class="hero-fala-inner">
-    <div class="hero-fala-texto">
-      <span class="eyebrow">Faculdade Serra Dourada &middot; Lorena</span>
-      <h1>Seu corpo fala. A fisioterapia <em>traduz.</em></h1>
-      <p>Artigos revisados, quiz de anatomia com explica&ccedil;&atilde;o em cada resposta, atlas 3D do corpo humano e atua&ccedil;&atilde;o pr&aacute;tica em eventos esportivos &mdash; feito por acad&ecirc;micos, para acad&ecirc;micos.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="quiz/">Fazer o quiz de anatomia &rarr;</a>
-        <a class="btn btn-outline" href="temas.html">Ler os temas</a>
-      </div>
-      <p class="hero-proof"><span>100 quest&otilde;es comentadas</span><span>934 estruturas no atlas</span><span>13 artigos em Temas</span></p>
-    </div>
-    <div class="hero-fala-foto">
-      <img src="imagens/quem-somos.jpg" alt="Acad&ecirc;micos da LAFIM reunidos">
-      <div class="score-card">
-        <div class="score-ring">
-          <div class="ring-wrap ring-sm">
-            <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Prontid&atilde;o 100 de 100">
-              <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-              <circle class="ring-arc ring-arc--action" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="0"></circle>
-            </svg>
-            <span class="ring-num">100</span>
-          </div>
-          <span class="score-num-label">prontid&atilde;o</span>
-        </div>
-        <div class="score-texto">
-          <strong>Prontid&atilde;o pra estudar</strong>
-          <span>Hoje &eacute; dia de quiz.</span>
-          <small>A liga l&ecirc; seu ritmo de estudo.</small>
-        </div>
-      </div>
-    </div>
-  </div>
+<section class="hero">
+  <div class="eyebrow">Aprender • Praticar • Evoluir</div>
+  <h1>Conhecimento que coloca você em movimento.</h1>
+  <p>Teste seus conhecimentos em diferentes áreas da Fisioterapia. Escolha os temas, defina seu desafio e descubra o quanto você sabe.</p>
 </section>
 
-<main class="container">
+<section id="setup">
 
-<section class="quem-somos" id="quem-somos">
-  <h2 class="section-title">Quem somos n&oacute;s?</h2>
-  <div class="cards-3">
-    <div class="card">
-      <h3>Nossa Comunidade</h3>
-      <p>A LAFIM &eacute; feita por e para estudantes apaixonados por fisioterapia. Criamos um espa&ccedil;o aberto para trocar ideias, fazer conex&otilde;es e aprender juntos desde os primeiros dias de faculdade.</p>
-    </div>
-    <div class="card">
-      <h3>Crescer na Pr&aacute;tica</h3>
-      <p>Vai muito al&eacute;m da sala de aula. Aqui a gente coloca a m&atilde;o na massa organizando eventos, treinando a orat&oacute;ria e desenvolvendo habilidades de lideran&ccedil;a que fazem a diferen&ccedil;a na carreira.</p>
-    </div>
-    <div class="card">
-      <h3>Vivendo a Fisioterapia</h3>
-      <p>Nosso objetivo &eacute; descomplicar a teoria e aproxim&aacute;-la da realidade da profiss&atilde;o, trazendo um olhar atento para a reabilita&ccedil;&atilde;o, a pr&aacute;tica cl&iacute;nica e o futuro do mercado.</p>
-    </div>
+  <div class="panel">
+    <h2>Escolha suas áreas</h2>
+    <p class="section-desc">Selecione uma categoria ou explore todas elas.</p>
+    <div class="category-grid" id="categoryGrid"></div>
   </div>
-</section>
 
-<section class="prontidao" id="prontidao">
-  <h2 class="section-title">Como voc&ecirc; est&aacute; hoje?</h2>
-  <p class="section-desc">Arraste os controles e receba a recomenda&ccedil;&atilde;o certa pro seu momento &mdash; prova puxada pede descanso, dia livre pede pr&aacute;tica.</p>
-  <div class="prontidao-card">
-    <div class="prontidao-resultado">
-      <div class="ring-wrap ring-lg">
-        <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Sua prontid&atilde;o">
-          <circle class="ring-track" cx="60" cy="60" r="46"></circle>
-          <circle class="ring-arc ring-arc--action" id="prontidao-arco" cx="60" cy="60" r="46" stroke-dasharray="289" stroke-dashoffset="54.9"></circle>
-        </svg>
-        <span class="ring-num"><span id="prontidao-num">81</span><small>prontid&atilde;o</small></span>
-      </div>
-      <div class="prontidao-texto">
-        <strong id="prontidao-veredito">Pronto pra render.</strong>
-        <p id="prontidao-sub">Sono e energia em dia. Aproveite pra atacar o conte&uacute;do mais dif&iacute;cil.</p>
-        <p class="prontidao-rec"><span id="prontidao-recomendacao">Recomendado: Quiz de anatomia</span></p>
-        <p id="prontidao-texto">100 quest&otilde;es com explica&ccedil;&atilde;o em cada resposta. Comece pelo n&iacute;vel dif&iacute;cil, voc&ecirc; aguenta.</p>
-        <a class="btn btn-primary" id="prontidao-botao" href="quiz/">Come&ccedil;ar o quiz</a>
-      </div>
-    </div>
-    <div class="prontidao-controles">
-      <label class="prontidao-controle">
-        <span>Como foi seu sono? <output id="prontidao-sono-valor">8h</output></span>
-        <input type="range" id="prontidao-sono" min="3" max="10" step="0.5" value="8" aria-label="Horas de sono">
-      </label>
-      <label class="prontidao-controle">
-        <span>Sua energia agora <output id="prontidao-energia-valor">7/10</output></span>
-        <input type="range" id="prontidao-energia" min="1" max="10" step="1" value="7" aria-label="Energia de 1 a 10">
-      </label>
-      <label class="prontidao-controle">
-        <span>Tempo livre hoje <output id="prontidao-tempo-valor">2h</output></span>
-        <input type="range" id="prontidao-tempo" min="0" max="6" step="0.5" value="2" aria-label="Horas livres hoje">
-      </label>
-    </div>
-  </div>
-</section>
+  <div class="panel">
+    <h2>Personalize seu desafio</h2>
+    <p class="section-desc">Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
 
-<div class="faixa">
-  <div class="faixa-inner">
-    <section class="ferramentas bloco-claro" id="ferramentas">
-  <h2 class="section-title">Ferramentas da liga</h2>
-  <p class="section-desc">Cart&otilde;es calmos, muito respiro e uma coisa de cada vez.</p>
-  <div class="tools-grid">
-    <article class="tool-card">
-      <span class="tool-kicker">Revisar</span>
-      <h3>Quiz de anatomia</h3>
-      <p>Pra testar o que voc&ecirc; sabe antes da prova, sem pressa e sem pegadinha.</p>
-      <ul>
-        <li>100 quest&otilde;es em 10 categorias</li>
-        <li>3 n&iacute;veis de dificuldade</li>
-        <li>Explica&ccedil;&atilde;o e refer&ecirc;ncia em cada resposta</li>
-      </ul>
-      <a class="btn btn-primary" href="quiz/">Come&ccedil;ar o quiz</a>
-    </article>
-    <article class="tool-card">
-      <span class="tool-kicker">Enxergar</span>
-      <h3>Atlas 3D</h3>
-      <p>O corpo humano por dentro, pra girar, aproximar e isolar cada estrutura.</p>
-      <ul>
-        <li>934 estruturas em 11 sistemas</li>
-        <li>Funciona direto no celular</li>
-        <li>Ficha em portugu&ecirc;s de cada parte</li>
-      </ul>
-      <a class="btn btn-primary" href="atlas.html">Abrir o atlas</a>
-    </article>
-    <article class="tool-card">
-      <span class="tool-kicker">Aprofundar</span>
-      <h3>Temas</h3>
-      <p>Artigos escritos pela liga, em linguagem direta, pra ler com calma.</p>
-      <ul>
-        <li>13 artigos da liga</li>
-        <li>Filtro por &aacute;rea de estudo</li>
-        <li>Leitura leve no celular</li>
-      </ul>
-      <a class="btn btn-primary" href="temas.html">Ver os temas</a>
-    </article>
-  </div>
-</section>
-  </div>
-</div>
+    <div class="filters">
+      <div>
+        <label for="difficulty">Dificuldade</label>
+        <select id="difficulty">
+          <option value="Todas">Todas</option>
+          <option value="Básico">Básico</option>
+          <option value="Intermediário">Intermediário</option>
+          <option value="Avançado">Avançado</option>
+        </select>
+      </div>
 
-<section>
-  <h2 class="section-title">Nossa Hist&oacute;ria</h2>
-  <p class="section-desc">Acompanhe os marcos que moldam a trajet&oacute;ria da LAFIM.</p>
-  <div class="timeline">
-    <div class="timeline-item">
-      <span class="timeline-year">2024</span>
-      <div class="timeline-card">
-        <h3>Fundação da LAFIM</h3>
-        <p>Início da Liga Acadêmica de Fisioterapia Multidisciplinar com o objetivo de integrar ensino, pesquisa e extensão.</p>
+      <div>
+        <label for="amount">Quantidade de perguntas</label>
+        <select id="amount">
+          <option value="10" selected>10 perguntas</option>
+          <option value="15">15 perguntas</option>
+          <option value="20">20 perguntas</option>
+          <option value="30">30 perguntas</option>
+          <option value="40">40 perguntas</option>
+          <option value="50">50 perguntas</option>
+          <option value="60">60 perguntas</option>
+        </select>
       </div>
-    </div>
-    <div class="timeline-item">
-      <span class="timeline-year">2025</span>
-      <div class="timeline-card">
-        <h3>Primeiras Atividades</h3>
-        <p>A LAFIM amplia suas ações com palestras e reuniões científicas em todas as áreas da fisioterapia.</p>
-      </div>
-    </div>
-    <div class="timeline-item">
-      <span class="timeline-year">2025</span>
-      <div class="timeline-card">
-        <h3>Participação em Eventos</h3>
-        <p>Atuação prática em eventos esportivos e ações comunitárias de prevenção à saúde.</p>
-      </div>
-    </div>
-    <div class="timeline-item">
-      <span class="timeline-year">2026</span>
-      <div class="timeline-card">
-        <h3>Expansão da Liga</h3>
-        <p>Novas parcerias institucionais e ampliação das pesquisas científicas.</p>
-      </div>
-    </div>
-    <div class="timeline-item">
-      <span class="timeline-year">Hoje</span>
-      <div class="timeline-card">
-        <h3>LAFIM em Movimento</h3>
-        <p>Conectando estudantes, profissionais e comunidade com foco em inovação e prática baseada em evidências.</p>
+
+      <div>
+        <label for="order">Ordem das perguntas</label>
+        <select id="order">
+          <option value="random">Aleatória</option>
+          <option value="progressive">Progressiva</option>
+        </select>
       </div>
     </div>
   </div>
-</section>
 
-<section class="countdown-section">
-  <div class="countdown-card">
-    <span class="pill">Pr&oacute;ximo evento</span>
-    <h2>L'&Eacute;tape Cunha</h2>
-    <p>As inscri&ccedil;&otilde;es est&atilde;o por vir!</p>
-    <div class="countdown-boxes" id="countdown">
-      <div class="countdown-box"><strong id="cd-days">--</strong><span>dias</span></div>
-      <div class="countdown-box"><strong id="cd-hours">--</strong><span>horas</span></div>
-      <div class="countdown-box"><strong id="cd-mins">--</strong><span>min</span></div>
-      <div class="countdown-box"><strong id="cd-secs">--</strong><span>seg</span></div>
-    </div>
-    <a class="btn btn-primary" href="https://www.instagram.com/lafim_sd/">Inscreva-se! &rarr;</a>
-  </div>
-</section>
-
-<section id="eventos-2026">
-  <h2 class="section-title">Eventos 2026</h2>
-  <p class="section-desc">O que a LAFIM viveu neste ano.</p>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/asa/1.jpg" alt="Recovery na prova da ASA — EEAR">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/asa/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/asa/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>Recovery na prova da ASA — EEAR!</h3>
-      <p>Recentemente, alguns alunos da Serra Dourada participaram do recovery dos corredores da prova da ASA, na EEAR, em Guaratinguetá. O convite foi feito pelo professor Haroldo, que abriu espaço para essa experiência com os atletas. Foi mais uma oportunidade de acompanhar de perto a rotina da Fisioterapia Esportiva e viver um pouco do que acontece fora da sala de aula.</p>
-    </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/run-serra-dourada/1.jpg" alt="1ª Run Serra Dourada">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/run-serra-dourada/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/run-serra-dourada/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>1ª Run Serra Dourada!</h3>
-      <p>A 1ª Run Serra Dourada também contou com a participação da LAFIM no recovery dos corredores. Entre atendimentos, conversas e a movimentação de uma manhã de corrida, nossos alunos puderam vivenciar mais um pouco da Fisioterapia Esportiva na prática. Um registro de mais uma atividade que fez parte da nossa caminhada ao longo do ano.</p>
-    </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/roda-de-conversa/1.jpg" alt="Roda de conversa — Lesões em Corredores e Biomecânica da Corrida">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/roda-de-conversa/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/roda-de-conversa/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>Roda de conversa — Lesões em Corredores e Biomecânica da Corrida!</h3>
-      <p>Para falar sobre corrida, é preciso olhar além do movimento de cruzar a linha de chegada. Nossa roda de conversa reuniu os fisioterapeutas Gustavo Leme, Gustavo Ferraz e Rodrigo Peixoto, os maiores nomes na área esportiva da nossa região com os alunos para discutir as lesões mais comuns entre corredores e entender melhor a biomecânica envolvida nessa prática. Foi um espaço para compartilhar conhecimentos, levantar questões e enxergar a corrida também pelo olhar da Fisioterapia.</p>
-    </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/semana-academica/1.jpg" alt="Semana Acadêmica 2026/2">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/semana-academica/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/semana-academica/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>Semana Acadêmica 2026/2!</h3>
-      <p>Três dias de aprendizado, troca de experiências e muito conhecimento sobre diferentes áreas da Fisioterapia. Tivemos palestras com profissionais que trouxeram diferentes perspectivas e temas importantes para a formação em Fisioterapia. Assim foi a nossa Semana Acadêmica LAFIM 2026/2.</p>
-    </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/capacitacao-recovery/1.jpg" alt="Capacitação em recovery">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/capacitacao-recovery/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/capacitacao-recovery/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>Capacitação em recovery!</h3>
-      <p>Capacitação voltada à preparação dos integrantes para atuação em recovery esportivo, com conteúdos teóricos e práticos. O encontro contribuiu para aprimorar conhecimentos e preparar a equipe para os atendimentos realizados em eventos esportivos.</p>
-    </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/letape-campos/1.jpg" alt="L'Étape Campos do Jordão 2026">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/letape-campos/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-campos/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>L'Étape Campos do Jordão 2026!</h3>
-      <p>A LAFIM esteve presente no L'Étape Campos do Jordão 2026, atuando no atendimento e recovery dos atletas durante o evento. A participação proporcionou à equipe uma experiência prática em um dos maiores eventos de ciclismo da América Latina.</p>
-    </div>
-        </div>
-<div class="event-video">
-      <div class="video-frame">
-        <iframe src="https://www.youtube.com/embed/EfUpDmqUiAg" title="Recovery | L'Étape Campos do Jordão 2026 - LAFIM" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
-      </div>
-    </div>
-  </article>
-  <article class="event">
-    <div class="event-top">
-    <div class="event-gallery">
-      <img class="event-main" src="imagens/eventos/letape-serra-negra/1.jpg" alt="L'Étape Serra Negra 2026">
-      <div class="event-thumbs">
-      <button type="button" class="active"><img src="imagens/eventos/letape-serra-negra/1.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/2.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/3.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/4.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/5.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/6.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/7.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/8.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/9.jpg" alt="" loading="lazy"></button>
-      <button type="button" class=""><img src="imagens/eventos/letape-serra-negra/10.jpg" alt="" loading="lazy"></button>
-      </div>
-    </div>
-    <div class="event-body">
-      <h3>L'Étape Serra Negra 2026!</h3>
-      <p>Em 2026, a LAFIM participou pela primeira vez do L'Étape Serra Negra, marcando o início da atuação da equipe nessa nova etapa do evento. A participação foi voltada ao atendimento e recovery dos atletas, ampliando ainda mais as experiências da LAFIM em eventos esportivos.</p>
-    </div>
-        </div>
-<div class="event-video">
-      <div class="video-frame">
-        <iframe src="https://www.youtube.com/embed/QYEV4QmyH_M" title="Recovery | L'Étape Serra Negra 2026 - LAFIM" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
-      </div>
-    </div>
-  </article>
-</section>
-
-<div class="faixa">
-  <div class="faixa-inner">
-    <section id="eventos-2024-25" class="bloco-claro">
-  <h2 class="section-title">Eventos 2024/25</h2>
-  <p class="section-desc">Um pouco da nossa caminhada.</p>
-  <div class="events-grid">
-    <div class="event-card"><h3>L'Étape Rio by Tour de France</h3><img src="imagens/2024-25/letape-rio.jpg" alt="L'Étape Rio by Tour de France" loading="lazy"></div>
-    <div class="event-card"><h3>Capacitação em Recovery</h3><img src="imagens/2024-25/capacitacao-recovery.jpg" alt="Capacitação em Recovery" loading="lazy"></div>
-    <div class="event-card"><h3>Ação Setembro Amarelo!</h3><img src="imagens/2024-25/setembro-amarelo.jpg" alt="Ação Setembro Amarelo" loading="lazy"></div>
-    <div class="event-card"><h3>I Fisio Week</h3><img src="imagens/2024-25/fisio-week.jpg" alt="I Fisio Week" loading="lazy"></div>
-    <div class="event-card"><h3>Reunião científica InCor</h3><img src="imagens/2024-25/visita-incor.jpg" alt="Reunião científica InCor" loading="lazy"></div>
-    <div class="event-card"><h3>Recepção de calouros!</h3><img src="imagens/2024-25/recepcao-calouros.jpg" alt="Recepção de calouros" loading="lazy"></div>
-    <div class="event-card"><h3>L'Étape CJ by Tour de France</h3><img src="imagens/2024-25/letape-cj.jpg" alt="L'Étape CJ by Tour de France" loading="lazy"></div>
-    <div class="event-card"><h3>Reuniões científicas LAFIM</h3><img src="imagens/2024-25/reunioes-cientificas.jpg" alt="Reuniões científicas LAFIM" loading="lazy"></div>
-  </div>
-</section>
-  </div>
-</div>
-
-<section id="teste-se">
-  <h2 class="section-title">Teste-se: aprenda brincando</h2>
-  <p class="section-desc">Um quiz rápido para descobrir qual área da fisio combina com você.</p>
-
-  <div class="quiz-box" id="quiz-areas">
-    <h3>Qual área da fisio combina com você?</h3>
-    <p class="quiz-sub">Responda 5 perguntas rápidas e descubra.</p>
-    <p class="quiz-progress"><span id="quiz-step">Pergunta 1 de 5</span></p>
-    <div id="quiz-q"></div>
-    <div class="quiz-opts" id="quiz-opts"></div>
-    <div class="quiz-result" id="quiz-result" hidden></div>
-  </div>
-</section>
-
-    <section id="instagram">
-  <h2 class="section-title">No Instagram</h2>
-  <p class="section-desc">Um pouco do que a LAFIM viveu por aí — segue a gente em <a href="https://www.instagram.com/lafim_sd/" target="_blank" rel="noopener">@lafim_sd</a>.</p>
-  <div class="ig-grid">
-    <a class="ig-card" href="https://www.instagram.com/p/DgffpzeEfky/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-01.jpg" alt="Recovery no La Vuelta, em Caraguatatuba" loading="lazy">
-      <span class="ig-cap">Recovery no La Vuelta, em Caraguatatuba</span>
-      <span class="ig-date">03/12/2026</span>
-    </a>
-    <a class="ig-card" href="https://www.instagram.com/p/Df8JOeADXj6/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-02.jpg" alt="Desafio das Serras, em São José do Barreiro" loading="lazy">
-      <span class="ig-cap">Desafio das Serras, em São José do Barreiro</span>
-      <span class="ig-date">19/11/2026</span>
-    </a>
-    <a class="ig-card" href="https://www.instagram.com/p/Df7rrg4G758/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-03.jpg" alt="Recovery em evento esportivo com a Veloznet" loading="lazy">
-      <span class="ig-cap">Recovery em evento esportivo com a Veloznet</span>
-      <span class="ig-date">19/11/2026</span>
-    </a>
-    <a class="ig-card" href="https://www.instagram.com/p/DffEM82m8IG/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-04.jpg" alt="Wellness Day no L'Arena, em Lorena" loading="lazy">
-      <span class="ig-cap">Wellness Day no L'Arena, em Lorena</span>
-      <span class="ig-date">08/11/2026</span>
-    </a>
-    <a class="ig-card" href="https://www.instagram.com/p/DfXusXzCXM5/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-05.jpg" alt="Recebendo a equipe da PRF na faculdade" loading="lazy">
-      <span class="ig-cap">Recebendo a equipe da PRF na faculdade</span>
-      <span class="ig-date">05/11/2026</span>
-    </a>
-    <a class="ig-card" href="https://www.instagram.com/p/DfARtspmx7X/" target="_blank" rel="noopener">
-      <img src="imagens/instagram/ig-06.jpg" alt="Vale Orto na UNIVAP" loading="lazy">
-      <span class="ig-cap">Vale Orto na UNIVAP</span>
-      <span class="ig-date">27/10/2026</span>
-    </a>
-  </div>
-  <p class="ig-cta"><a class="btn btn-primary" href="https://www.instagram.com/lafim_sd/" target="_blank" rel="noopener">Seguir @lafim_sd</a></p>
-</section>
-
-<section id="material-gratuito">
-  <h2 class="section-title">Resumo gratuito para baixar</h2>
-  <p class="section-desc">Material de estudo feito pela LAFIM, direto do acervo da liga. Começamos com um tema que cai em prova e aparece em todo evento esportivo.</p>
-  <div class="freebie-card">
+  <div class="panel start-area">
     <div>
-      <h3>Lesões esportivas: fatores de risco intrínsecos e extrínsecos</h3>
-      <p>Os fatores que aumentam a chance de lesão, o check rápido do fisio antes da prática e um caso para fixar — tudo em 1 página, com a fonte citada.</p>
-      <p class="freebie-meta">PDF · 1 página · Fisioterapia Esportiva</p>
+      <h2>Tudo pronto?</h2>
+      <p id="availableText">60 perguntas disponíveis.</p>
     </div>
-    <a class="btn btn-primary" href="arquivos/resumo-lesoes-esportivas.pdf" download>Baixar o resumo (PDF)</a>
+    <button class="btn btn-primary" onclick="startQuiz()">Começar desafio →</button>
   </div>
-  <div class="freebie-card">
+
+  <!-- Pacote 34 — Desafio relâmpago: 30 perguntas com o modelo 3D, 15 s cada. -->
+  <div class="panel start-area relampago-panel">
     <div>
-      <h3>Eletroterapia na prática: TENS, FES, ultrassom terapêutico e laser</h3>
-      <p>Mecanismos, parâmetros, indicações e segurança das quatro modalidades — com tabelas para memorizar, a tabela WALT e as ideias-fechadura para a prova, tudo em 4 páginas, com as fontes citadas.</p>
-      <p class="freebie-meta">PDF · 4 páginas · Recursos Terapêuticos</p>
+      <h2>Desafio relâmpago</h2>
+      <p>30 perguntas com o modelo 3D: veja a estrutura destacada e responda em 15 segundos.</p>
     </div>
-    <a class="btn btn-primary" href="arquivos/resumo-eletroterapia.pdf" download>Baixar o resumo (PDF)</a>
+    <button class="btn btn-primary" onclick="startRelampago()">⚡ Desafio relâmpago</button>
   </div>
-  <p class="section-desc freebie-note">O próximo resumo será sobre disfunções da coluna vertebral.</p>
+
 </section>
 
-<div class="faixa">
-  <div class="faixa-inner">
-    <section id="pomodoro" class="bloco-claro">
-  <h2 class="section-title">Pomodoro de estudos</h2>
-  <p class="section-desc">25 minutos de foco, 5 de pausa.</p>
-  <div class="pomodoro-card">
-    <p class="pomo-desc">Ao iniciar, a tela fica branca com só a contagem no centro. Pausar ou reiniciar volta tudo ao normal.</p>
-    <p class="pomo-time" id="pomo-time">25:00</p>
-    <p class="pomo-mode" id="pomo-mode">Foco</p>
-    <div class="pomo-btns">
-      <button class="btn btn-primary" id="pomo-start" type="button">Iniciar</button>
-      <button class="btn btn-outline" id="pomo-reset" type="button">Reiniciar</button>
-      <button class="btn btn-outline" id="pomo-switch" type="button">Ir para a pausa (5 min)</button>
-    </div>
-    <p class="pomo-cycles" id="pomo-cycles">Ciclos de foco concluídos: 0</p>
+<section id="game" class="hidden">
+
+  <div class="game-top">
+    <div class="game-info" id="questionCounter">Pergunta 1 de 10</div>
+    <div class="game-info" id="scoreCounter">Acertos: 0</div>
   </div>
-  <div class="pomo-focus" id="pomo-focus" hidden>
-    <div class="pomo-focus-inner">
-      <p class="pomo-focus-mode" id="pomo-focus-mode">Foco</p>
-      <p class="pomo-focus-time" id="pomo-focus-time">25:00</p>
-      <div class="pomo-btns">
-        <button class="btn btn-primary" id="pomo-focus-pause" type="button">Pausar</button>
-        <button class="btn btn-outline" id="pomo-focus-reset" type="button">Reiniciar</button>
+
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Pacote 34 — Desafio relâmpago: modelo 3D embutido + cronômetro. -->
+  <div class="relampago-viewer hidden" id="relampagoViewer">
+    <iframe id="atlasFrame" title="Modelo 3D da estrutura" src="about:blank"></iframe>
+  </div>
+
+  <div class="timer hidden" id="timer">
+    <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+    <span class="timer-num" id="timerNum">15 s</span>
+  </div>
+
+  <div class="question-card">
+    <span class="question-category" id="questionCategory">Anatomia</span>
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+    <div id="feedback" class="feedback hidden"></div>
+  </div>
+
+  <div class="game-actions">
+    <button class="btn btn-danger" onclick="exitQuiz()">← Sair do desafio</button>
+    <button class="btn btn-primary hidden" id="nextButton" onclick="nextQuestion()">Próxima pergunta →</button>
+  </div>
+
+</section>
+
+<section id="results" class="panel hidden">
+  <div class="result">
+    <div class="eyebrow">Desafio concluído</div>
+    <h2 id="resultTitle">Você chegou ao final!</h2>
+    <div class="result-score" id="finalScore">0%</div>
+    <p id="resultMessage"></p>
+
+    <div class="result-stats">
+      <div class="stat">
+        <strong id="correctCount">0</strong>
+        <span>Acertos</span>
+      </div>
+      <div class="stat">
+        <strong id="wrongCount">0</strong>
+        <span>Erros</span>
+      </div>
+      <div class="stat">
+        <strong id="totalCount">0</strong>
+        <span>Questões</span>
       </div>
     </div>
-  </div>
-</section>
-  </div>
-</div>
 
-<section>
-  <h2 class="section-title">LAFIM em n&uacute;meros</h2>
-  <p class="section-desc">Um pouco da nossa trajet&oacute;ria at&eacute; aqui.</p>
-  <div class="stat-grid">
-    <div class="stat-item"><strong data-count="3">3</strong><span>Anos de atuação</span></div>
-    <div class="stat-item"><strong data-count="25" data-prefix="+">+25</strong><span>Eventos realizados</span></div>
-    <div class="stat-item"><strong data-count="3">3</strong><span>Capacitações</span></div>
-    <div class="stat-item"><strong data-count="500" data-prefix="+">+500</strong><span>Acadêmicos envolvidos</span></div>
-  </div>
-</section>
-
-    <section>
-  <h2 class="section-title">Sobre a Serra Dourada!</h2>
-  <div class="serra-row">
-    <img class="serra-foto" src="imagens/faculdade-serra-dourada.jpg" alt="Prédio da Faculdade Serra Dourada em Lorena, SP">
-    <div>
-      <p class="lead">A Faculdade Serra Dourada - Unidade Lorena, em São Paulo, oferece cursos de graduação como Medicina, Veterinária, Direito e Engenharia, dispondo de laboratórios especializados, auditórios e núcleos de prática. O ingresso pode ser feito via ENEM, vestibular próprio e programas de bolsa e financiamento.</p>
-      <p class="serra-contato">Estrada Chiquito de Aquino, 46 &mdash; Santa Lucr&eacute;cia, Lorena/SP &middot; Telefone / WhatsApp (12) 99620-3344</p>
-      <p class="serra-links"><a class="btn btn-primary" href="https://serradouradalorena.com.br/">Visite o site da faculdade</a> <a class="btn btn-outline" href="https://wa.me/5512996203344">Falar no WhatsApp</a></p>
-    </div>
-  </div>
-</section>
-
-<section>
-  <h2 class="section-title">Encontre-nos!</h2>
-  <p class="section-desc">Faculdade Serra Dourada em Lorena-SP</p>
-  <div class="map-frame">
-    <iframe title="Mapa — Faculdade Serra Dourada em Lorena-SP" src="https://www.google.com/maps?q=Faculdade+Serra+Dourada+Lorena+SP&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-  </div>
-</section>
-
-<div class="faixa">
-  <div class="faixa-inner">
-    <section class="bloco-claro">
-  <h2 class="section-title">D&uacute;vidas Frequentes</h2>
-  <p class="section-desc">Clique nas perguntas para ver as respostas.</p>
-  <div class="faq">
-  <div class="faq-item">
-    <button class="faq-q" type="button">Como posso me inscrever nos eventos da LAFIM?<span class="faq-plus">+</span></button>
-    <div class="faq-a"><p>As inscrições são divulgadas em nossas redes sociais e através do site oficial na aba de Eventos. Basta acessar o link e preencher o formulário.</p></div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" type="button">Quem pode participar dos eventos?<span class="faq-plus">+</span></button>
-    <div class="faq-a"><p>Estudantes do curso de Fisioterapia e outros alunos da área da saúde podem se inscrever na maioria das nossas atividades abertas.</p></div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" type="button">Como faço para me tornar um membro da liga?<span class="faq-plus">+</span></button>
-    <div class="faq-a"><p>Realizamos um processo seletivo semestral. Fique atento aos nossos editais e anúncios no início do semestre letivo.</p></div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" type="button">Os eventos emitem certificado de participação?<span class="faq-plus">+</span></button>
-    <div class="faq-a"><p>Sim! Todos os participantes inscritos que atingirem a frequência mínima recebem certificado digital com carga horária especificada.</p></div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" type="button">Como faço para entrar em contato?<span class="faq-plus">+</span></button>
-    <div class="faq-a"><p>Mande um email para lafimserradourada24@gmail.com ou entre em contato através de nosso instagram.</p></div>
-  </div>
-  </div>
-</section>
-  </div>
-</div>
-
-<section>
-  <h2 class="section-title">Quer receber atualiza&ccedil;&otilde;es sobre a Lafim?</h2>
-  <iframe class="form-frame" title="Receba mais informações sobre a LAFIM!" src="https://docs.google.com/forms/d/e/1FAIpQLSdSx2mf9VOLr2ApyKplTEmVVFQMtvTtnVN5FT-8i0pdi7eV-Q/viewform?embedded=true" loading="lazy">Carregando…</iframe>
-</section>
-
-<section class="cta-final">
-  <h2>Escute seu corpo. <em>Estude com a liga.</em></h2>
-  <p>Comece pelo quiz, explore o atlas ou leia um tema. Se curtir, apare&ccedil;a num evento com a gente.</p>
-  <div class="hero-actions cta-final-botoes">
-    <a class="btn btn-primary" href="quiz/">Fazer o quiz de anatomia &rarr;</a>
-    <a class="btn btn-outline" href="https://chat.whatsapp.com/D4ZOub2zOjpBwaIan39Ugf">Falar com a liga</a>
+    <button class="btn btn-primary" onclick="backToSetup()">Voltar ao início</button>
   </div>
 </section>
 
@@ -621,18 +1124,18 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="footer-logo" href="index.html"><img src="imagens/logo-redonda.png" alt="Logotipo da LAFIM" width="52" height="52"><span class="logo">LAFIM<span>.</span></span></a>
-      <p>Liga Acad&ecirc;mica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada &mdash; Lorena, SP. Conhecimento que coloca voc&ecirc; em movimento.</p>
+      <a class="footer-logo" href="../"><img src="imagens/logo-redonda.png" alt="Logotipo da LAFIM" width="52" height="52"><span class="logo">LAFIM<span>.</span></span></a>
+      <p>Liga Acadêmica de Fisioterapia Multidisciplinar da Faculdade Serra Dourada &mdash; Lorena, SP. Conhecimento que coloca voc&ecirc; em movimento.</p>
       <a class="footer-social" href="https://www.instagram.com/lafim_sd/" target="_blank" rel="noopener" aria-label="Instagram da LAFIM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
     </div>
     <nav class="footer-card" aria-label="Navegação do rodapé">
       <h3>Explore</h3>
       <ul>
-        <li><a href="index.html">Início</a></li>
-        <li><a href="quiz/">Fazer o quiz</a></li>
-        <li><a href="temas.html">Temas e estudos</a></li>
-        <li><a href="cronograma.html">Cronograma LAFIM</a></li>
-        <li><a href="atlas.html">Atlas</a></li>
+        <li><a href="../">Início</a></li>
+        <li><a href="./">Fazer o quiz</a></li>
+        <li><a href="../temas.html">Temas e estudos</a></li>
+        <li><a href="../cronograma.html">Cronograma LAFIM</a></li>
+        <li><a href="../atlas.html">Atlas</a></li>
       </ul>
     </nav>
     <div class="footer-card">
@@ -652,10 +1155,1632 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p class="copyright">&copy; <span data-year>2026</span> LAFIM &middot; Todos os direitos reservados.</p>
+    <p class="copyright">&copy; 2026 LAFIM &middot; Todos os direitos reservados.</p>
   </div>
 </footer>
-<script src="js/firebase-config.js"></script>
-<script src="js/main.js?v=17"></script>
+
+<script>
+const categories = [
+  {name:"Anatomia", icon:"🦴"},
+  {name:"Cinesiologia", icon:"🏃"},
+  {name:"Biomecânica", icon:"⚙️"},
+  {name:"Fisiologia", icon:"🫀"},
+  {name:"Neurologia", icon:"🧠"},
+  {name:"Ortopedia", icon:"🩺"},
+  {name:"Fisioterapia Esportiva", icon:"🏅"},
+  {name:"Recursos Terapêuticos", icon:"⚡"},
+  {name:"Fisioterapia no Idoso", icon:"👴"},
+  {name:"Fisioterapia Respiratória", icon:"🫁"}
+];
+
+const questions = [
+
+/* ANATOMIA — 6 QUESTÕES */
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA24474",
+q:"Qual é o maior osso do corpo humano?",
+opts:["Tíbia","Fêmur","Úmero","Fíbula"],
+a:1,
+exp:"O fêmur é o maior e mais resistente osso do corpo humano. Ele participa da articulação do quadril e do joelho, sendo fundamental para a sustentação e a locomoção.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Básico",
+q:"Quantas vértebras cervicais existem normalmente na coluna vertebral?",
+opts:["5","7","8","12"],
+a:1,
+exp:"A região cervical possui sete vértebras, identificadas de C1 a C7. As duas primeiras, atlas e áxis, apresentam características anatômicas específicas relacionadas à mobilidade da cabeça.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Básico",
+q:"Qual estrutura anatômica conecta o músculo ao osso?",
+opts:["Ligamento","Tendão","Cartilagem","Fáscia articular"],
+a:1,
+exp:"Os tendões são estruturas de tecido conjuntivo que transmitem a força produzida pelos músculos aos ossos. Os ligamentos, por sua vez, conectam principalmente osso a osso.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+q:"Qual nervo é classicamente relacionado à síndrome do túnel do carpo?",
+opts:["Nervo ulnar","Nervo radial","Nervo mediano","Nervo musculocutâneo"],
+a:2,
+exp:"O nervo mediano atravessa o túnel do carpo. Sua compressão nessa região pode provocar alterações sensitivas e motoras, especialmente na distribuição sensorial do nervo na mão.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+q:"Durante a avaliação do cotovelo, o fisioterapeuta palpa uma proeminência óssea posterior da ulna. Qual é o nome dessa estrutura?",
+opts:["Processo coronoide","Olécrano","Epicôndilo lateral","Cabeça do rádio"],
+a:1,
+exp:"O olécrano é a proeminência óssea proximal e posterior da ulna. Ele forma a ponta do cotovelo e serve como importante local de inserção do tríceps braquial.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica, 9ª ed."
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA34682",
+q:"Na abdução do ombro entre aproximadamente 15° e 90°, qual músculo exerce papel principal na produção do movimento?",
+opts:["Latíssimo do dorso","Deltoide, especialmente suas fibras médias","Peitoral maior","Redondo maior"],
+a:1,
+exp:"Após o início da abdução, o deltoide, principalmente suas fibras médias, assume papel importante na elevação do braço. O supraespinal também participa do movimento e da estabilização da cabeça do úmero.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético, 3ª ed."
+},
+
+/* CINESIOLOGIA — 6 QUESTÕES */
+{
+category:"Cinesiologia", difficulty:"Básico",
+q:"O movimento de flexão e extensão ocorre predominantemente em qual plano anatômico?",
+opts:["Plano frontal","Plano transversal","Plano sagital","Plano oblíquo"],
+a:2,
+exp:"O plano sagital divide o corpo em porções direita e esquerda. Flexão e extensão são movimentos que ocorrem predominantemente nesse plano.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+q:"A abdução do ombro ocorre predominantemente em qual plano?",
+opts:["Sagital","Frontal","Transversal","Horizontal"],
+a:1,
+exp:"A abdução e a adução do ombro ocorrem predominantemente no plano frontal, em torno de um eixo anteroposterior.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA22544",
+q:"Qual músculo é um dos principais responsáveis pela dorsiflexão do tornozelo?",
+opts:["Gastrocnêmio","Sóleo","Tibial anterior","Fibular longo"],
+a:2,
+exp:"O tibial anterior é um dos principais dorsiflexores do tornozelo. Sua ação é importante durante a fase de balanço da marcha, contribuindo para a elevação do pé.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+q:"Ao girar a palma da mão para cima, realizando a posição anatômica de receber algo na mão, qual movimento está sendo executado?",
+opts:["Pronação","Supinação","Desvio ulnar","Flexão do punho"],
+a:1,
+exp:"A supinação é o movimento de rotação do antebraço que posiciona a palma da mão anteriormente na posição anatômica, ou voltada para cima quando o cotovelo está flexionado.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+q:"Durante a fase inicial de apoio da marcha, qual grupo muscular atua de forma excêntrica para controlar a flexão do joelho?",
+opts:["Isquiotibiais","Quadríceps","Tríceps sural","Flexores do quadril"],
+a:1,
+exp:"O quadríceps atua de maneira excêntrica no início da fase de apoio, controlando a flexão do joelho e ajudando a absorver as cargas geradas pelo contato do pé com o solo.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético, 3ª ed."
+},
+{
+category:"Cinesiologia", difficulty:"Avançado",
+q:"Um paciente apresenta limitação de rotação externa do ombro. Qual movimento acessório da articulação glenoumeral pode ser avaliado para complementar a investigação da mobilidade?",
+opts:["Deslizamento inferior da cabeça umeral","Deslizamento posterior da cabeça umeral","Deslizamento anterior da cabeça umeral","Rotação da escápula isoladamente"],
+a:1,
+exp:"A avaliação dos movimentos acessórios ajuda a compreender restrições articulares. A mecânica articular deve ser interpretada em conjunto com a amplitude ativa, passiva, sintomas e demais achados clínicos.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+
+/* BIOMECÂNICA — 6 QUESTÕES */
+{
+category:"Biomecânica", difficulty:"Básico",
+q:"Na biomecânica, o que representa o torque?",
+opts:["A quantidade de energia armazenada no músculo","A tendência de uma força produzir rotação em torno de um eixo","A velocidade linear de um segmento","A resistência elétrica de um tecido"],
+a:1,
+exp:"Torque é o efeito rotacional de uma força em torno de um eixo. Seu valor depende da magnitude da força e da distância perpendicular entre a linha de ação da força e o eixo de rotação.",
+ref:"Hall. Biomecânica Básica."
+},
+{
+category:"Biomecânica", difficulty:"Básico",
+q:"Qual exemplo representa uma alavanca de primeira classe no corpo humano?",
+opts:["Flexão do cotovelo pelo bíceps","Extensão da cabeça sobre a coluna cervical","Flexão plantar na ponta dos pés","Extensão do joelho pelo quadríceps"],
+a:1,
+exp:"Na alavanca de primeira classe, o eixo fica entre a força e a resistência. A extensão da cabeça sobre a articulação atlanto-occipital é um exemplo clássico.",
+ref:"Hall. Biomecânica Básica."
+},
+{
+category:"Biomecânica", difficulty:"Intermediário",
+q:"Durante a marcha normal, qual evento marca o início da fase de apoio?",
+opts:["Desprendimento dos dedos","Contato inicial do pé com o solo","Início da flexão do joelho no balanço","Elevação máxima do pé"],
+a:1,
+exp:"O contato inicial marca o começo da fase de apoio. Nesse momento, o pé estabelece contato com o solo e inicia a transferência de carga para o membro inferior.",
+ref:"Perry & Burnfield. Gait Analysis."
+},
+{
+category:"Biomecânica", difficulty:"Intermediário",
+q:"Quando um músculo produz força enquanto aumenta seu comprimento, qual tipo de contração está ocorrendo?",
+opts:["Concêntrica","Isométrica","Excêntrica","Isocinética"],
+a:2,
+exp:"Na contração excêntrica, o músculo desenvolve tensão enquanto se alonga. Esse mecanismo permite controlar movimentos e absorver energia mecânica.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Biomecânica", difficulty:"Intermediário",
+q:"Ao realizar um agachamento, um indivíduo inclina mais o tronco anteriormente. Considerando a mecânica do movimento, o que tende a acontecer?",
+opts:["Aumenta a demanda sobre os extensores do quadril","Elimina a ação dos músculos do quadril","Reduz necessariamente toda a carga sobre a coluna","Impede a participação dos músculos do joelho"],
+a:0,
+exp:"A inclinação anterior do tronco pode aumentar o braço de momento externo em relação ao quadril, elevando a demanda dos extensores dessa articulação. A distribuição das cargas também depende da técnica e das características individuais.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético, 3ª ed."
+},
+{
+category:"Biomecânica", difficulty:"Avançado",
+q:"Dois pacientes realizam o mesmo movimento com a mesma força muscular. Entretanto, um deles apresenta maior braço de momento externo. Qual consequência mecânica é esperada?",
+opts:["Menor torque externo","Maior torque externo","Ausência de torque","Redução obrigatória da força de reação articular"],
+a:1,
+exp:"O torque é calculado pelo produto entre a força e o braço de momento perpendicular. Mantida a força, um braço de momento maior resulta em maior torque externo.",
+ref:"Hall. Biomecânica Básica."
+},
+
+/* FISIOLOGIA — 6 QUESTÕES */
+{
+category:"Fisiologia", difficulty:"Básico",
+q:"Qual organela celular é responsável pela maior parte da produção de ATP por fosforilação oxidativa?",
+opts:["Lisossomo","Complexo de Golgi","Mitocôndria","Ribossomo"],
+a:2,
+exp:"As mitocôndrias são fundamentais para a produção de ATP por meio da fosforilação oxidativa, processo que utiliza a energia liberada na cadeia transportadora de elétrons.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
+},
+{
+category:"Fisiologia", difficulty:"Básico",
+estrutura:"FMA13295",
+q:"Qual músculo é considerado o principal responsável pela inspiração em repouso?",
+opts:["Reto abdominal","Diafragma","Intercostal interno","Transverso do abdome"],
+a:1,
+exp:"O diafragma é o principal músculo inspiratório. Durante sua contração, ele desce e aumenta o volume da cavidade torácica, favorecendo a entrada de ar nos pulmões.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Básico",
+q:"Qual estrutura cardíaca atua normalmente como marcapasso fisiológico do coração?",
+opts:["Nó atrioventricular","Feixe de His","Nó sinoatrial","Fibras de Purkinje"],
+a:2,
+exp:"O nó sinoatrial apresenta a maior frequência espontânea de despolarização entre as estruturas de condução cardíaca, determinando normalmente o ritmo cardíaco.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Intermediário",
+q:"Qual sistema energético fornece energia rapidamente durante esforços máximos e muito curtos, utilizando principalmente ATP e fosfocreatina?",
+opts:["Sistema oxidativo","Sistema ATP-CP","Glicólise aeróbia","Metabolismo de lipídios"],
+a:1,
+exp:"O sistema ATP-CP, também chamado de sistema fosfagênio, fornece energia rapidamente e tem participação importante em esforços intensos e de curta duração.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Intermediário",
+q:"Em qual estrutura pulmonar ocorre principalmente a troca gasosa entre o ar e o sangue?",
+opts:["Traqueia","Brônquios principais","Alvéolos","Laringe"],
+a:2,
+exp:"Os alvéolos apresentam paredes finas e estão em contato próximo com capilares pulmonares. Essa organização permite a difusão de oxigênio e dióxido de carbono.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Intermediário",
+q:"Durante o exercício físico, o débito cardíaco aumenta principalmente em resposta a quais alterações?",
+opts:["Redução da frequência cardíaca e do volume sistólico","Aumento da frequência cardíaca e, em geral, do volume sistólico","Redução do retorno venoso","Diminuição da contratilidade cardíaca"],
+a:1,
+exp:"O débito cardíaco corresponde ao produto da frequência cardíaca pelo volume sistólico. Durante o exercício, o aumento dessas variáveis contribui para elevar o fluxo sanguíneo aos tecidos.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
+},
+
+/* NEUROLOGIA — 6 QUESTÕES */
+{
+category:"Neurologia", difficulty:"Básico",
+estrutura:"FMA67944",
+q:"Qual estrutura do sistema nervoso central está diretamente relacionada à coordenação dos movimentos e ao equilíbrio?",
+opts:["Hipotálamo","Cerebelo","Tálamo","Hipocampo"],
+a:1,
+exp:"O cerebelo participa da coordenação motora, do equilíbrio, da postura e do ajuste fino dos movimentos. Lesões nessa região podem provocar ataxia e alterações de coordenação.",
+ref:"Shumway-Cook & Woollacott. Motor Control."
+},
+{
+category:"Neurologia", difficulty:"Básico",
+q:"Uma lesão do neurônio motor inferior pode provocar qual conjunto de alterações?",
+opts:["Espasticidade e hiperreflexia","Hipotonia, fraqueza e redução dos reflexos","Rigidez e tremor de repouso","Aumento do tônus e clônus"],
+a:1,
+exp:"Lesões do neurônio motor inferior podem causar fraqueza, hipotonia, redução dos reflexos e, em alguns casos, atrofia muscular.",
+ref:"Umphred. Reabilitação Neurológica."
+},
+{
+category:"Neurologia", difficulty:"Básico",
+q:"A Escala de Coma de Glasgow é utilizada principalmente para avaliar:",
+opts:["Força muscular periférica","Nível de consciência","Coordenação motora fina","Equilíbrio estático"],
+a:1,
+exp:"A Escala de Coma de Glasgow avalia a resposta ocular, verbal e motora, sendo utilizada para acompanhar o nível de consciência de uma pessoa.",
+ref:"Teasdale et al. Glasgow Coma Scale."
+},
+{
+category:"Neurologia", difficulty:"Intermediário",
+q:"Uma lesão do neurônio motor superior pode produzir qual alteração no exame neurológico?",
+opts:["Hiporreflexia e flacidez persistente","Espasticidade e hiperreflexia","Perda isolada de sensibilidade térmica","Ausência de qualquer alteração de tônus"],
+a:1,
+exp:"Lesões do neurônio motor superior podem provocar aumento do tônus dependente da velocidade, hiperreflexia e sinais como o de Babinski.",
+ref:"Umphred. Reabilitação Neurológica."
+},
+{
+category:"Neurologia", difficulty:"Intermediário",
+q:"Um paciente apresenta bradicinesia, rigidez e dificuldade para iniciar movimentos. Qual estrutura está relacionada à modulação desses movimentos?",
+opts:["Gânglios da base","Córtex visual primário","Medula adrenal","Nervo frênico"],
+a:0,
+exp:"Os gânglios da base participam da seleção e modulação dos programas motores. Alterações nesses circuitos estão associadas a manifestações como bradicinesia e rigidez.",
+ref:"Shumway-Cook & Woollacott. Motor Control, 5ª ed."
+},
+{
+category:"Neurologia", difficulty:"Avançado",
+estrutura:"FMA67944",
+q:"Durante uma tarefa funcional, o paciente apresenta movimentos descoordenados, dificuldade para ajustar a trajetória e alterações de equilíbrio. Qual estrutura deve ser considerada na investigação?",
+opts:["Cerebelo","Nervo óptico","Hipófise","Medula óssea"],
+a:0,
+exp:"O cerebelo integra informações sensoriais e motoras, contribuindo para a precisão, o tempo e a coordenação dos movimentos. Alterações cerebelares podem comprometer tarefas funcionais.",
+ref:"Shumway-Cook & Woollacott. Motor Control."
+},
+
+/* ORTOPEDIA — 6 QUESTÕES */
+{
+category:"Ortopedia", difficulty:"Básico",
+q:"Qual é a principal função do ligamento cruzado anterior (LCA) na articulação do joelho?",
+opts:["Limitar a translação anterior da tíbia em relação ao fêmur","Impedir a flexão do joelho","Limitar exclusivamente a rotação do quadril","Impedir a extensão do tornozelo"],
+a:0,
+exp:"O LCA é um importante estabilizador do joelho, contribuindo para limitar a translação anterior da tíbia em relação ao fêmur e participando do controle rotacional.",
+ref:"Magee. Orthopedic Physical Assessment, 7ª ed."
+},
+{
+category:"Ortopedia", difficulty:"Básico",
+q:"A síndrome do túnel do carpo está relacionada à compressão de qual nervo?",
+opts:["Nervo radial","Nervo mediano","Nervo ulnar","Nervo axilar"],
+a:1,
+exp:"O nervo mediano atravessa o túnel do carpo. Sua compressão pode provocar parestesia, dor e alterações funcionais na mão.",
+ref:"Magee. Orthopedic Physical Assessment."
+},
+{
+category:"Ortopedia", difficulty:"Básico",
+q:"Qual estrutura é frequentemente associada à dor na região plantar do calcanhar em quadros de fasciopatia plantar?",
+opts:["Fáscia plantar","Ligamento colateral medial","Tendão do bíceps femoral","Retináculo dos extensores"],
+a:0,
+exp:"A fáscia plantar contribui para a sustentação do arco longitudinal do pé. Alterações nessa estrutura podem estar relacionadas à dor na região plantar do calcâneo.",
+ref:"Magee. Orthopedic Physical Assessment."
+},
+{
+category:"Ortopedia", difficulty:"Intermediário",
+q:"Qual teste clínico é frequentemente utilizado para avaliar a integridade do ligamento cruzado anterior?",
+opts:["Teste de Phalen","Teste de Lachman","Teste de Neer","Teste de Thompson"],
+a:1,
+exp:"O teste de Lachman avalia a estabilidade anterior do joelho e é amplamente utilizado na investigação de lesões do ligamento cruzado anterior.",
+ref:"Magee. Orthopedic Physical Assessment, 7ª ed."
+},
+{
+category:"Ortopedia", difficulty:"Intermediário",
+q:"Na avaliação de um paciente com suspeita de lesão do LCA, qual teste também investiga a translação anterior da tíbia?",
+opts:["Gaveta anterior","Teste de Apley para menisco","Teste de Cozen","Teste de Finkelstein"],
+a:0,
+exp:"O teste de gaveta anterior avalia a translação anterior da tíbia em relação ao fêmur. Sua interpretação deve considerar a posição do joelho, a qualidade do movimento e a comparação com o lado contralateral.",
+ref:"Magee. Orthopedic Physical Assessment, 7ª ed."
+},
+{
+category:"Ortopedia", difficulty:"Avançado",
+q:"Em um paciente com tendinopatia, qual abordagem é mais adequada para acompanhar a evolução funcional durante a reabilitação?",
+opts:["Considerar somente a presença ou ausência de dor","Avaliar dor, função, tolerância à carga e evolução dos sintomas","Evitar qualquer atividade até a ausência completa de sintomas","Utilizar apenas exames de imagem para definir a progressão"],
+a:1,
+exp:"O acompanhamento deve considerar diferentes dimensões, como dor, capacidade funcional, tolerância à carga e resposta às atividades. A progressão precisa ser individualizada.",
+ref:"Kisner, Colby & Borstad. Therapeutic Exercise, 7ª ed."
+},
+
+/* FISIOTERAPIA ESPORTIVA — 6 QUESTÕES */
+{
+category:"Fisioterapia Esportiva", difficulty:"Básico",
+q:"Qual é um dos principais objetivos do aquecimento antes da prática esportiva?",
+opts:["Reduzir a temperatura corporal","Preparar o organismo para as demandas do exercício","Provocar fadiga antes da atividade","Eliminar completamente o risco de lesões"],
+a:1,
+exp:"O aquecimento prepara o sistema cardiovascular, muscular e neuromotor para as demandas da atividade. Ele não elimina o risco de lesões, mas pode contribuir para uma preparação mais adequada.",
+ref:"Kisner, Colby & Borstad. Therapeutic Exercise."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Intermediário",
+q:"O retorno ao esporte após uma lesão deve ser baseado principalmente em:",
+opts:["Um prazo fixo igual para todos os atletas","Ausência de dor em repouso, independentemente da função","Avaliação multifatorial de função, capacidade física e demandas esportivas","Apenas na liberação do treinador"],
+a:2,
+exp:"A decisão de retorno ao esporte deve considerar critérios clínicos e funcionais, força, capacidade de realizar tarefas específicas, confiança do atleta e demandas da modalidade.",
+ref:"Ardern et al. Consensus statement on return to sport. BJSM, 2016."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Básico",
+q:"A propriocepção está relacionada principalmente à capacidade de:",
+opts:["Identificar sabores","Perceber a posição e o movimento do corpo","Produzir hormônios","Controlar a frequência respiratória"],
+a:1,
+exp:"A propriocepção permite perceber a posição e o movimento das articulações e dos segmentos corporais. Ela contribui para o controle postural e a coordenação dos movimentos.",
+ref:"Shumway-Cook & Woollacott. Motor Control."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Intermediário",
+q:"Qual equipamento pode ser utilizado para avaliar a força muscular e o desempenho durante movimentos em velocidade controlada?",
+opts:["Dinamômetro isocinético","Espirômetro","Goniômetro simples","Oxímetro"],
+a:0,
+exp:"O dinamômetro isocinético permite avaliar parâmetros de força e desempenho muscular durante movimentos realizados em velocidade angular controlada.",
+ref:"Kisner, Colby & Borstad. Therapeutic Exercise."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Intermediário",
+q:"Após uma lesão muscular, qual estratégia é mais coerente ao iniciar a retomada da corrida e das acelerações?",
+opts:["Retomar imediatamente a intensidade máxima","Progredir gradualmente volume, velocidade e demandas específicas","Evitar qualquer exercício de força","Realizar somente alongamentos até o retorno à competição"],
+a:1,
+exp:"A retomada deve ser progressiva e orientada pela resposta do atleta. Volume, velocidade, acelerações e tarefas específicas precisam ser introduzidos de maneira planejada.",
+ref:"Kisner, Colby & Borstad. Therapeutic Exercise, 7ª ed."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Avançado",
+q:"Um atleta recuperou a amplitude de movimento após lesão, mas ainda apresenta déficit de força e dificuldade em tarefas específicas da modalidade. Qual conduta é mais adequada?",
+opts:["Liberar o retorno irrestrito, pois a amplitude foi recuperada","Manter a reabilitação com progressão de força e tarefas esportivas","Suspender todos os exercícios até a próxima temporada","Considerar apenas o tempo decorrido desde a lesão"],
+a:1,
+exp:"A amplitude de movimento isolada não representa recuperação completa. É necessário avaliar força, controle neuromuscular, capacidade funcional e tolerância às demandas específicas do esporte.",
+ref:"Ardern et al. Consensus statement on return to sport. BJSM, 2016."
+},
+
+/* RECURSOS TERAPÊUTICOS — 6 QUESTÕES */
+{
+category:"Recursos Terapêuticos", difficulty:"Básico",
+q:"A eletroterapia utiliza principalmente qual tipo de recurso físico?",
+opts:["Correntes elétricas","Ondas sonoras audíveis","Radiação ionizante","Vibração exclusivamente mecânica"],
+a:0,
+exp:"A eletroterapia utiliza correntes elétricas com diferentes características para objetivos terapêuticos específicos, conforme a avaliação e a indicação clínica.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice, 12ª ed."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Básico",
+q:"A crioterapia é um recurso terapêutico que utiliza:",
+opts:["Calor","Frio","Corrente elétrica","Radiação ultravioleta"],
+a:1,
+exp:"A crioterapia utiliza o frio como recurso físico. Seus efeitos dependem da modalidade, da duração da aplicação e das características individuais do paciente.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Básico",
+q:"Qual é um dos objetivos mais conhecidos da aplicação da TENS?",
+opts:["Estimulação para analgesia","Aumento direto da massa óssea","Substituição do exercício terapêutico","Imobilização articular"],
+a:0,
+exp:"A estimulação elétrica nervosa transcutânea (TENS) é utilizada principalmente com objetivo de modular a percepção da dor. A resposta varia entre indivíduos e condições clínicas.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Intermediário",
+q:"A fotobiomodulação utiliza qual tipo de recurso físico?",
+opts:["Luz em comprimentos de onda específicos","Corrente galvânica exclusivamente","Calor por imersão","Tração mecânica"],
+a:0,
+exp:"A fotobiomodulação utiliza luz, geralmente laser ou LED, em comprimentos de onda específicos. Seus efeitos dependem de parâmetros como comprimento de onda, dose e características do tecido.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Intermediário",
+q:"A estimulação elétrica neuromuscular (EENM) pode ser utilizada com qual objetivo?",
+opts:["Promover contrações musculares por estimulação elétrica","Substituir permanentemente a atividade muscular voluntária","Impedir a transmissão nervosa em todos os casos","Aumentar exclusivamente a mobilidade articular passiva"],
+a:0,
+exp:"A EENM pode provocar contrações musculares por meio de estímulos elétricos aplicados aos nervos motores. Pode ser utilizada como complemento ao treinamento e à reabilitação.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice, 12ª ed."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Avançado",
+q:"Antes de aplicar um recurso eletrofísico, qual conduta deve orientar a escolha dos par��metros e a segurança do atendimento?",
+opts:["Utilizar sempre a mesma intensidade para todos","Considerar avaliação, objetivo terapêutico, contraindicações e características do paciente","Escolher o recurso apenas pela disponibilidade do aparelho","Aumentar a intensidade até provocar desconforto intenso"],
+a:1,
+exp:"A escolha do recurso deve ser individualizada. É necessário conhecer o objetivo terapêutico, os parâmetros de aplicação, as contraindicações, as precauções e a resposta do paciente.",
+ref:"Watson. Electrotherapy: Evidence-Based Practice, 12ª ed."
+},
+
+/* FISIOTERAPIA NO IDOSO — 6 QUESTÕES */
+{
+category:"Fisioterapia no Idoso", difficulty:"Básico",
+q:"Qual capacidade física está diretamente relacionada à manutenção da estabilidade corporal e à prevenção de quedas?",
+opts:["Equilíbrio","Acuidade auditiva","Velocidade de fala","Flexibilidade dos dedos"],
+a:0,
+exp:"O equilíbrio é essencial para manter a estabilidade durante posturas estáticas e movimentos. Sua avaliação e treinamento são importantes na prevenção de quedas em pessoas idosas.",
+ref:"World Guidelines for Falls Prevention and Management for Older Adults. Age and Ageing, 2022."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Intermediário",
+q:"A Escala de Equilíbrio de Berg é utilizada principalmente para avaliar:",
+opts:["Capacidade pulmonar","Equilíbrio funcional","Força de preensão isolada","Sensibilidade térmica"],
+a:1,
+exp:"A Escala de Equilíbrio de Berg avalia o desempenho em tarefas funcionais relacionadas ao equilíbrio, como transferências, alcance e manutenção de posturas.",
+ref:"Berg et al. Measuring balance in the elderly."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Básico",
+q:"A sarcopenia é caracterizada principalmente pela redução progressiva de:",
+opts:["Massa e função muscular","Capacidade auditiva","Densidade da pele","Acuidade visual"],
+a:0,
+exp:"A sarcopenia é uma condição caracterizada pela redução da força muscular, associada à diminuição da quantidade ou qualidade muscular. Pode comprometer a funcionalidade.",
+ref:"EWGSOP2. Sarcopenia: revised European consensus."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Intermediário",
+q:"O teste Timed Up and Go (TUG) é utilizado para avaliar principalmente:",
+opts:["Mobilidade funcional","Capacidade de difusão pulmonar","Força isolada do quadríceps","Sensibilidade superficial"],
+a:0,
+exp:"O TUG avalia a mobilidade funcional por meio de uma tarefa que envolve levantar de uma cadeira, caminhar, realizar uma volta e sentar novamente.",
+ref:"Podsiadlo & Richardson. The Timed Up and Go."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Intermediário",
+q:"A prevenção de quedas em pessoas idosas deve considerar:",
+opts:["Somente o fortalecimento dos membros superiores","Uma abordagem multifatorial, incluindo equilíbrio, força, ambiente e fatores clínicos","Apenas a redução das caminhadas","Somente o uso de dispositivos auxiliares"],
+a:1,
+exp:"A prevenção de quedas deve considerar fatores individuais e ambientais. Exercícios de equilíbrio e força, revisão de fatores de risco e adequação do ambiente podem integrar a estratégia.",
+ref:"World Guidelines for Falls Prevention and Management for Older Adults. Age and Ageing, 2022."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Avançado",
+q:"Uma pessoa idosa relata quedas recorrentes nos últimos meses. Qual é a conduta inicial mais adequada para orientar a atuação fisioterapêutica?",
+opts:["Prescrever apenas exercícios de alongamento","Realizar avaliação abrangente dos fatores de risco e da funcionalidade","Orientar repouso por tempo indeterminado","Considerar as quedas uma consequência inevitável do envelhecimento"],
+a:1,
+exp:"Quedas recorrentes exigem investigação dos fatores envolvidos, incluindo equilíbrio, força, marcha, medicamentos, visão, condições clínicas e ambiente. A intervenção deve ser individualizada.",
+ref:"World Guidelines for Falls Prevention and Management for Older Adults. Age and Ageing, 2022."
+},
+
+/* FISIOTERAPIA RESPIRATÓRIA — 6 QUESTÕES */
+{
+category:"Fisioterapia Respiratória", difficulty:"Básico",
+estrutura:"FMA7394",
+q:"Qual estrutura conduz o ar da laringe em direção aos brônquios?",
+opts:["Esôfago","Traqueia","Pleura","Diafragma"],
+a:1,
+exp:"A traqueia é um tubo cartilaginoso que conduz o ar da laringe até os brônquios principais.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Básico",
+q:"Durante a respiração tranquila em repouso, a expiração ocorre predominantemente de forma:",
+opts:["Ativa, com contração intensa dos abdominais","Passiva, pelo recuo elástico pulmonar e da caixa torácica","Dependente da contração do diafragma","Produzida exclusivamente pelos músculos intercostais internos"],
+a:1,
+exp:"Na respiração tranquila, a inspiração exige atividade muscular, enquanto a expiração ocorre predominantemente de forma passiva, devido ao recuo elástico do sistema respiratório.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Básico",
+q:"O volume de ar inspirado ou expirado em uma respiração normal é chamado de:",
+opts:["Volume residual","Volume corrente","Capacidade vital","Volume de reserva expiratório"],
+a:1,
+exp:"O volume corrente corresponde à quantidade de ar mobilizada em uma respiração tranquila. Seu valor varia conforme características individuais e condições fisiológicas.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Intermediário",
+q:"Qual exame é amplamente utilizado para avaliar volumes e fluxos respiratórios, auxiliando na investigação de alterações ventilatórias?",
+opts:["Eletrocardiograma","Espirometria","Eletromiografia","Goniometria"],
+a:1,
+exp:"A espirometria avalia volumes e fluxos de ar durante manobras respiratórias. É importante na investigação e no acompanhamento de doenças respiratórias.",
+ref:"GOLD. Global Strategy for the Diagnosis, Management, and Prevention of COPD."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Intermediário",
+q:"Em pessoas com DPOC, a técnica de expiração com lábios semicerrados pode contribuir para:",
+opts:["Aumentar o colapso das vias aéreas","Favorecer a expiração e reduzir o aprisionamento aéreo em alguns pacientes","Impedir a entrada de oxigênio","Substituir toda a terapia medicamentosa"],
+a:1,
+exp:"A expiração com lábios semicerrados pode ajudar a manter pressão positiva durante a expiração, favorecendo o esvaziamento pulmonar e reduzindo a sensação de dispneia em alguns pacientes.",
+ref:"GOLD. Global Strategy for the Diagnosis, Management, and Prevention of COPD."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Avançado",
+q:"Durante a avaliação de um paciente com doença respiratória, o fisioterapeuta identifica aumento do trabalho ventilatório. Qual conjunto de informações é mais adequado para complementar a avaliação?",
+opts:["Somente frequência cardíaca","Frequência respiratória, padrão ventilatório, uso de musculatura acessória, SpO₂ e sintomas","Apenas temperatura corporal","Somente amplitude de movimento dos membros inferiores"],
+a:1,
+exp:"A avaliação respiratória deve integrar sinais vitais, padrão ventilatório, uso de musculatura acessória, saturação periférica de oxigênio, sintomas e demais achados clínicos relevantes.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+
+/* ANATOMIA — +4 QUESTÕES */
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA52738",
+q:"Qual osso do crânio abriga as estruturas do ouvido interno e está localizado na região lateral da cabeça?",
+opts:["Osso frontal","Osso parietal","Osso temporal","Osso occipital"],
+a:2,
+exp:"O osso temporal, localizado na lateral do crânio, abriga as estruturas do ouvido interno e médio, além de participar da articulação temporomandibular.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Básico",
+q:"Qual é a principal articulação do ombro, formada entre a cabeça do úmero e a cavidade glenoidal da escápula?",
+opts:["Articulação acromioclavicular","Articulação glenoumeral","Articulação esternoclavicular","Articulação escapulotorácica"],
+a:1,
+exp:"A articulação glenoumeral é a principal articulação do ombro. É uma articulação esferoide, com grande mobilidade e dependente da estabilidade dinâmica do manguito rotador.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA13414",
+q:"Qual músculo do manguito rotador é responsável principalmente pela rotação interna do ombro?",
+opts:["Supraespinal","Infraespinal","Redondo menor","Subescapular"],
+a:3,
+exp:"O subescapular é o único músculo do manguito rotador localizado anteriormente à escápula e é o principal rotador interno do ombro.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+q:"Qual nervo é responsável pela inervação motora e sensitiva da face anterior da coxa?",
+opts:["Nervo ciático","Nervo obturatório","Nervo femoral","Nervo fibular comum"],
+a:2,
+exp:"O nervo femoral, originado do plexo lombar, inerva os músculos anteriores da coxa, como o quadríceps femoral, e a pele da face anterior da coxa.",
+ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
+},
+
+/* CINESIOLOGIA — +4 QUESTÕES */
+{
+category:"Cinesiologia", difficulty:"Básico",
+q:"Qual plano anatômico divide o corpo em metades direita e esquerda?",
+opts:["Plano frontal","Plano transversal","Plano sagital","Plano oblíquo"],
+a:2,
+exp:"O plano sagital divide o corpo em lados direito e esquerdo. Os movimentos de flexão e extensão ocorrem predominantemente nesse plano.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+q:"O movimento de girar a cabeça para os lados, como ao dizer 'não', ocorre predominantemente em torno de qual eixo?",
+opts:["Eixo anteroposterior","Eixo mediolateral","Eixo longitudinal","Eixo transversal"],
+a:2,
+exp:"A rotação ocorre em torno do eixo longitudinal (vertical). É o mesmo eixo envolvido na rotação do tronco e dos membros.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+q:"Qual músculo é considerado o principal flexor do quadril?",
+opts:["Reto femoral","Iliopsoas","Sartório","Tensor da fáscia lata"],
+a:1,
+exp:"O iliopsoas, formado pelo psoas maior e pelo ilíaco, é o flexor mais potente do quadril e atua também na estabilização da coluna lombar.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+{
+category:"Cinesiologia", difficulty:"Avançado",
+q:"Durante a descida de um agachamento, o quadríceps femoral atua principalmente de que forma?",
+opts:["Contração concêntrica","Contração isométrica","Contração excêntrica","Contração isotônica passiva"],
+a:2,
+exp:"Na descida do agachamento, o quadríceps se alonga sob tensão para frear a flexão do joelho, caracterizando uma contração excêntrica de controle do movimento.",
+ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
+},
+
+/* BIOMECÂNICA — +4 QUESTÕES */
+{
+category:"Biomecânica", difficulty:"Básico",
+q:"O que é o centro de gravidade do corpo humano?",
+opts:["O ponto de maior densidade óssea","O ponto onde se concentra o peso corporal total","O ponto médio entre os ombros","O centro da pelve"],
+a:1,
+exp:"O centro de gravidade é o ponto onde o peso corporal total pode ser considerado concentrado. Em pé, ele fica aproximadamente na altura da segunda vértebra sacral.",
+ref:"Hamill & Knutzen. Bases Biomecânicas do Movimento Humano."
+},
+{
+category:"Biomecânica", difficulty:"Básico",
+q:"Ao ficar na ponta dos pés, o corpo funciona como qual tipo de alavanca?",
+opts:["Alavanca de primeira classe","Alavanca de segunda classe","Alavanca de terceira classe","Alavanca de quarta classe"],
+a:1,
+exp:"Na ponta dos pés, a resistência (peso corporal) fica entre o fulcro (articulações metatarsofalângicas) e a força (tríceps sural), caracterizando uma alavanca de segunda classe.",
+ref:"Hamill & Knutzen. Bases Biomecânicas do Movimento Humano."
+},
+{
+category:"Biomecânica", difficulty:"Intermediário",
+q:"Durante a marcha normal, qual evento marca o início da fase de balanço?",
+opts:["Contato inicial do calcanhar","Desprendimento dos dedos do solo","Apoio médio","Resposta à carga"],
+a:1,
+exp:"A fase de balanço começa com o desprendimento dos dedos do solo (toe-off) e termina com o contato inicial do calcanhar do mesmo membro.",
+ref:"Perry & Burnfield. Análise da Marcha."
+},
+{
+category:"Biomecânica", difficulty:"Avançado",
+q:"No momento do contato inicial do calcanhar durante a marcha, a força de reação do solo apresenta qual característica?",
+opts:["É igual a zero","É menor que o peso corporal","Apresenta um pico de impacto próximo ao peso corporal","Permanece constante durante todo o apoio"],
+a:2,
+exp:"No contato inicial, a força de reação vertical do solo apresenta um pico de impacto que pode chegar a cerca de 1,2 vez o peso corporal, antes de cair durante o apoio médio.",
+ref:"Perry & Burnfield. Análise da Marcha."
+},
+
+/* FISIOLOGIA — +4 QUESTÕES */
+{
+category:"Fisiologia", difficulty:"Básico",
+q:"Qual é o volume de ar inspirado ou expirado em uma respiração normal em repouso, aproximadamente?",
+opts:["150 mL","500 mL","1000 mL","3000 mL"],
+a:1,
+exp:"O volume corrente em repouso é de aproximadamente 500 mL por respiração em um adulto saudável.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Básico",
+q:"Qual hormônio, liberado em situações de estresse, contribui para o aumento da glicemia?",
+opts:["Insulina","Cortisol","Tiroxina","Aldosterona"],
+a:1,
+exp:"O cortisol, liberado pelo córtex da adrenal em resposta ao estresse, estimula a gliconeogênese e eleva a glicemia para disponibilizar energia.",
+ref:"Guyton & Hall. Tratado de Fisiologia Médica."
+},
+{
+category:"Fisiologia", difficulty:"Intermediário",
+q:"O que é o limiar anaeróbio durante o exercício?",
+opts:["A frequência cardíaca máxima atingível","A intensidade a partir da qual o lactato passa a se acumular no sangue","O ponto em que a respiração se torna voluntária","O momento de esgotamento total do glicogênio"],
+a:1,
+exp:"O limiar anaeróbio é a intensidade de exercício a partir da qual a produção de lactato supera sua remoção, levando ao acúmulo progressivo no sangue.",
+ref:"McArdle, Katch & Katch. Fisiologia do Exercício."
+},
+{
+category:"Fisiologia", difficulty:"Intermediário",
+q:"Qual tipo de fibra muscular predomina em atividades de resistência prolongada, como a corrida de longa distância?",
+opts:["Fibras do tipo IIb, glicolíticas","Fibras do tipo IIa, intermediárias","Fibras do tipo I, oxidativas","Fibras lisas"],
+a:2,
+exp:"As fibras do tipo I são oxidativas, resistentes à fadiga e predominam em atividades de resistência, enquanto as do tipo II são mais potentes e fatigáveis.",
+ref:"McArdle, Katch & Katch. Fisiologia do Exercício."
+},
+
+/* NEUROLOGIA — +4 QUESTÕES */
+{
+category:"Neurologia", difficulty:"Básico",
+estrutura:"FMA50875",
+q:"Qual nervo craniano é responsável pela visão?",
+opts:["Nervo craniano I, olfatório","Nervo craniano II, óptico","Nervo craniano III, oculomotor","Nervo craniano VIII, vestibulococlear"],
+a:1,
+exp:"O nervo óptico (II par craniano) conduz as informações visuais da retina até o córtex visual.",
+ref:"O'Sullivan, Schmitz & Fulk. Fisioterapia: Avaliação e Tratamento."
+},
+{
+category:"Neurologia", difficulty:"Básico",
+q:"O que é a espasticidade?",
+opts:["Perda total do tônus muscular","Aumento do tônus muscular dependente da velocidade do estiramento","Fraqueza muscular sem alteração do tônus","Ausência de reflexos tendinosos"],
+a:1,
+exp:"A espasticidade é o aumento do tônus muscular dependente da velocidade do estiramento, típico de lesões do neurônio motor superior, como após um AVC.",
+ref:"O'Sullivan, Schmitz & Fulk. Fisioterapia: Avaliação e Tratamento."
+},
+{
+category:"Neurologia", difficulty:"Intermediário",
+q:"Qual escala é amplamente utilizada para avaliar a independência funcional nas atividades de vida diária após um AVC?",
+opts:["Escala de Ashworth","Índice de Barthel","Escala de Berg","Escala de Rankin"],
+a:1,
+exp:"O Índice de Barthel avalia a independência em atividades de vida diária, como alimentação, banho, vestuário e mobilidade, sendo muito usado na reabilitação pós-AVC.",
+ref:"O'Sullivan, Schmitz & Fulk. Fisioterapia: Avaliação e Tratamento."
+},
+{
+category:"Neurologia", difficulty:"Avançado",
+q:"Na doença de Parkinson, qual neurotransmissor apresenta redução na substância negra?",
+opts:["Serotonina","Acetilcolina","Dopamina","Noradrenalina"],
+a:2,
+exp:"A doença de Parkinson está associada à degeneração dos neurônios dopaminérgicos da substância negra, com redução da dopamina e prejuízo no controle motor.",
+ref:"O'Sullivan, Schmitz & Fulk. Fisioterapia: Avaliação e Tratamento."
+},
+
+/* ORTOPEDIA — +4 QUESTÕES */
+{
+category:"Ortopedia", difficulty:"Básico",
+q:"Qual é a principal função do menisco na articulação do joelho?",
+opts:["Produzir líquido sinovial","Absorver impacto e distribuir cargas","Estabilizar a patela","Conectar o fêmur à fíbula"],
+a:1,
+exp:"Os meniscos absorvem impactos, distribuem as cargas sobre a superfície articular e contribuem para a estabilidade do joelho.",
+ref:"Kisner, Colby & Borstad. Exercícios Terapêuticos."
+},
+{
+category:"Ortopedia", difficulty:"Básico",
+q:"A epicondilite lateral é popularmente conhecida como:",
+opts:["Cotovelo de golfista","Cotovelo de tenista","Ombro congelado","Dedo em gatilho"],
+a:1,
+exp:"A epicondilite lateral, ou cotovelo de tenista, é a tendinopatia da origem comum dos extensores do punho no epicôndilo lateral do úmero.",
+ref:"Kisner, Colby & Borstad. Exercícios Terapêuticos."
+},
+{
+category:"Ortopedia", difficulty:"Intermediário",
+q:"Qual teste clínico é frequentemente utilizado para avaliar a síndrome do impacto subacromial do ombro?",
+opts:["Teste de Lachman","Teste de Neer","Teste de Thomas","Teste de McMurray"],
+a:1,
+exp:"O teste de Neer reproduz a dor ao elevar passivamente o braço em flexão, comprimindo as estruturas subacromiais, e é usado na investigação do impacto do ombro.",
+ref:"Magee. Avaliação Musculoesquelética."
+},
+{
+category:"Ortopedia", difficulty:"Intermediário",
+q:"O que é a bursite?",
+opts:["Inflamação de um tendão","Inflamação de uma bursa, estrutura que reduz o atrito entre tecidos","Ruptura de um ligamento","Degeneração da cartilagem articular"],
+a:1,
+exp:"A bursite é a inflamação de uma bursa, bolsa cheia de líquido que reduz o atrito entre ossos, tendões e músculos, causando dor e limitação do movimento.",
+ref:"Magee. Avaliação Musculoesquelética."
+},
+
+/* FISIOTERAPIA ESPORTIVA — +4 QUESTÕES */
+{
+category:"Fisioterapia Esportiva", difficulty:"Básico",
+q:"O que significa a sigla RICE no manejo inicial de uma lesão esportiva?",
+opts:["Repouso, Imobilização, Cirurgia e Exercício","Repouso, Gelo, Compressão e Elevação","Reabilitação, Isometria, Carga e Equilíbrio","Resistência, Intensidade, Coordenação e Estiramento"],
+a:1,
+exp:"RICE significa Rest (repouso), Ice (gelo), Compression (compressão) e Elevation (elevação), medidas iniciais para controlar dor e edema após uma lesão aguda.",
+ref:"Prentice. Fisioterapia na Prática Esportiva."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Básico",
+q:"Qual é o principal objetivo do resfriamento (cool-down) após o exercício?",
+opts:["Aumentar a temperatura corporal","Promover o retorno gradual da frequência cardíaca e auxiliar na remoção de metabólitos","Aumentar a força máxima imediatamente","Reduzir a flexibilidade"],
+a:1,
+exp:"O cool-down permite o retorno gradual da frequência cardíaca e da pressão arterial aos valores de repouso e auxilia na remoção de metabólitos do exercício.",
+ref:"Prentice. Fisioterapia na Prática Esportiva."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Intermediário",
+q:"O que é o treinamento pliométrico?",
+opts:["Treino de força com cargas máximas em máquinas","Treino que utiliza saltos e o ciclo alongamento-encurtamento para desenvolver potência","Treino de alongamento estático prolongado","Treino de equilíbrio em superfícies instáveis"],
+a:1,
+exp:"O treinamento pliométrico usa saltos e movimentos explosivos que aproveitam o ciclo alongamento-encurtamento do músculo para aumentar a potência.",
+ref:"Prentice. Fisioterapia na Prática Esportiva."
+},
+{
+category:"Fisioterapia Esportiva", difficulty:"Intermediário",
+q:"Qual é um dos principais fatores de risco para lesões por sobrecarga em atletas?",
+opts:["Aquecimento prolongado","Aumento abrupto da carga ou do volume de treino","Alongamento antes do treino","Hidratação adequada"],
+a:1,
+exp:"Aumentos abruptos de carga, volume ou intensidade sem progressão adequada são um dos principais fatores de risco para lesões por sobrecarga.",
+ref:"Prentice. Fisioterapia na Prática Esportiva."
+},
+
+/* RECURSOS TERAPÊUTICOS — +4 QUESTÕES */
+{
+category:"Recursos Terapêuticos", difficulty:"Básico",
+q:"O ultrassom terapêutico utiliza qual tipo de onda para produzir seus efeitos nos tecidos?",
+opts:["Ondas eletromagnéticas","Ondas sonoras de alta frequência","Ondas de rádio","Luz infravermelha"],
+a:1,
+exp:"O ultrassom terapêutico utiliza ondas sonoras de alta frequência que produzem efeitos térmicos e mecânicos nos tecidos profundos.",
+ref:"Bélanger. Recursos Fisioterapêuticos Baseados em Evidências."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Básico",
+q:"Qual recurso terapêutico é um exemplo de termoterapia superficial por calor?",
+opts:["Crioterapia com gelo","Bolsa de água quente","TENS","Ultrassom terapêutico"],
+a:1,
+exp:"A bolsa de água quente é um recurso de calor superficial que aumenta o fluxo sanguíneo local, relaxa a musculatura e alivia a dor.",
+ref:"Bélanger. Recursos Fisioterapêuticos Baseados em Evidências."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Intermediário",
+q:"Qual é o principal efeito fisiológico da crioterapia no tecido lesionado?",
+opts:["Vasodilatação e aumento do metabolismo","Vasoconstrição e redução do metabolismo tecidual","Aumento da condução nervosa","Estímulo à contração muscular voluntária"],
+a:1,
+exp:"A crioterapia provoca vasoconstrição e reduz o metabolismo tecidual, diminuindo o edema, a dor e o espasmo muscular na fase aguda.",
+ref:"Bélanger. Recursos Fisioterapêuticos Baseados em Evidências."
+},
+{
+category:"Recursos Terapêuticos", difficulty:"Intermediário",
+q:"O que é a corrente interferencial?",
+opts:["Uma corrente contínua usada para iontoforese","Duas correntes de média frequência que se cruzam e geram uma corrente de baixa frequência no tecido","Uma corrente pulsada de alta voltagem","Um tipo de estimulação magnética"],
+a:1,
+exp:"A corrente interferencial combina duas correntes de média frequência que se cruzam no tecido, gerando uma corrente de baixa frequência com efeito analgésico e menor desconforto.",
+ref:"Bélanger. Recursos Fisioterapêuticos Baseados em Evidências."
+},
+
+/* FISIOTERAPIA NO IDOSO — +4 QUESTÕES */
+{
+category:"Fisioterapia no Idoso", difficulty:"Básico",
+q:"Qual é a principal causa de fratura de quadril em pessoas idosas?",
+opts:["Osteoartrite","Quedas","Excesso de exercício","Infecção óssea"],
+a:1,
+exp:"As quedas são a principal causa de fratura de quadril em idosos, especialmente quando associadas à osteoporose e à perda de massa muscular.",
+ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Básico",
+q:"O que é a osteoporose?",
+opts:["Perda progressiva de massa muscular","Redução da densidade mineral óssea com aumento do risco de fraturas","Inflamação das articulações","Degeneração dos discos intervertebrais"],
+a:1,
+exp:"A osteoporose é a redução da densidade mineral óssea, que torna os ossos mais frágeis e aumenta o risco de fraturas, principalmente em idosos.",
+ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Intermediário",
+q:"Qual tipo de exercício é mais recomendado para combater a sarcopenia em idosos?",
+opts:["Apenas alongamento","Treinamento resistido, com exercícios de força","Apenas exercícios respiratórios","Repouso absoluto"],
+a:1,
+exp:"O treinamento resistido é a estratégia mais eficaz contra a sarcopenia, pois estimula o ganho de massa e de força muscular em idosos.",
+ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
+},
+{
+category:"Fisioterapia no Idoso", difficulty:"Intermediário",
+q:"O teste de sentar e levantar de 30 segundos é utilizado principalmente para avaliar:",
+opts:["A capacidade respiratória","A força dos membros inferiores","A acuidade visual","A memória de curto prazo"],
+a:1,
+exp:"O teste de sentar e levantar de 30 segundos avalia a força e a resistência dos membros inferiores, contando quantas repetições o idoso realiza no tempo.",
+ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
+},
+
+/* FISIOTERAPIA RESPIRATÓRIA — +4 QUESTÕES */
+{
+category:"Fisioterapia Respiratória", difficulty:"Básico",
+estrutura:"FMA13408",
+q:"Qual músculo acessório da respiração é frequentemente recrutado em situações de dispneia?",
+opts:["Diafragma","Esternocleidomastoideo","Reto abdominal","Intercostais externos"],
+a:1,
+exp:"O esternocleidomastoideo é um músculo acessório da inspiração, recrutado quando há aumento do trabalho ventilatório, como na dispneia.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Básico",
+q:"O que é a capacidade vital?",
+opts:["O volume de ar que permanece nos pulmões após expiração máxima","O volume máximo de ar expirado após uma inspiração máxima","O volume de ar inspirado em uma respiração normal","A quantidade de ar trocada por minuto"],
+a:1,
+exp:"A capacidade vital é o volume máximo de ar que pode ser expirado após uma inspiração máxima, refletindo a capacidade ventilatória dos pulmões.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Intermediário",
+q:"Qual técnica fisioterapêutica auxilia na remoção de secreções por meio da tosse, quando o paciente não consegue tossir de forma eficaz?",
+opts:["Tosse assistida","Ventilação mecânica invasiva","Oxigenoterapia de alto fluxo","Posicionamento em decúbito lateral"],
+a:0,
+exp:"A tosse assistida, manual ou mecânica, ajuda a gerar fluxo expiratório suficiente para mobilizar e eliminar secreções em pacientes com tosse ineficaz.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+{
+category:"Fisioterapia Respiratória", difficulty:"Intermediário",
+q:"O que é a pressão positiva expiratória (PEP)?",
+opts:["Uma técnica que mantém as vias aéreas abertas durante a expiração, auxiliando na remoção de secreções","Um exame que mede a força dos músculos respiratórios","Um tipo de ventilação mecânica invasiva","Uma manobra de reexpansão pulmonar com inspiração profunda"],
+a:0,
+exp:"A PEP é um recurso que aplica uma resistência à expiração, mantendo as vias aéreas abertas por mais tempo e facilitando a mobilização de secreções.",
+ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+}
+
+];
+
+const REF_MOORE = "Moore, Dalley & Agur. Anatomia Orientada para a Clínica.";
+
+// Pacote 34 — Desafio relâmpago: 19 perguntas novas, cada uma com a
+// estrutura do Atlas 3D que o modo destaca (campo `estrutura` com o ID da
+// parte). Somadas às 11 do banco com `estrutura`, formam as 30 do modo.
+const relampagoQuestions = [
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA23130",
+q:"Qual osso do braço se articula com a escápula na articulação glenoumeral?",
+opts:["Úmero","Rádio","Ulna","Clavícula"],
+a:0,
+exp:"O úmero é o osso do braço. Sua cabeça se articula com a cavidade glenoidal da escápula, formando a articulação glenoumeral, a mais móvel do corpo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA23464",
+q:"Na posição anatômica, qual osso do antebraço fica do lado do polegar?",
+opts:["Ulna","Rádio","Úmero","Escápula"],
+a:1,
+exp:"Na posição anatômica, o rádio fica lateralmente, do lado do polegar, e a ulna fica medialmente, do lado do dedo mínimo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA24477",
+q:"Qual osso da perna suporta a maior parte do peso corporal?",
+opts:["Fíbula","Tíbia","Patela","Calcâneo"],
+a:1,
+exp:"A tíbia é o osso que sustenta o peso do corpo na perna. A fíbula, mais fina e lateral, tem função principalmente de inserção muscular e estabilidade do tornozelo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA13395",
+q:"Qual osso possui a cavidade glenoidal, onde se articula a cabeça do úmero?",
+opts:["Clavícula","Escápula","Esterno","Úmero"],
+a:1,
+exp:"A escápula é o osso triangular da parte posterior do tórax. Sua cavidade glenoidal recebe a cabeça do úmero, formando a articulação do ombro.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA24486",
+q:"Qual é o maior osso sesamoide do corpo humano?",
+opts:["Patela","Calcâneo","Pisiforme","Sesamoide do hálux"],
+a:0,
+exp:"A patela é o maior osso sesamoide do corpo: ela se desenvolve dentro do tendão do quadríceps femoral e aumenta a vantagem mecânica da extensão do joelho.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA24497",
+q:"Qual osso do tarso recebe a inserção do tendão calcâneo (de Aquiles)?",
+opts:["Tálus","Calcâneo","Navicular","Cuboide"],
+a:1,
+exp:"O tendão calcâneo, o mais forte do corpo, se insere na face posterior do calcâneo, o maior osso do tarso e o que forma o calcanhar.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Básico",
+estrutura:"FMA13322",
+q:"Qual osso liga o esterno à escápula e é o mais fraturado do corpo humano?",
+opts:["Clavícula","Costela","Úmero","Esterno"],
+a:0,
+exp:"A clavícula conecta o esterno à escápula e funciona como uma escora que mantém o ombro afastado do tórax. Por sua posição superficial, é o osso mais fraturado do corpo.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA37686",
+q:"Qual músculo é o principal flexor do cotovelo e também supina o antebraço?",
+opts:["Tríceps braquial","Bíceps braquial","Braquial","Pronador redondo"],
+a:1,
+exp:"O bíceps braquial é o principal flexor do cotovelo e o supinador mais forte do antebraço. Suas duas cabeças se originam na escápula e se inserem no rádio.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA37699",
+q:"Qual músculo é o principal extensor do cotovelo?",
+opts:["Bíceps braquial","Braquial","Tríceps braquial","Anconeu"],
+a:2,
+exp:"O tríceps braquial é o principal extensor do cotovelo. Sua cabeça longa se origina na escápula e as outras duas no úmero; as três se inserem no olécrano da ulna.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA45957",
+q:"Qual músculo superficial da panturrilha cruza o joelho e o tornozelo, fazendo flexão do joelho e flexão plantar?",
+opts:["Sóleo","Gastrocnêmio","Tibial anterior","Fibular longo"],
+a:1,
+exp:"O gastrocnêmio é biarticular: se origina nos côndilos do fêmur e se insere no calcâneo pelo tendão calcâneo. Por isso ele flexiona o joelho e faz a flexão plantar do tornozelo.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA22558",
+q:"Qual músculo profundo da panturrilha é chamado de 'segundo coração' por bombear o sangue venoso de volta ao coração?",
+opts:["Gastrocnêmio","Sóleo","Plantar","Tibial posterior"],
+a:1,
+exp:"O sóleo, abaixo do gastrocnêmio, contrai-se a cada passo e comprime as veias profundas da perna, empurrando o sangue venoso para cima — por isso é chamado de 'segundo coração' ou bomba venosa.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA79979",
+q:"Qual músculo é o principal adutor e rotador interno do ombro?",
+opts:["Deltoide","Peitoral maior","Latíssimo do dorso","Redondo maior"],
+a:1,
+exp:"O peitoral maior, músculo largo da parede anterior do tórax, é o principal adutor e rotador interno do ombro, além de auxiliar na flexão e na extensão dele conforme a porção ativada.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Básico",
+estrutura:"FMA22328",
+q:"Qual é o maior e mais potente músculo extensor do quadril?",
+opts:["Glúteo médio","Glúteo máximo","Iliopsoas","Piriforme"],
+a:1,
+exp:"O glúteo máximo é o maior músculo do corpo e o extensor mais potente do quadril, fundamental para subir escadas, levantar-se da cadeira e correr.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA13358",
+q:"Qual músculo largo das costas realiza extensão, adução e rotação interna do ombro, como ao nadar crawl?",
+opts:["Trapézio","Latíssimo do dorso","Romboides","Serrátil anterior"],
+a:1,
+exp:"O latíssimo do dorso é o músculo mais largo do corpo. Ele estende, aduz e roda internamente o ombro — o gesto principal da braçada do nado crawl e da remada.",
+ref:REF_MOORE
+},
+{
+category:"Cinesiologia", difficulty:"Intermediário",
+estrutura:"FMA38928",
+q:"Qual músculo do quadríceps é o único que cruza duas articulações (quadril e joelho)?",
+opts:["Vasto lateral","Vasto medial","Reto femoral","Vasto intermédio"],
+a:2,
+exp:"O reto femoral é o único músculo do quadríceps que cruza duas articulações: ele se origina no quadril e se insere na patela. Por isso ele flexiona o quadril e estende o joelho.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA12519",
+q:"Qual é o nome da primeira vértebra cervical, que sustenta o crânio e não tem corpo vertebral?",
+opts:["Áxis","Atlas","C3","Vértebra proeminente"],
+a:1,
+exp:"O atlas (C1) sustenta o crânio e não tem corpo vertebral nem processo espinhoso — ele é um anel. Seu nome vem do titã Atlas, que sustentava o mundo.",
+ref:REF_MOORE
+},
+{
+category:"Anatomia", difficulty:"Intermediário",
+estrutura:"FMA12520",
+q:"Qual vértebra cervical tem o processo odontoide (dente), que permite a rotação da cabeça?",
+opts:["Atlas","Áxis","C3","C7"],
+a:1,
+exp:"O áxis (C2) tem o processo odontoide, um 'dente' que se encaixa no atlas e funciona como eixo: é ele que permite girar a cabeça para os lados, como ao dizer 'não'.",
+ref:REF_MOORE
+},
+{
+category:"Neurologia", difficulty:"Avançado",
+estrutura:"FMA258714",
+q:"Qual estrutura do diencéfalo funciona como estação de retransmissão de quase todas as informações sensitivas a caminho do córtex?",
+opts:["Hipotálamo","Tálamo","Cerebelo","Ponte"],
+a:1,
+exp:"O tálamo é a estação de retransmissão do cérebro: quase toda a informação sensitiva passa por ele antes de chegar ao córtex. A exceção é o olfato, que não passa pelo tálamo.",
+ref:REF_MOORE
+},
+{
+category:"Fisiologia", difficulty:"Básico",
+estrutura:"FMA3736",
+q:"Qual é a maior artéria do corpo humano?",
+opts:["Artéria pulmonar","Aorta","Artéria femoral","Artéria carótida"],
+a:1,
+exp:"A aorta é a maior artéria do corpo. Ela sai do ventrículo esquerdo e distribui o sangue oxigenado para todo o organismo através de seus ramos.",
+ref:REF_MOORE
+}
+];
+
+let selectedCategory = "Todas";
+let quizQuestions = [];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// Pacote 34 — Desafio relâmpago: 30 perguntas com modelo 3D, 15 s cada.
+const RELAMPAGO_TEMPO = 15;
+let relampagoMode = false;
+let timerId = null;
+let timeLeft = RELAMPAGO_TEMPO;
+let viewerReady = false;
+let pendingEstrutura = null;
+let viewerFallbackId = null;
+let timerWaitingForModel = false;
+
+function pausarTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+function retomarTimer() {
+  if (timerId || !relampagoMode || answered) return;
+  const timer = document.getElementById("timer");
+  timer.classList.remove("timer-waiting");
+  timerId = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      atualizarTimer();
+      pararTimer();
+      tempoEsgotado();
+      return;
+    }
+    atualizarTimer();
+  }, 100);
+}
+
+function mostrarEstrutura(id) {
+  if (!id) return;
+  const frame = document.getElementById("atlasFrame");
+  if (viewerReady && frame && frame.contentWindow) {
+    frame.contentWindow.postMessage({ type: "mostrar-estrutura", id }, "*");
+  } else {
+    pendingEstrutura = id;
+  }
+}
+
+// O visualizador avisa quando termina de carregar o modelo 3D.
+window.addEventListener("message", (e) => {
+  const d = e.data || {};
+  if (d.type === "atlas-pronto") {
+    viewerReady = true;
+    if (pendingEstrutura) {
+      mostrarEstrutura(pendingEstrutura);
+      pendingEstrutura = null;
+    }
+    if (viewerFallbackId) {
+      clearTimeout(viewerFallbackId);
+      viewerFallbackId = null;
+    }
+    // Se uma pergunta já está na tela esperando o modelo, o cronômetro começa agora.
+    // Se o modelo chegou tarde (a pergunta já estava na tela), o cronômetro
+    // recomeça do zero: o usuário só viu a estrutura agora.
+    if (relampagoMode && !answered && timerWaitingForModel) {
+      timerWaitingForModel = false;
+      iniciarTimer();
+    }
+  }
+});
+
+function pararTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (viewerFallbackId) { clearTimeout(viewerFallbackId); viewerFallbackId = null; }
+}
+
+function atualizarTimer() {
+  const bar = document.getElementById("timerBar");
+  const num = document.getElementById("timerNum");
+  const timer = document.getElementById("timer");
+  bar.style.width = `${Math.max(0, (timeLeft / RELAMPAGO_TEMPO) * 100)}%`;
+  num.textContent = `${Math.ceil(timeLeft)} s`;
+  timer.classList.toggle("low", timeLeft <= 5);
+}
+
+function iniciarTimer() {
+  pararTimer();
+  const timer = document.getElementById("timer");
+  timer.classList.remove("timer-waiting");
+  timeLeft = RELAMPAGO_TEMPO;
+  atualizarTimer();
+  timerId = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      atualizarTimer();
+      pararTimer();
+      tempoEsgotado();
+      return;
+    }
+    atualizarTimer();
+  }, 100);
+}
+
+// O cronômetro só começa quando o modelo 3D está pronto — sem isso, o
+// carregamento do visualizador comeria os segundos da primeira pergunta.
+// Se o modelo demorar, o cronômetro fica esperando (não começa às cegas):
+// a segurança de 60 s só existe para o caso de o modelo falhar de vez.
+function aguardarModeloEIniciarTimer() {
+  const timer = document.getElementById("timer");
+  if (viewerReady) { iniciarTimer(); return; }
+  timerWaitingForModel = true;
+  timer.classList.add("timer-waiting");
+  document.getElementById("timerNum").textContent = "Carregando o modelo 3D…";
+  document.getElementById("timerBar").style.width = "100%";
+  viewerFallbackId = setTimeout(() => {
+    viewerFallbackId = null;
+    timerWaitingForModel = false;
+    if (relampagoMode && !answered) iniciarTimer();
+  }, 60000);
+}
+
+function tempoEsgotado() {
+  if (answered) return;
+  answerQuestion(null, true);
+}
+
+function fecharRelampago() {
+  pararTimer();
+  relampagoMode = false;
+  document.getElementById("relampagoViewer").classList.add("hidden");
+  document.getElementById("timer").classList.add("hidden");
+  document.getElementById("atlasFrame").src = "about:blank";
+  viewerReady = false;
+  pendingEstrutura = null;
+}
+
+function startRelampago() {
+  const pool = shuffle([
+    ...questions.filter(q => q.estrutura),
+    ...relampagoQuestions
+  ]);
+
+  quizQuestions = pool.slice(0, 30);
+  currentQuestion = 0;
+  score = 0;
+  answered = false;
+  relampagoMode = true;
+  viewerReady = false;
+  pendingEstrutura = null;
+
+  const first = quizQuestions[0];
+  const frame = document.getElementById("atlasFrame");
+  frame.src = `../atlas/index.html?lang=pt&embed=1&estrutura=${first.estrutura}`;
+
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("relampagoViewer").classList.remove("hidden");
+  document.getElementById("timer").classList.remove("hidden");
+
+  showQuestion();
+  requestAnimationFrame(() => scrollBelowHeader(document.getElementById("game")));
+}
+
+function shuffle(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function renderCategories() {
+  const grid = document.getElementById("categoryGrid");
+
+  grid.innerHTML = `
+    <button class="category active" data-category="Todas" onclick="selectCategory('Todas')">
+      <span class="emoji">🌐</span>
+      Todas as áreas
+      <small>${questions.length} questões</small>
+    </button>
+  `;
+
+  categories.forEach(cat => {
+    const count = questions.filter(q => q.category === cat.name).length;
+
+    grid.innerHTML += `
+      <button class="category" data-category="${cat.name}" onclick="selectCategory('${cat.name}')">
+        <span class="emoji">${cat.icon}</span>
+        ${cat.name}
+        <small>${count} questões</small>
+      </button>
+    `;
+  });
+
+  updateAvailable();
+}
+
+function selectCategory(category) {
+  selectedCategory = category;
+
+  document.querySelectorAll(".category").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === category
+    );
+  });
+
+  updateAvailable();
+}
+
+function getAvailableQuestions() {
+  let available = [...questions];
+
+  if (selectedCategory !== "Todas") {
+    available = available.filter(q => q.category === selectedCategory);
+  }
+
+  const difficulty = document.getElementById("difficulty").value;
+
+  if (difficulty !== "Todas") {
+    available = available.filter(q => q.difficulty === difficulty);
+  }
+
+  return available;
+}
+
+function updateAvailable() {
+  const available = getAvailableQuestions();
+  const amountSelect = document.getElementById("amount");
+  const previousValue = Number(amountSelect.value);
+
+  document.getElementById("availableText").textContent =
+    `${available.length} perguntas disponíveis para esta seleção.`;
+
+  const amounts = [5, 6, 10, 15, 20, 30, 40, 50, 60]
+    .filter(n => n <= available.length);
+
+  if (available.length > 0 && !amounts.includes(available.length)) {
+    amounts.push(available.length);
+  }
+
+  amounts.sort((a, b) => a - b);
+
+  amountSelect.innerHTML = amounts.map(n =>
+    `<option value="${n}">${n} perguntas</option>`
+  ).join("");
+
+  const selected = amounts.includes(previousValue)
+    ? previousValue
+    : amounts[amounts.length - 1];
+
+  if (selected) amountSelect.value = selected;
+}
+
+document.getElementById("difficulty").addEventListener("change", updateAvailable);
+
+// Rola a seção para baixo do cabeçalho fixo, para o topo do cartão
+// não ficar escondido atrás dele ao trocar de pergunta ou ao ver o resultado
+function scrollBelowHeader(el) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const y = el.getBoundingClientRect().top + window.scrollY - 88;
+  window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+}
+
+function startQuiz() {
+  fecharRelampago();
+  let available = getAvailableQuestions();
+
+  if (available.length === 0) {
+    alert("Não há perguntas disponíveis com esses filtros.");
+    return;
+  }
+
+  const amount = Number(document.getElementById("amount").value);
+  const order = document.getElementById("order").value;
+
+  if (order === "random") {
+    available = shuffle(available);
+  }
+
+  quizQuestions = available.slice(0, amount);
+
+  currentQuestion = 0;
+  score = 0;
+  answered = false;
+
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+
+  showQuestion();
+  // Rola depois de montar a pergunta, com o layout já final: rolar antes
+  // calculava a posição com o cartão ainda vazio e a rolagem suave perdia
+  // para a mudança de altura quando as opções entravam.
+  requestAnimationFrame(() => scrollBelowHeader(document.getElementById("game")));
+}
+
+function showQuestion() {
+  answered = false;
+
+  const q = quizQuestions[currentQuestion];
+
+  document.getElementById("questionCounter").textContent =
+    `Pergunta ${currentQuestion + 1} de ${quizQuestions.length}`;
+
+  document.getElementById("scoreCounter").textContent =
+    `Acertos: ${score}`;
+
+  document.getElementById("progressBar").style.width =
+    `${(currentQuestion / quizQuestions.length) * 100}%`;
+
+  document.getElementById("questionCategory").textContent =
+    q.category + " • " + q.difficulty;
+
+  document.getElementById("questionText").textContent = q.q;
+
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("nextButton").classList.add("hidden");
+
+  const optionsContainer = document.getElementById("options");
+  optionsContainer.innerHTML = "";
+
+  q.opts.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+    button.onclick = () => answerQuestion(index);
+    optionsContainer.appendChild(button);
+  });
+
+  if (relampagoMode) {
+    mostrarEstrutura(q.estrutura);
+    aguardarModeloEIniciarTimer();
+  }
+}
+
+function answerQuestion(selected, timedOut) {
+  if (answered) return;
+
+  answered = true;
+  pararTimer();
+
+  const q = quizQuestions[currentQuestion];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+
+    if (index === q.a) {
+      button.classList.add("correct");
+    } else if (index === selected) {
+      button.classList.add("wrong");
+    }
+  });
+
+  const isCorrect = selected === q.a;
+
+  if (isCorrect) {
+    score++;
+  }
+
+  const feedback = document.getElementById("feedback");
+  feedback.classList.remove("hidden");
+
+  feedback.innerHTML = `
+    <strong>${timedOut ? "Tempo esgotado!" : (isCorrect ? "Resposta correta!" : "Não foi dessa vez.")}</strong>
+    <br>
+    ${q.exp}
+    ${q.ref ? `<span class="reference">Referência: ${q.ref}</span>` : ""}
+  `;
+
+  document.getElementById("scoreCounter").textContent =
+    `Acertos: ${score}`;
+
+  const nextButton = document.getElementById("nextButton");
+  nextButton.classList.remove("hidden");
+
+  nextButton.textContent =
+    currentQuestion === quizQuestions.length - 1
+      ? "Ver resultado →"
+      : "Próxima pergunta →";
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  currentQuestion++;
+
+  if (currentQuestion >= quizQuestions.length) {
+    finishQuiz();
+  } else {
+    showQuestion();
+    scrollBelowHeader(document.getElementById("game"));
+  }
+}
+
+function finishQuiz() {
+  const eraRelampago = relampagoMode;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+  document.getElementById("resultTitle").textContent =
+    eraRelampago ? "Você completou o Desafio relâmpago!" : "Você chegou ao final!";
+  fecharRelampago();
+  scrollBelowHeader(document.getElementById("results"));
+
+  const total = quizQuestions.length;
+  const wrong = total - score;
+  const percentage = Math.round((score / total) * 100);
+
+  document.getElementById("finalScore").textContent =
+    `${percentage}%`;
+
+  document.getElementById("correctCount").textContent = score;
+  document.getElementById("wrongCount").textContent = wrong;
+  document.getElementById("totalCount").textContent = total;
+
+  let message = "";
+
+  if (percentage === 100) {
+    message = "Excelente desempenho! Você acertou todas as questões.";
+  } else if (percentage >= 80) {
+    message = "Ótimo resultado! Você demonstrou um bom domínio dos conteúdos.";
+  } else if (percentage >= 60) {
+    message = "Bom trabalho! Continue revisando os conteúdos para avançar ainda mais.";
+  } else if (percentage >= 40) {
+    message = "Você está no caminho. Aproveite as explicações para revisar os assuntos.";
+  } else {
+    message = "Este é um bom ponto de partida. Revise os conteúdos e tente novamente!";
+  }
+
+  document.getElementById("resultMessage").textContent = message;
+  document.getElementById("progressBar").style.width = "100%";
+}
+
+let exitArmed = false;
+let exitTimer = null;
+
+function exitQuiz() {
+  const btn = document.querySelector(".btn-danger");
+
+  if (!exitArmed) {
+    exitArmed = true;
+    btn.classList.add("confirming");
+    btn.textContent = "Sair mesmo? Clique para confirmar";
+    // Pacote 34 — no Desafio relâmpago o cronômetro pausa enquanto a
+    // confirmação está armada: sem isso, o tempo estourava no meio da
+    // decisão e a confirmação expirava antes do segundo clique.
+    if (relampagoMode && !answered) pausarTimer();
+    exitTimer = setTimeout(() => {
+      exitArmed = false;
+      btn.classList.remove("confirming");
+      btn.textContent = "← Sair do desafio";
+      // Só retoma se o modelo já estava pronto: se ele ainda está
+      // carregando, o cronômetro continua esperando por ele.
+      if (relampagoMode && !answered && !timerWaitingForModel) retomarTimer();
+    }, 10000);
+    return;
+  }
+
+  clearTimeout(exitTimer);
+  exitArmed = false;
+  btn.classList.remove("confirming");
+  btn.textContent = "← Sair do desafio";
+  fecharRelampago();
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("setup").classList.remove("hidden");
+}
+
+function backToSetup() {
+  fecharRelampago();
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("setup").classList.remove("hidden");
+}
+
+// Menu mobile — igual ao do site (Pacote 28/29): desliza, ícone vira ×,
+// fecha com Escape e com clique fora do cabeçalho.
+const menuToggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav-links");
+if (menuToggle && navLinks) {
+  const setMenu = (open) => {
+    navLinks.classList.toggle("open", open);
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    menuToggle.textContent = open ? "✕" : "☰";
+  };
+  menuToggle.addEventListener("click", () => {
+    setMenu(!navLinks.classList.contains("open"));
+  });
+  navLinks.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenu(false));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenu(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (
+      navLinks.classList.contains("open") &&
+      !event.target.closest(".site-header")
+    ) {
+      setMenu(false);
+    }
+  });
+}
+
+// PWA — registra o service worker do site (instalação + offline), igual
+// às outras páginas. O service worker do site já inclui o quiz no cache.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/site-lafim/sw.js").catch(() => {
+      // sem service worker, o quiz continua funcionando normal
+    });
+  });
+}
+
+// ---------- Pacote 30 — botão flutuante "voltar ao topo" ----------
+// Aparece depois de rolar ~600 px e some no topo. Fica no canto
+// inferior esquerdo. Respeita prefers-reduced-motion.
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "back-to-top-fab";
+  btn.setAttribute("aria-label", "Voltar ao topo");
+  btn.textContent = "↑";
+  document.body.appendChild(btn);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    btn.classList.toggle("show", window.scrollY > 600);
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+})();
+
+// ---------- Pacote 32 — cabeçalho que some ao descer e volta ao subir ----------
+// Some ao descer (depois de 120px, para não piscar no topo) e volta ao
+// subir; nunca some com o menu mobile aberto nem no topo da página.
+(() => {
+  const header = document.querySelector(".site-header");
+  const nav = document.querySelector(".nav-links");
+  if (!header) return;
+  let lastY = window.scrollY;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const menuOpen = nav && nav.classList.contains("open");
+    const hide = y > 120 && y > lastY && !menuOpen;
+    header.classList.toggle("site-header-hidden", hide);
+    lastY = y;
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+})();
+
+renderCategories();
+</script>
+
 </body>
 </html>
