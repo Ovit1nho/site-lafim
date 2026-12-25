@@ -35284,6 +35284,25 @@ void main() {
     applyOpacity();
     $("#ltxt").textContent = t("modelDone");
     setTimeout(() => $("#loader").classList.add("done"), 700);
+
+    // Pacote 34 — Desafio relâmpago do quiz: destaca uma estrutura via URL
+    // (?estrutura=FMA24474, com ?embed=1 para esconder os painéis) e troca
+    // de estrutura sem recarregar via postMessage. O visualizador avisa o
+    // quiz quando o modelo termina de carregar, para o cronômetro de 15 s
+    // só começar com a estrutura na tela.
+    const qp = new URLSearchParams(location.search);
+    if (qp.get("embed") === "1") document.body.classList.add("embed");
+    const estruturaInicial = qp.get("estrutura");
+    if (estruturaInicial && PARTS[estruturaInicial] && PARTS[estruturaInicial].mesh) {
+      select(estruturaInicial, null, true);
+    }
+    window.addEventListener("message", (e) => {
+      const d = (e && e.data) || {};
+      if (d.type === "mostrar-estrutura" && d.id && PARTS[d.id] && PARTS[d.id].mesh) {
+        select(d.id, null, true);
+      }
+    });
+    try { window.parent.postMessage({ type: "atlas-pronto" }, "*"); } catch (err) {}
   }
   var EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   var EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.2 6.3C3.6 8 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.3-1"/></svg>';

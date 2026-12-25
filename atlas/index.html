@@ -176,6 +176,14 @@ details.about a{color:var(--acc)}
   .credit{display:none}
   #loader{bottom:70px;min-width:0;width:calc(100% - 52px)}
 }
+/* Pacote 34 — modo embutido no Desafio relâmpago do quiz: só o modelo 3D,
+   sem barra superior, painéis, abas nem créditos. O rótulo flutuante da
+   estrutura continua aparecendo sobre o modelo. */
+body.embed .top,
+body.embed #left,
+body.embed #right,
+body.embed .tabs,
+body.embed .credit { display: none !important; }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -248,6 +256,8 @@ details.about a{color:var(--acc)}
 <script src="models/res.js"></script>
 <script src="models/teg.js"></script>
 <script src="models/lin.js"></script>
-<script src="app.js?v=4"></script>
+<script>/* Pacote 34 — esconde os painéis desde o primeiro paint no modo embutido. */
+if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");</script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
