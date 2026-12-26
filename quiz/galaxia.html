@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galáxia — LAFIM</title>
+<style>html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }</style>
+</head>
+<body>
+<!-- Galaxy Scene — a Riotters R&D experiment · https://riotters.com -->
+<!-- Fills its width, 100vh tall. three.js loads from jsDelivr — nothing to install. -->
+<!-- Runs on WebGPU, or WebGL 2 where WebGPU isn't available. Drag to orbit. -->
+<div id="galaxy-scene-7ke637" style="width: 100%; height: 100%;"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js'
+
+const SETTINGS = {
+  playing: true,
+  speed: 0.02,
+  count: 80000,
+  arms: 4,
+  turns: 1.6,
+  swirlCurve: 3.4,
+  spread: 2.6,
+  thickness: 0.06,
+  shape: 'wave',
+  diskRadius: 12,
+  holeRadius: 1.15,
+  depth: 5.5,
+  steepness: 3.6,
+  lensing: 0,
+  streak: 0.027,
+  dots: 0.49,
+  dotSize: 1.3,
+  size: 0.006,
+  brightness: 0.44,
+  fadeIn: 0.67,
+  color: '#ffe1ad',
+  edgeColor: '#f5f5f5',
+  accent: '#827bbc',
+  variety: 0.58,
+  sparks: 0,
+  background: '#000000',
+  stars: 8000,
+  starBrightness: 4,
+  bloom: 0.66,
+  bloomRadius: 0.64,
+  bloomThreshold: 0.12,
+  fov: 61,
+  camera: {
+    position: [-0.176, 2.462, 5.819],
+    target: [1.1, -0.1, 0.4],
+  },
+}
+
+const {
+  cameraPosition,
+  cameraViewMatrix,
+  cameraWorldMatrix,
+  clamp,
+  cos,
+  exp,
+  float,
+  fract,
+  hash,
+  instanceIndex,
+  length,
+  max,
+  min,
+  mix,
+  positionGeometry,
+  select,
+  sin,
+  smoothstep,
+  sqrt,
+  TWO_PI,
+  uint,
+  uniform,
+  uv,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+  pass,
+  Fn,
+  passTexture,
+  Loop,
+  texture,
+  luminance,
+  uniformArray,
+  add,
+  int,
+  array,
+  context,
+} = THREE.TSL
+
+// ── Tuning ────────────────────────────────────────────────────────────────
+/** Surface profiles, in the order the shader selects them. */
+const SHAPES = ['sinkhole', 'gravity', 'whirlpool', 'bowl', 'saddle', 'ripples', 'wave', 'flat']
+const WAVE = 6
+const WAVE_LEAN = 1.25
+const LENS_REACH = 3
+const SEGMENTS = 10
+const TANGENT_STEP = 0.0015
+const MIN_PIXELS = 2
+const SURFACE_RINGS = 110
+const SURFACE_SEGMENTS = 220
+const SURFACE_REACH = 1.6
+const SURFACE_INSET = 0.06
+const STAR_DISTANCE = 150
+const MAX_DPR = 1.5
+/** Orbit drag: as OrbitControls (rotateSpeed 1, dampingFactor 0.06 at 60 fps). */
+const ORBIT_DAMPING = 0.06
+const MAX_POLAR = Math.PI * 0.497
+
+// ── Uniforms ──────────────────────────────────────────────────────────────
+function createUniforms() {
+  return {
+    time: uniform(0),
+    clock: uniform(0),
+    pixel: uniform(0.001),
+    outer: uniform(12),
+    hole: uniform(1.5),
+    depth: uniform(5),
+    steepness: uniform(2.6),
+    arms: uniform(6),
+    turns: uniform(1.6),
+    swirlCurve: uniform(3.4),
+    spread: uniform(2.6),
+    thickness: uniform(0.06),
+    lensing: uniform(0),
+    shape: uniform(0),
+    streak: uniform(0.016),
+    size: uniform(0.006),
+    brightness: uniform(0.45),
+    fadeIn: uniform(0.85),
+    color: uniform(new THREE.Color('#ecebe6')),
+    edgeColor: uniform(new THREE.Color('#7d8ca3')),
+    accent: uniform(new THREE.Color('#c79a7a')),
+    variety: uniform(0.35),
+    dotSeed: uniform(0),
+    sparkShare: uniform(0),
+    dotSize: uniform(4.5),
+    starBrightness: uniform(1),
+    background: uniform(new THREE.Color('#000000')),
+  }
+}
+
+// ── Shape of the disk ─────────────────────────────────────────────────────
+/** 0 out on the disk → 1 at the centre of the hole. */
+function well(u, r) {
+  return float(1).div(float(1).add(max(r, 1e-4).div(u.hole).pow(u.steepness)))
+}
+
+/** Height of the disk surface at a point of the disk plane, for the selected shape. */
+function surfaceHeight(u, planar) {
+  const r = length(planar)
+  const w = well(u, r)
+  const rim = min(r.div(u.outer), 1)
+  const k = u.steepness
+  const sinkhole = w.negate()
+  const curl = planar.x.mul(planar.x).sub(planar.y.mul(planar.y)).div(max(r.mul(r), 1e-4)).mul(rim.mul(rim))
+  const ripple = sin(r.mul(2.4).sub(u.clock.mul(1.2))).mul(float(1).sub(rim)).mul(float(1).sub(w))
+  const shapes = [
+    sinkhole,
+    u.hole.div(r.add(u.hole)).pow(k.div(3)).negate(),
+    max(float(1).sub(rim), 1e-5).pow(k.div(3.6)).negate(),
+    max(float(1).sub(rim.mul(rim)), 1e-5).pow(k.div(2.4)).negate(),
+    sinkhole.add(curl.mul(0.35)),
+    sinkhole.add(ripple.mul(0.07)),
+    sinkhole,
+    float(0),
+  ]
+  let h = shapes[shapes.length - 1]
+  for (let i = shapes.length - 2; i >= 0; i--) h = select(u.shape.lessThan(i + 0.5), shapes[i], h)
+  return h.mul(u.depth)
+}
+
+/** A point of the disk plane in the world, `offset` along the surface normal (Wave bends the sheet). */
+function placeOnSurface(u, planar, offset) {
+  const bendLine = u.hole.mul(2.2)
+  const radius = u.hole.mul(2)
+  const past = max(bendLine.sub(planar.y), 0)
+  const phi = min(past.div(radius), WAVE_LEAN)
+  const climb = max(past.sub(radius.mul(WAVE_LEAN)), 0)
+  const bent = vec3(
+    planar.x,
+    radius.mul(float(1).sub(cos(phi))).add(climb.mul(Math.sin(WAVE_LEAN))),
+    max(planar.y, bendLine).sub(radius.mul(sin(phi))).sub(climb.mul(Math.cos(WAVE_LEAN))),
+  )
+  const bentNormal = vec3(0, cos(phi), sin(phi))
+  const crest = select(u.shape.equal(WAVE), exp(planar.x.div(u.outer.mul(0.55)).pow(2).negate()), float(0))
+  const flat = vec3(planar.x, 0, planar.y)
+  const normal = mix(vec3(0, 1, 0), bentNormal, crest).normalize()
+  return mix(flat, bent, crest).add(normal.mul(offset))
+}
+
+/** The lens sits at the centre of the disk plane (one node, made on first use). */
+let lensCenterNode = null
+
+/** Thin-lens deflection in view space around the hole (identity at lensing 0). */
+function lens(u, p) {
+  const lensCenter = (lensCenterNode ??= cameraViewMatrix.mul(vec4(0, 0, 0, 1)).xyz)
+  const dP = p.z.negate().max(0.001)
+  const dC = max(lensCenter.z.negate(), u.hole)
+  const a = p.xy.div(dP)
+  const ac = lensCenter.xy.div(dC)
+  const d = a.sub(ac)
+  const dist = max(length(d), 1e-5)
+  const behind = max(dP.sub(dC).div(dP), 0)
+  const thetaE = u.lensing.mul(u.hole).div(dC).mul(LENS_REACH)
+  const thetaE2 = thetaE.mul(thetaE).mul(behind)
+  const stretch = dist.add(sqrt(dist.mul(dist).add(thetaE2.mul(4)))).div(dist.mul(2))
+  return vec3(ac.add(d.mul(stretch)).mul(dP), p.z)
+}
+
+const toView = (u, world) => lens(u, cameraViewMatrix.mul(vec4(world, 1)).xyz)
+
+/** Independent uniform randoms per particle (seeded, no buffers). */
+const random = (seed, k) => hash(seed.add(uint(k * 1_000_003)))
+const rnd = (k) => random(instanceIndex, k)
+
+const pickAccent = (u, pick) => select(pick.lessThan(0.5), u.edgeColor, u.accent)
+
+// ── The disk ──────────────────────────────────────────────────────────────
+/** A ribbon template: x = along (0 tail → 1 head), y = side, z = cap; `columns` are [x, z]. */
+function createRibbonGeometry(columns) {
+  const position = new Float32Array(columns.length * 2 * 3)
+  columns.forEach(([t, cap], c) => position.set([t, -1, cap, t, 1, cap], c * 6))
+  const index = []
+  for (let c = 0; c < columns.length - 1; c++) {
+    const a = c * 2
+    index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
+  geometry.setIndex(index)
+  return geometry
+}
+
+/** A streak: SEGMENTS pieces plus a half-width cap at each end. */
+function createStreakGeometry() {
+  const columns = [[0, -1]]
+  for (let i = 0; i <= SEGMENTS; i++) columns.push([i / SEGMENTS, 0])
+  columns.push([1, 1])
+  return createRibbonGeometry(columns)
+}
+
+/** A dot: the two caps and no body — one quad. */
+const createDotGeometry = () =>
+  createRibbonGeometry([
+    [0, -1],
+    [1, 1],
+  ])
+
+/** Streaks and dots are two meshes over one pool of particles; a dot skips the streak's body and aim. */
+function createDiskMaterial(u, dots) {
+  const seed = dots ? instanceIndex.add(u.dotSeed.toUint()) : instanceIndex
+  const rnd = (k) => random(seed, k)
+
+  const progress = fract(rnd(0).add(u.time))
+  const arm = seed.toFloat().mod(u.arms).div(u.arms).mul(TWO_PI)
+  const offsetAngle = rnd(1).mul(TWO_PI)
+  const offset = vec2(cos(offsetAngle), sin(offsetAngle)).mul(rnd(2).mul(u.spread))
+  const jitter = rnd(3).add(rnd(4)).sub(1)
+  const windNorm = exp(u.swirlCurve).sub(1)
+  const armScatter = rnd(21).sub(0.5).mul(TWO_PI).div(u.arms)
+
+  const path = (p) => {
+    const inward = float(1).sub(p)
+    const theta = arm
+      .add(u.turns.mul(TWO_PI).mul(exp(p.mul(u.swirlCurve)).sub(1)).div(windNorm))
+      .add(armScatter.mul(smoothstep(0.5, 0.92, p)))
+    const planar = vec2(cos(theta), sin(theta)).mul(u.outer.mul(inward)).add(offset.mul(inward))
+    const w = well(u, length(planar))
+    const lift = jitter.mul(u.thickness).mul(float(1).sub(w))
+    return { position: placeOnSurface(u, planar, surfaceHeight(u, planar).add(lift)), planar }
+  }
+
+  const t = positionGeometry.x
+  const side = positionGeometry.y
+  const cap = positionGeometry.z
+  const p = dots ? progress : max(progress.sub(u.streak.mul(mix(0.3, 1.6, rnd(9))).mul(float(1).sub(t))), 0)
+  const point = path(p)
+  const here = toView(u, point.position)
+  let dir = vec2(1, 0) // a dot is round: any direction will do
+  if (!dots) {
+    const forward = toView(u, path(p.add(TANGENT_STEP)).position).xy.sub(here.xy)
+    dir = forward.div(max(length(forward), 1e-7))
+  }
+  const across = vec2(dir.y.negate(), dir.x)
+
+  const wanted = u.size.mul(dots ? u.dotSize.mul(mix(0.45, 1.8, rnd(5).pow(2))) : mix(0.55, 1.45, rnd(5)))
+  const px = u.pixel.mul(here.z.negate())
+  const width = clamp(wanted, px.mul(MIN_PIXELS), px.mul(dots ? 18 : 3))
+  const energy = min(wanted.div(width), 1)
+  const halfWidth = width.mul(0.5)
+  const view = vec3(here.xy.add(across.mul(side.mul(halfWidth))).add(dir.mul(cap.mul(halfWidth))), here.z)
+
+  const w = well(u, length(point.planar))
+  const fadeIn = smoothstep(0, u.fadeIn, p).pow(2)
+  const throat = float(1).sub(smoothstep(0.1, 0.5, w))
+  const twinkle = sin(u.clock.mul(mix(1.5, 4, rnd(10))).add(rnd(6).mul(TWO_PI))).mul(0.3).add(0.7)
+  const glow = dots ? fadeIn.sqrt().mul(twinkle).mul(1.8) : fadeIn
+  const near = smoothstep(0.08, 0.9, here.z.negate())
+  const taper = dots ? float(1) : mix(0.12, 1, t)
+  const variance = mix(0.3, 1, rnd(6).sqrt())
+  const intensity = u.brightness.mul(glow).mul(throat).mul(energy).mul(variance).mul(near).mul(taper)
+
+  const warmth = smoothstep(0.15, 0.7, p).mul(float(1).sub(smoothstep(0.12, 0.55, w)))
+  const tint = mix(u.edgeColor, u.color, warmth)
+  const accent = pickAccent(u, rnd(19))
+  const coloured = rnd(20).lessThan(u.variety.mul(0.45))
+  const tinted = mix(tint, accent, select(coloured, mix(0.6, 1, rnd(22)), float(0)))
+  const color = dots ? select(rnd(7).lessThan(u.sparkShare), accent, tinted) : tinted
+
+  const material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  })
+  material.positionNode = cameraWorldMatrix.mul(vec4(view, 1)).xyz
+  const d = length(vec2(varying(cap), varying(side)))
+  const d2 = d.mul(d)
+  let shape
+  if (dots) {
+    const glowDisc = exp(d2.mul(-8)).add(exp(d2.mul(-2.5)).mul(0.4))
+    shape = glowDisc.mul(float(1).sub(smoothstep(0.75, 1, d)))
+  } else {
+    const bell = max(float(1).sub(d2), 0)
+    shape = bell.mul(bell).mul(0.62)
+  }
+  material.colorNode = vec4(varying(color.mul(intensity)), shape)
+  return material
+}
+
+// ── The surface (hides what a solid vortex would hide) ────────────────────
+function createSurfaceGeometry() {
+  const position = []
+  for (let i = 0; i <= SURFACE_RINGS; i++) {
+    const r = (i / SURFACE_RINGS) ** 2
+    for (let j = 0; j <= SURFACE_SEGMENTS; j++) {
+      const a = (j / SURFACE_SEGMENTS) * Math.PI * 2
+      position.push(Math.cos(a) * r, 0, Math.sin(a) * r)
+    }
+  }
+  const index = []
+  const row = SURFACE_SEGMENTS + 1
+  for (let i = 0; i < SURFACE_RINGS; i++) {
+    for (let j = 0; j < SURFACE_SEGMENTS; j++) {
+      const a = i * row + j
+      index.push(a, a + row, a + 1, a + 1, a + row, a + row + 1)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+  geometry.setIndex(index)
+  return geometry
+}
+
+function createSurface(u) {
+  const planar = positionGeometry.xz.mul(u.outer.mul(SURFACE_REACH))
+  const r = max(length(planar), 1e-4)
+  const inward = planar.mul(max(r.sub(SURFACE_INSET), 0).div(r))
+  const outward = planar.mul(r.add(SURFACE_INSET).div(r))
+  const lowest = min(surfaceHeight(u, planar), min(surfaceHeight(u, inward), surfaceHeight(u, outward)))
+  const below = lowest.sub(u.thickness.mul(1.05)).sub(0.01)
+  const view = toView(u, placeOnSurface(u, planar, below))
+  const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
+  material.positionNode = cameraWorldMatrix.mul(vec4(view, 1)).xyz
+  material.colorNode = u.background
+  const mesh = new THREE.Mesh(createSurfaceGeometry(), material)
+  mesh.frustumCulled = false
+  mesh.renderOrder = -1
+  return mesh
+}
+
+// ── The sky ───────────────────────────────────────────────────────────────
+function createStars(u) {
+  const y = mix(-0.12, 1, rnd(11))
+  const phi = rnd(12).mul(TWO_PI)
+  const ring = sqrt(float(1).sub(y.mul(y)))
+  const dirWorld = vec3(cos(phi).mul(ring), y, sin(phi).mul(ring))
+  const view = toView(u, cameraPosition.add(dirWorld.mul(STAR_DISTANCE)))
+  const pixel = u.pixel.mul(view.z.negate())
+  const width = pixel.mul(mix(1.1, 2.6, rnd(13).pow(5)))
+  const magnitude = mix(0.05, 1, rnd(14).pow(7))
+  const twinkle = sin(u.clock.mul(mix(0.6, 2.4, rnd(15))).add(rnd(16).mul(TWO_PI))).mul(0.25).add(0.75)
+  const horizon = smoothstep(-0.12, 0.04, y)
+  const hot = rnd(18).lessThan(0.08)
+  const tint = mix(u.color, pickAccent(u, rnd(19)), select(hot, float(0.85), rnd(17).mul(0.35)))
+  const vColor = varying(tint.mul(magnitude.mul(twinkle).mul(horizon).mul(u.starBrightness)))
+
+  const material = new THREE.SpriteNodeMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  })
+  material.positionNode = cameraWorldMatrix.mul(vec4(view, 1)).xyz
+  material.scaleNode = vec2(width, width)
+  const d = uv().sub(0.5).length().mul(2)
+  const core = clamp(float(1).sub(d), 0, 1)
+  material.colorNode = vec4(vColor, core.mul(core))
+  const sprite = new THREE.Sprite(material)
+  sprite.frustumCulled = false
+  return sprite
+}
+
+// ── Bloom: three's BloomNode (r187), defined on first use ─────────────────
+let BloomNode = null
+
+function defineBloom() {
+  const { HalfFloatType, RenderTarget, Vector2, Vector3, Node, QuadMesh, NodeMaterial, RendererUtils, NodeUpdateType } =
+    THREE
+  const quadMesh = new QuadMesh()
+  const size = new Vector2()
+  const blurX = new Vector2(1, 0)
+  const blurY = new Vector2(0, 1)
+  let rendererState
+
+  const highPass = Fn(({ input, threshold, smoothWidth }) => {
+    const v = luminance(input.rgb)
+    return mix(vec4(0), input, smoothstep(threshold, threshold.add(smoothWidth), v))
+  })
+  const lerpBloomFactor = Fn(
+    ({ factor, radius }) => mix(factor, float(1.2).sub(factor), radius),
+    { factor: 'float', radius: 'float', return: 'float' },
+  )
+  const target = () => {
+    const rt = new RenderTarget(1, 1, { depthBuffer: false, type: HalfFloatType })
+    rt.texture.generateMipmaps = false
+    return rt
+  }
+  const MIPS = 5
+
+  return class extends Node {
+    static get type() {
+      return 'BloomNode'
+    }
+
+    constructor(inputNode) {
+      super('vec4')
+      this.inputNode = inputNode
+      this.strength = uniform(1)
+      this.radius = uniform(0)
+      this.threshold = uniform(0)
+      this.smoothWidth = uniform(0.01)
+      this.tints = Array.from({ length: MIPS }, () => new Vector3(1, 1, 1))
+      this.horizontal = Array.from({ length: MIPS }, target)
+      this.vertical = Array.from({ length: MIPS }, target)
+      this.bright = target()
+      this.highPassMaterial = null
+      this.compositeMaterial = null
+      this.blurMaterials = []
+      this.blurTextures = this.vertical.map((rt) => texture(rt.texture))
+      this.output = passTexture(this, this.horizontal[0].texture)
+      this.updateBeforeType = NodeUpdateType.FRAME
+    }
+
+    getTextureNode() {
+      return this.output
+    }
+
+    setSize(width, height) {
+      let x = Math.floor(width * 0.5)
+      let y = Math.floor(height * 0.5)
+      this.bright.setSize(x, y)
+      for (let i = 0; i < MIPS; i++) {
+        this.horizontal[i].setSize(x, y)
+        this.vertical[i].setSize(x, y)
+        this.blurMaterials[i].invSize.value.set(1 / x, 1 / y)
+        x = Math.floor(x / 2)
+        y = Math.floor(y / 2)
+      }
+    }
+
+    updateBefore({ renderer }) {
+      rendererState = RendererUtils.resetRendererState(renderer, rendererState)
+      const s = renderer.getDrawingBufferSize(size)
+      this.setSize(s.width, s.height)
+      renderer.setRenderTarget(this.bright)
+      quadMesh.material = this.highPassMaterial
+      quadMesh.render(renderer)
+      let input = this.bright
+      for (let i = 0; i < MIPS; i++) {
+        const m = this.blurMaterials[i]
+        quadMesh.material = m
+        m.colorTexture.value = input.texture
+        m.direction.value = blurX
+        renderer.setRenderTarget(this.horizontal[i])
+        quadMesh.render(renderer)
+        m.colorTexture.value = this.horizontal[i].texture
+        m.direction.value = blurY
+        renderer.setRenderTarget(this.vertical[i])
+        quadMesh.render(renderer)
+        input = this.vertical[i]
+      }
+      renderer.setRenderTarget(this.horizontal[0])
+      quadMesh.material = this.compositeMaterial
+      quadMesh.render(renderer)
+      RendererUtils.restoreRendererState(renderer, rendererState)
+    }
+
+    setup(builder) {
+      const shared = context(builder.getSharedContext())
+      this.highPassMaterial ??= new NodeMaterial()
+      this.highPassMaterial.contextNode = shared
+      this.highPassMaterial.fragmentNode = highPass({
+        input: this.inputNode,
+        threshold: this.threshold,
+        smoothWidth: this.smoothWidth,
+      })
+      this.highPassMaterial.needsUpdate = true
+
+      const kernels = [6, 10, 14, 18, 22]
+      for (let i = 0; i < MIPS; i++) this.blurMaterials.push(this.blurMaterial(shared, kernels[i]))
+
+      const factors = array([1, 0.8, 0.6, 0.4, 0.2])
+      const tints = uniformArray(this.tints)
+      const composite = Fn(() => {
+        let sum = null
+        for (let i = 0; i < MIPS; i++) {
+          const c = lerpBloomFactor(factors.element(i), this.radius)
+            .mul(vec4(tints.element(i), 1))
+            .mul(this.blurTextures[i])
+          sum = sum ? sum.add(c) : c
+        }
+        return sum.mul(this.strength)
+      })
+      this.compositeMaterial ??= new NodeMaterial()
+      this.compositeMaterial.contextNode = shared
+      this.compositeMaterial.fragmentNode = composite()
+      this.compositeMaterial.needsUpdate = true
+      return this.output
+    }
+
+    blurMaterial(shared, kernelRadius) {
+      const coefficients = []
+      const sigma = kernelRadius / 3
+      for (let i = 0; i < kernelRadius; i++) {
+        coefficients.push((0.39894 * Math.exp((-0.5 * i * i) / (sigma * sigma))) / sigma)
+      }
+      // Adjacent taps merged into single bilinear fetches.
+      const centre = coefficients[0]
+      const offsets = []
+      const weights = []
+      for (let i = 1; i < kernelRadius; i += 2) {
+        const wa = coefficients[i]
+        const wb = i + 1 < kernelRadius ? coefficients[i + 1] : 0
+        offsets.push((i * wa + (i + 1) * wb) / (wa + wb))
+        weights.push(wa + wb)
+      }
+      const colorTexture = texture(null)
+      const gaussianOffsets = array(offsets)
+      const gaussianWeights = array(weights)
+      const invSize = uniform(new Vector2())
+      const direction = uniform(new Vector2(0.5, 0.5))
+      const uvNode = uv()
+      const blur = Fn(() => {
+        const sum = colorTexture.sample(uvNode).rgb.mul(centre).toVar()
+        Loop({ start: int(0), end: int(offsets.length), type: 'int', condition: '<' }, ({ i }) => {
+          const step = direction.mul(invSize).mul(gaussianOffsets.element(i))
+          const a = colorTexture.sample(uvNode.add(step)).rgb
+          const b = colorTexture.sample(uvNode.sub(step)).rgb
+          sum.addAssign(add(a, b).mul(gaussianWeights.element(i)))
+        })
+        return vec4(sum, 1)
+      })
+      const material = new NodeMaterial()
+      material.contextNode = shared
+      material.fragmentNode = blur()
+      material.needsUpdate = true
+      material.colorTexture = colorTexture
+      material.direction = direction
+      material.invSize = invSize
+      return material
+    }
+
+    dispose() {
+      super.dispose()
+      for (const rt of [...this.horizontal, ...this.vertical, this.bright]) rt.dispose()
+      this.highPassMaterial?.dispose()
+      this.compositeMaterial?.dispose()
+      for (const m of this.blurMaterials) m.dispose()
+    }
+  }
+}
+
+function createBloom(input) {
+  BloomNode ??= defineBloom()
+  return new BloomNode(input)
+}
+
+const clampNumber = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * Mounts Galaxy Scene into `container` (it fills the container — give it a
+ * size). Returns { destroy } to unmount and free everything.
+ */
+function createGalaxyScene(container, settings) {
+  const cfg = {
+    playing: true,
+    speed: 0.02,
+    count: 80_000,
+    arms: 4,
+    turns: 1.6,
+    swirlCurve: 3.4,
+    spread: 2.6,
+    thickness: 0.06,
+    shape: 'wave',
+    diskRadius: 12,
+    holeRadius: 1.15,
+    depth: 5.5,
+    steepness: 3.6,
+    lensing: 0,
+    streak: 0.027,
+    dots: 0.49,
+    dotSize: 1.3,
+    size: 0.006,
+    brightness: 0.44,
+    fadeIn: 0.67,
+    color: '#ffe1ad',
+    edgeColor: '#f5f5f5',
+    accent: '#827bbc',
+    variety: 0.58,
+    sparks: 0,
+    background: '#000000',
+    stars: 8_000,
+    starBrightness: 4,
+    bloom: 0.66,
+    bloomRadius: 0.64,
+    bloomThreshold: 0.12,
+    fov: 61,
+    camera: { position: [-0.8, 0.45, 6.2], target: [1.1, -0.1, 0.4] },
+    ...settings,
+  }
+
+  // ── Renderer, camera, scene ──
+  const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' })
+  renderer.toneMapping = THREE.NeutralToneMapping
+  const canvas = renderer.domElement
+  // pan-y: on touch screens a vertical swipe still scrolls the page.
+  canvas.style.cssText = `display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;background:${cfg.background}`
+  container.appendChild(canvas)
+
+  const camera = new THREE.PerspectiveCamera(cfg.fov, 1, 0.01, 400)
+  const target = new THREE.Vector3(...cfg.camera.target)
+  camera.position.set(...cfg.camera.position)
+  camera.lookAt(target)
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color(cfg.background)
+
+  // ── The vortex ──
+  const u = createUniforms()
+  u.outer.value = cfg.diskRadius
+  u.hole.value = cfg.holeRadius
+  u.depth.value = cfg.depth
+  u.steepness.value = cfg.steepness
+  u.arms.value = Math.max(1, Math.round(cfg.arms))
+  u.turns.value = cfg.turns
+  u.swirlCurve.value = cfg.swirlCurve
+  u.spread.value = cfg.spread
+  u.thickness.value = cfg.thickness
+  u.lensing.value = cfg.lensing
+  u.shape.value = Math.max(0, SHAPES.indexOf(cfg.shape))
+  u.streak.value = cfg.streak
+  u.size.value = cfg.size
+  u.brightness.value = cfg.brightness
+  u.fadeIn.value = cfg.fadeIn
+  u.color.value.set(cfg.color)
+  u.edgeColor.value.set(cfg.edgeColor)
+  u.accent.value.set(cfg.accent)
+  u.variety.value = cfg.variety
+  u.dotSize.value = cfg.dotSize
+  u.starBrightness.value = cfg.starBrightness
+  u.background.value.set(cfg.background)
+
+  const surface = createSurface(u)
+  const stars = createStars(u)
+  stars.count = Math.round(cfg.stars)
+  stars.visible = cfg.stars > 0
+  // One pool of particles, dealt out: a particle is a dot by the `dots` share
+  // or as a coloured spark; the dots take the seeds after the streaks'.
+  const count = Math.round(cfg.count)
+  const dotShare = cfg.dots + cfg.sparks - cfg.dots * cfg.sparks
+  const dotCount = Math.round(count * dotShare)
+  u.dotSeed.value = count - dotCount
+  u.sparkShare.value = dotShare > 0 ? cfg.sparks / dotShare : 0
+  const streaks = new THREE.Mesh(createStreakGeometry(), createDiskMaterial(u, false))
+  const dots = new THREE.Mesh(createDotGeometry(), createDiskMaterial(u, true))
+  streaks.count = count - dotCount
+  dots.count = dotCount
+  const disk = [streaks, dots]
+  for (const mesh of disk) {
+    mesh.frustumCulled = false
+    mesh.visible = mesh.count > 0
+  }
+  scene.add(surface, stars, ...disk)
+
+  const resize = () => {
+    const w = Math.max(container.clientWidth, 1)
+    const h = Math.max(container.clientHeight, 1)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_DPR))
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+  resize()
+
+  // ── Orbit: drag to turn around the target, with damping. No wheel zoom —
+  //    the page's scroll stays the page's. ──
+  const spherical = new THREE.Spherical().setFromVector3(new THREE.Vector3().subVectors(camera.position, target))
+  const orbitDelta = { theta: 0, phi: 0 }
+  const _offset = new THREE.Vector3()
+  let drag = null
+
+  const onDown = (e) => {
+    if (e.button !== 0) return
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    canvas.setPointerCapture(e.pointerId)
+    canvas.style.cursor = 'grabbing'
+  }
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const h = Math.max(canvas.clientHeight, 1)
+    orbitDelta.theta -= (2 * Math.PI * (e.clientX - drag.x)) / h
+    orbitDelta.phi -= (2 * Math.PI * (e.clientY - drag.y)) / h
+    drag.x = e.clientX
+    drag.y = e.clientY
+  }
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    drag = null
+    canvas.style.cursor = 'grab'
+  }
+  canvas.addEventListener('pointerdown', onDown)
+  canvas.addEventListener('pointermove', onMove)
+  canvas.addEventListener('pointerup', onUp)
+  canvas.addEventListener('pointercancel', onUp)
+
+  const stepOrbit = (dt) => {
+    if (Math.abs(orbitDelta.theta) < 1e-6 && Math.abs(orbitDelta.phi) < 1e-6) return
+    // OrbitControls' per-frame damping, made frame-rate independent.
+    const k = 1 - Math.pow(1 - ORBIT_DAMPING, dt * 60)
+    spherical.theta += orbitDelta.theta * k
+    spherical.phi = clampNumber(spherical.phi + orbitDelta.phi * k, 1e-6, MAX_POLAR)
+    orbitDelta.theta *= 1 - k
+    orbitDelta.phi *= 1 - k
+    camera.position.copy(target).add(_offset.setFromSpherical(spherical))
+    camera.lookAt(target)
+  }
+
+  // ── Loop ──
+  let destroyed = false
+  let ready = false
+  let visible = true
+  let running = false
+  let last = 0
+  let pipeline = null
+  let glow = null
+  let scenePass = null
+  const _size = new THREE.Vector2()
+
+  const frame = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.1)
+    last = now
+    if (cfg.playing) u.time.value = (u.time.value + dt * cfg.speed) % 1
+    u.clock.value += dt
+    stepOrbit(dt)
+    const buffer = renderer.getDrawingBufferSize(_size)
+    u.pixel.value = 2 / (camera.projectionMatrix.elements[5] * buffer.height)
+    pipeline.render()
+  }
+
+  const start = () => {
+    if (running || !ready || !visible || destroyed) return
+    running = true
+    last = performance.now()
+    renderer.setAnimationLoop(frame)
+  }
+  const stop = () => {
+    running = false
+    renderer.setAnimationLoop(null)
+  }
+
+  const resizeObserver = new ResizeObserver(resize)
+  resizeObserver.observe(container)
+  // Offscreen = paused: nothing is drawn until it scrolls back into view.
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    if (visible) start()
+    else stop()
+  })
+  visibilityObserver.observe(container)
+
+  renderer
+    .init()
+    .then(() => {
+      if (destroyed) return
+      scenePass = pass(scene, camera)
+      const color = scenePass.getTextureNode('output')
+      glow = createBloom(color)
+      glow.strength.value = cfg.bloom
+      glow.radius.value = cfg.bloomRadius
+      glow.threshold.value = cfg.bloomThreshold
+      pipeline = new THREE.RenderPipeline(renderer)
+      pipeline.outputNode = color.add(glow)
+      ready = true
+      start()
+    })
+    .catch((error) => { console.warn('Galaxy Scene: no WebGPU or WebGL 2 here.', error); canvas.style.display = 'none'; })
+
+  return {
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      stop()
+      resizeObserver.disconnect()
+      visibilityObserver.disconnect()
+      canvas.removeEventListener('pointerdown', onDown)
+      canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerup', onUp)
+      canvas.removeEventListener('pointercancel', onUp)
+      pipeline?.dispose()
+      glow?.dispose()
+      scenePass?.dispose()
+      for (const mesh of disk) {
+        mesh.geometry.dispose()
+        mesh.material.dispose()
+      }
+      surface.geometry.dispose()
+      surface.material.dispose()
+      stars.material.dispose()
+      renderer.dispose()
+      canvas.remove()
+    },
+  }
+}
+
+createGalaxyScene(document.getElementById('galaxy-scene-7ke637'), SETTINGS)
+</script>
+
+</body>
+</html>

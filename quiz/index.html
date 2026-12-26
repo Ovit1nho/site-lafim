@@ -274,6 +274,23 @@ main section { scroll-margin-top: 88px; }
   font-size: 16px;
 }
 
+/* Pacote 35 — a galáxia fica no canto direito do hero, por trás do texto,
+   sumindo no verde do hero pela esquerda; sem interação (é fundo) e
+   escondida no celular, onde o texto ocupa a largura toda. */
+.hero-galaxia {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 52%;
+  border: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+.hero .eyebrow, .hero h1, .hero p { position: relative; z-index: 1; }
+@media (max-width: 750px) {
+  .hero-galaxia { display: none; }
+}
+
 .panel {
   background: white;
   border: 1px solid var(--border);
@@ -988,6 +1005,7 @@ select:focus {
 <main>
 
 <section class="hero">
+  <iframe class="hero-galaxia" src="galaxia.html" title="Galáxia em 3D" aria-hidden="true" tabindex="-1"></iframe>
   <div class="eyebrow">Aprender • Praticar • Evoluir</div>
   <h1>Conhecimento que coloca você em movimento.</h1>
   <p>Teste seus conhecimentos em diferentes áreas da Fisioterapia. Escolha os temas, defina seu desafio e descubra o quanto você sabe.</p>
@@ -2837,6 +2855,17 @@ if ("serviceWorker" in navigator) {
   };
   window.addEventListener("scroll", onScroll, { passive: true });
 })();
+
+// Pacote 35 — se a galáxia não carregar (ex.: sem internet, a biblioteca
+// three.js vem da rede), esconde o quadro e o hero fica só no verde.
+setTimeout(() => {
+  const f = document.querySelector(".hero-galaxia");
+  if (!f) return;
+  try {
+    const doc = f.contentDocument;
+    if (!doc || !doc.querySelector("canvas")) f.style.display = "none";
+  } catch (e) { f.style.display = "none"; }
+}, 10000);
 
 renderCategories();
 </script>
