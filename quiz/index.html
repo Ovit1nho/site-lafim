@@ -287,6 +287,38 @@ main section { scroll-margin-top: 88px; }
   margin: 0 0 8px;
 }
 
+/* Pacote 38 — dois modos, dois cards iguais: lado a lado no desktop,
+   empilhados no celular. */
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.setup-grid .panel { margin-bottom: 0; }
+.setup-grid .start-area { margin-top: 20px; }
+
+/* Pacote 38 — rótulo das subseções dentro dos cards dos modos. */
+.card-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--green);
+  margin: 20px 0 12px;
+}
+
+/* Pacote 38 — grade de áreas dentro do card (metade da tela): 3 colunas
+   em vez de 5, para os botões não ficarem estreitos demais. */
+.setup-grid .category-grid { grid-template-columns: repeat(3, 1fr); }
+
+/* Pacote 38 — aviso quando tenta escolher a 6ª área. */
+.area-limit-hint {
+  font-size: 13px;
+  color: var(--wrong-text);
+  margin: 10px 0 0;
+}
+
 .section-desc {
   color: var(--muted);
   font-size: 14px;
@@ -436,19 +468,9 @@ select:focus {
 }
 
 /* Pacote 34 — Desafio relâmpago: painel do modo com tempo e modelo 3D. */
-.relampago-panel {
-  border: 2px solid var(--action);
-  background: var(--mint);
-}
-.relampago-panel h2 { color: var(--action); }
-.relampago-panel p {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* Pacote 36 — os filtros do relâmpago, iguais aos do desafio normal. */
-.relampago-panel .filters { margin: 16px 0; }
+/* Pacote 38 — o card do relâmpago usa o mesmo visual do Quiz Clássico:
+   a borda, o fundo e o título verdes próprios saíram para os dois cards
+   serem iguais; o espaçamento dos filtros também é o mesmo dos dois. */
 .relampago-viewer {
   margin-bottom: 16px;
   border-radius: 24px;
@@ -876,6 +898,9 @@ select:focus {
   .filters { grid-template-columns: 1fr; }
   .hero { padding: 28px 23px; }
   .panel { padding: 20px; }
+  /* Pacote 38 — os dois cards empilham no celular. */
+  .setup-grid { grid-template-columns: 1fr; }
+  .setup-grid .category-grid { grid-template-columns: repeat(2, 1fr); }
   .question-card { padding: 21px; }
   .menu-toggle { display: block; }
 
@@ -991,64 +1016,63 @@ select:focus {
 </section>
 
 <section id="setup">
+  <div class="setup-grid">
 
-  <div class="panel">
-    <h2>Escolha suas áreas</h2>
-    <p class="section-desc">Selecione uma categoria ou explore todas elas.</p>
-    <div class="category-grid" id="categoryGrid"></div>
-  </div>
+    <!-- Pacote 38 — Quiz Clássico: áreas (até 5) + filtros + início, tudo num card só. -->
+    <div class="panel">
+      <h2>Quiz Clássico</h2>
+      <p class="section-desc">Perguntas de múltipla escolha sobre as áreas da Fisioterapia. Escolha até 5 áreas, defina a dificuldade, a quantidade e a ordem.</p>
 
-  <div class="panel">
-    <h2>Personalize seu desafio</h2>
-    <p class="section-desc">Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
+      <h3 class="card-label">Escolha suas áreas</h3>
+      <div class="category-grid" id="categoryGrid"></div>
+      <p class="area-limit-hint hidden" id="areaLimitHint">Escolha no máximo 5 áreas por vez — ou "Todas as áreas".</p>
 
-    <div class="filters">
-      <div>
-        <label for="difficulty">Dificuldade</label>
-        <select id="difficulty">
-          <option value="Todas">Todas</option>
-          <option value="Básico">Básico</option>
-          <option value="Intermediário">Intermediário</option>
-          <option value="Avançado">Avançado</option>
-        </select>
+      <h3 class="card-label">Personalize seu desafio</h3>
+      <div class="filters">
+        <div>
+          <label for="difficulty">Dificuldade</label>
+          <select id="difficulty">
+            <option value="Todas">Todas</option>
+            <option value="Básico">Básico</option>
+            <option value="Intermediário">Intermediário</option>
+            <option value="Avançado">Avançado</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="amount">Quantidade de perguntas</label>
+          <select id="amount">
+            <option value="10" selected>10 perguntas</option>
+            <option value="15">15 perguntas</option>
+            <option value="20">20 perguntas</option>
+            <option value="30">30 perguntas</option>
+            <option value="40">40 perguntas</option>
+            <option value="50">50 perguntas</option>
+            <option value="60">60 perguntas</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="order">Ordem das perguntas</label>
+          <select id="order">
+            <option value="random">Aleatória</option>
+            <option value="progressive">Progressiva</option>
+          </select>
+        </div>
       </div>
 
-      <div>
-        <label for="amount">Quantidade de perguntas</label>
-        <select id="amount">
-          <option value="10" selected>10 perguntas</option>
-          <option value="15">15 perguntas</option>
-          <option value="20">20 perguntas</option>
-          <option value="30">30 perguntas</option>
-          <option value="40">40 perguntas</option>
-          <option value="50">50 perguntas</option>
-          <option value="60">60 perguntas</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="order">Ordem das perguntas</label>
-        <select id="order">
-          <option value="random">Aleatória</option>
-          <option value="progressive">Progressiva</option>
-        </select>
+      <div class="start-area">
+        <p id="availableText">60 perguntas disponíveis.</p>
+        <button class="btn btn-primary" onclick="startQuiz()">Começar desafio</button>
       </div>
     </div>
-  </div>
 
-  <div class="panel start-area">
-    <div>
-      <h2>Tudo pronto?</h2>
-      <p id="availableText">60 perguntas disponíveis.</p>
-    </div>
-    <button class="btn btn-primary" onclick="startQuiz()">Começar desafio</button>
-  </div>
-
-  <!-- Pacote 34 — Desafio relâmpago: perguntas com o modelo 3D, 15 s cada. -->
-  <!-- Pacote 36 — o relâmpago também é personalizável, igual ao desafio normal. -->
-  <div class="panel relampago-panel">
-    <h2>Desafio relâmpago</h2>
-    <p class="section-desc">Veja a estrutura destacada no modelo 3D e responda em 15 segundos. Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
+    <!-- Pacote 34 — Desafio relâmpago: perguntas com o modelo 3D, 15 s cada. -->
+    <!-- Pacote 36 — o relâmpago também é personalizável, igual ao desafio normal. -->
+    <!-- Pacote 38 — mesmo formato do Quiz Clássico: dois cards iguais. -->
+    <div class="panel relampago-panel">
+      <h2>Desafio relâmpago</h2>
+      <p class="section-desc">Veja a estrutura destacada no modelo 3D e responda em 15 segundos. Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
 
     <div class="filters">
       <div>
@@ -1084,8 +1108,9 @@ select:focus {
       <p id="relampagoAvailableText"></p>
       <button class="btn btn-primary" onclick="startRelampago()">⚡ Desafio relâmpago</button>
     </div>
-  </div>
+    </div>
 
+  </div>
 </section>
 
 <section id="game" class="hidden">
@@ -2291,7 +2316,9 @@ ref:REF_MOORE
 }
 ];
 
-let selectedCategory = "Todas";
+// Pacote 38 — o Quiz Clássico aceita até 5 áreas ao mesmo tempo.
+const MAX_AREAS = 5;
+let selectedCategories = ["Todas"];
 let quizQuestions = [];
 let currentQuestion = 0;
 let score = 0;
@@ -2554,12 +2581,33 @@ function renderCategories() {
 }
 
 function selectCategory(category) {
-  selectedCategory = category;
+  const hint = document.getElementById("areaLimitHint");
+
+  if (category === "Todas") {
+    selectedCategories = ["Todas"];
+  } else if (selectedCategories.includes(category)) {
+    // Tocar numa área já marcada desmarca ela; se não sobrar nenhuma,
+    // volta para "Todas as áreas".
+    selectedCategories = selectedCategories.filter(c => c !== category);
+    if (selectedCategories.length === 0) selectedCategories = ["Todas"];
+  } else {
+    // Tocar numa área nova desliga o "Todas" e soma ela à seleção,
+    // até o limite de 5; a 6ª só mostra o aviso.
+    if (selectedCategories.includes("Todas")) selectedCategories = [];
+    if (selectedCategories.length >= MAX_AREAS) {
+      hint.classList.remove("hidden");
+      setTimeout(() => hint.classList.add("hidden"), 3000);
+      return;
+    }
+    selectedCategories.push(category);
+  }
+
+  hint.classList.add("hidden");
 
   document.querySelectorAll(".category").forEach(button => {
     button.classList.toggle(
       "active",
-      button.dataset.category === category
+      selectedCategories.includes(button.dataset.category)
     );
   });
 
@@ -2569,8 +2617,8 @@ function selectCategory(category) {
 function getAvailableQuestions() {
   let available = [...questions];
 
-  if (selectedCategory !== "Todas") {
-    available = available.filter(q => q.category === selectedCategory);
+  if (!selectedCategories.includes("Todas")) {
+    available = available.filter(q => selectedCategories.includes(q.category));
   }
 
   const difficulty = document.getElementById("difficulty").value;
