@@ -289,14 +289,20 @@ main section { scroll-margin-top: 88px; }
 
 /* Pacote 38 — dois modos, dois cards iguais: lado a lado no desktop,
    empilhados no celular. */
+/* Pacote 39 — os cards esticam até a mesma altura (o mais alto manda) e
+   o botão de começar fica alinhado embaixo nos dois. */
 .setup-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
-.setup-grid .panel { margin-bottom: 0; }
-.setup-grid .start-area { margin-top: 20px; }
+.setup-grid .panel {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.setup-grid .start-area { margin-top: auto; padding-top: 20px; }
 
 /* Pacote 38 — rótulo das subseções dentro dos cards dos modos. */
 .card-label {
@@ -332,7 +338,8 @@ main section { scroll-margin-top: 88px; }
   gap: 10px;
 }
 
-.category {
+/* Pacote 39 — os botões de região usam o mesmo visual dos de área. */
+.category, .region {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 15px 10px;
@@ -345,12 +352,12 @@ main section { scroll-margin-top: 88px; }
   font-weight: bold;
 }
 
-.category:hover {
+.category:hover, .region:hover {
   border-color: var(--teal);
   transform: translateY(-2px);
 }
 
-.category.active {
+.category.active, .region.active {
   border: 2px solid var(--teal);
   background: var(--mint);
   color: var(--green);
@@ -362,7 +369,7 @@ main section { scroll-margin-top: 88px; }
   margin-bottom: 8px;
 }
 
-.category small {
+.category small, .region small {
   display: block;
   color: var(--muted);
   font-weight: normal;
@@ -976,7 +983,7 @@ select:focus {
 
 @media (max-width: 380px) {
   .category-grid { grid-template-columns: 1fr 1fr; }
-  .category { padding: 12px 6px; }
+  .category, .region { padding: 12px 6px; }
 }
 
 </style>
@@ -1040,7 +1047,7 @@ select:focus {
         </div>
 
         <div>
-          <label for="amount">Quantidade de perguntas</label>
+          <label for="amount">Quantidade</label>
           <select id="amount">
             <option value="10" selected>10 perguntas</option>
             <option value="15">15 perguntas</option>
@@ -1074,6 +1081,11 @@ select:focus {
       <h2>Desafio relâmpago</h2>
       <p class="section-desc">Veja a estrutura destacada no modelo 3D e responda em 15 segundos. Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
 
+      <h3 class="card-label">Escolha a região</h3>
+      <div class="category-grid region-grid" id="regionGrid"></div>
+      <p class="area-limit-hint hidden" id="regionLimitHint">Escolha no máximo 5 regiões por vez — ou "Todas as regiões".</p>
+
+      <h3 class="card-label">Personalize seu desafio</h3>
     <div class="filters">
       <div>
         <label for="relampagoDifficulty">Dificuldade</label>
@@ -1086,12 +1098,12 @@ select:focus {
       </div>
 
       <div>
-        <label for="relampagoAmount">Quantidade de perguntas</label>
+        <label for="relampagoAmount">Quantidade</label>
         <select id="relampagoAmount">
-          <option value="10">10 perguntas</option>
+          <option value="10" selected>10 perguntas</option>
           <option value="15">15 perguntas</option>
           <option value="20">20 perguntas</option>
-          <option value="30" selected>30 perguntas</option>
+          <option value="30">30 perguntas</option>
         </select>
       </div>
 
@@ -1225,7 +1237,8 @@ const categories = [
   {name:"Fisioterapia Esportiva", icon:"🏅"},
   {name:"Recursos Terapêuticos", icon:"⚡"},
   {name:"Fisioterapia no Idoso", icon:"👴"},
-  {name:"Fisioterapia Respiratória", icon:"🫁"}
+  {name:"Fisioterapia Respiratória", icon:"🫁"},
+  {name:"Fisioterapia Dermatofuncional", icon:"✨"}
 ];
 
 const questions = [
@@ -1234,6 +1247,7 @@ const questions = [
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA24474",
+regiao:"Quadril e coxa",
 q:"Qual é o maior osso do corpo humano?",
 qFlash:"Qual é este osso?",
 optsFlash:["Tíbia","Úmero","Fêmur","Rádio"],
@@ -1279,6 +1293,7 @@ ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica, 9ª ed."
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA34682",
+regiao:"Braço",
 q:"Na abdução do ombro entre aproximadamente 15° e 90°, qual músculo exerce papel principal na produção do movimento?",
 qFlash:"Qual é este músculo?",
 optsFlash:["Bíceps braquial","Deltoide","Tríceps braquial","Peitoral maior"],
@@ -1310,6 +1325,7 @@ ref:"Neumann. Cinesiologia do Aparelho Musculoesquelético."
 {
 category:"Cinesiologia", difficulty:"Básico",
 estrutura:"FMA22544",
+regiao:"Perna",
 q:"Qual músculo é um dos principais responsáveis pela dorsiflexão do tornozelo?",
 qFlash:"Qual é este músculo?",
 optsFlash:["Gastrocnêmio","Sóleo","Fibular longo","Tibial anterior"],
@@ -1407,6 +1423,7 @@ ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
 {
 category:"Fisiologia", difficulty:"Básico",
 estrutura:"FMA13295",
+regiao:"Tronco",
 q:"Qual músculo é considerado o principal responsável pela inspiração em repouso?",
 qFlash:"Qual é este músculo?",
 optsFlash:["Diafragma","Esternocleidomastóideo","Peitoral maior","Reto abdominal"],
@@ -1454,6 +1471,7 @@ ref:"Guyton & Hall. Tratado de Fisiologia Médica, 14ª ed."
 {
 category:"Neurologia", difficulty:"Básico",
 estrutura:"FMA67944",
+regiao:"Cabeça",
 q:"Qual estrutura do sistema nervoso central está diretamente relacionada à coordenação dos movimentos e ao equilíbrio?",
 qFlash:"Qual é esta estrutura?",
 optsFlash:["Tálamo","Hipotálamo","Cerebelo","Ponte"],
@@ -1711,6 +1729,7 @@ ref:"World Guidelines for Falls Prevention and Management for Older Adults. Age 
 {
 category:"Fisioterapia Respiratória", difficulty:"Básico",
 estrutura:"FMA7394",
+regiao:"Pescoço",
 q:"Qual estrutura conduz o ar da laringe em direção aos brônquios?",
 qFlash:"Qual é esta estrutura?",
 optsFlash:["Brônquios","Traqueia","Esôfago","Laringe"],
@@ -1766,6 +1785,7 @@ ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA52738",
+regiao:"Cabeça",
 q:"Qual osso do crânio abriga as estruturas do ouvido interno e está localizado na região lateral da cabeça?",
 qFlash:"Qual é este osso?",
 optsFlash:["Parietal","Frontal","Occipital","Temporal"],
@@ -1787,6 +1807,7 @@ ref:"Moore, Dalley & Agur. Anatomia Orientada para a Clínica."
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA13414",
+regiao:"Braço",
 q:"Qual músculo do manguito rotador é responsável principalmente pela rotação interna do ombro?",
 qFlash:"Qual é este músculo?",
 optsFlash:["Subescapular","Supraespinal","Infraespinal","Redondo menor"],
@@ -1912,6 +1933,7 @@ ref:"McArdle, Katch & Katch. Fisiologia do Exercício."
 {
 category:"Neurologia", difficulty:"Básico",
 estrutura:"FMA50875",
+regiao:"Cabeça",
 q:"Qual nervo craniano é responsável pela visão?",
 qFlash:"Qual é este nervo?",
 optsFlash:["Nervo oculomotor (III)","Nervo trigêmeo (V)","Nervo óptico (II)","Nervo facial (VII)"],
@@ -2087,6 +2109,7 @@ ref:"Guccione, Wong & Avers. Fisioterapia Geriátrica."
 {
 category:"Fisioterapia Respiratória", difficulty:"Básico",
 estrutura:"FMA13408",
+regiao:"Pescoço",
 q:"Qual músculo acessório da respiração é frequentemente recrutado em situações de dispneia?",
 qFlash:"Qual é este músculo?",
 optsFlash:["Trapézio","Esternocleidomastóideo","Escaleno anterior","Peitoral maior"],
@@ -2120,6 +2143,88 @@ opts:["Uma técnica que mantém as vias aéreas abertas durante a expiração, a
 a:0,
 exp:"A PEP é um recurso que aplica uma resistência à expiração, mantendo as vias aéreas abertas por mais tempo e facilitando a mobilização de secreções.",
 ref:"Hillegass. Essentials of Cardiopulmonary Physical Therapy, 4ª ed."
+},
+
+/* FISIOTERAPIA DERMATOFUNCIONAL — 10 QUESTÕES */
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Básico",
+q:"Qual é a camada mais superficial da pele?",
+opts:["Derme","Epiderme","Hipoderme","Fáscia superficial"],
+a:1,
+exp:"A epiderme é a camada mais externa da pele. Ela protege o corpo contra agressões externas e não possui vasos sanguíneos.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Básico",
+q:"O que é a drenagem linfática manual?",
+opts:["Uma técnica de massagem que estimula o sistema linfático, favorecendo a eliminação de líquidos e toxinas","Um aparelho que emite corrente elétrica para tonificar os músculos","Uma técnica de alongamento profundo da musculatura","Um tipo de bandagem compressiva para fraturas"],
+a:0,
+exp:"A drenagem linfática manual é uma técnica de massagem suave que estimula o fluxo da linfa, ajudando a reduzir edemas e a eliminar líquidos acumulados.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Básico",
+q:"Qual é a primeira fase do processo de cicatrização de uma ferida?",
+opts:["Proliferativa","Remodelação","Inflamatória","Maturação"],
+a:2,
+exp:"A fase inflamatória é a primeira da cicatrização. Nela, o corpo limpa a ferida e inicia a defesa contra infecções, com calor, vermelhidão e edema.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Básico",
+q:"O que é a lipodistrofia ginóide, conhecida como celulite?",
+opts:["Um acúmulo de gordura sob a pele com aspecto de casca de laranja","Uma inflamação aguda da derme causada por bactérias","Uma cicatriz hipertrófica após cirurgia","Uma queimadura de segundo grau"],
+a:0,
+exp:"A lipodistrofia ginóide, conhecida como celulite, é um distúrbio do tecido adiposo subcutâneo que dá à pele o aspecto de casca de laranja, comum em coxas e glúteos.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Básico",
+q:"Qual recurso é muito usado na fisioterapia dermatofuncional para tratar edemas no pós-operatório?",
+opts:["Eletroestimulação de alta frequência","Crioterapia com gelo seco","Drenagem linfática manual","Tração cervical"],
+a:2,
+exp:"A drenagem linfática manual é um dos recursos mais usados no pós-operatório, pois reduz o edema e acelera a recuperação dos tecidos.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Intermediário",
+q:"Qual é a profundidade de penetração do ultrassom terapêutico de 3 MHz em comparação ao de 1 MHz?",
+opts:["O de 3 MHz penetra mais profundamente que o de 1 MHz","Os dois penetram na mesma profundidade","O de 3 MHz não penetra na pele","O de 3 MHz é mais superficial que o de 1 MHz"],
+a:3,
+exp:"O ultrassom de 3 MHz é absorvido nas camadas mais superficiais (1 a 2 cm), enquanto o de 1 MHz alcança tecidos mais profundos (até 5 cm).",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Intermediário",
+q:"O que é a fibrose no contexto do pós-operatório?",
+opts:["Uma infecção bacteriana da ferida cirúrgica","Uma alergia ao fio de sutura","Um hematoma que não foi reabsorvido","Um acúmulo excessivo de tecido cicatricial que endurece a região operada"],
+a:3,
+exp:"A fibrose é o acúmulo excessivo de colágeno na cicatriz, que deixa a região endurecida e pode limitar o movimento; a fisioterapia ajuda a amolecê-la.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Intermediário",
+q:"Na classificação da celulite, o que caracteriza o grau III?",
+opts:["Ondulações visíveis apenas ao comprimir a pele","Ondulações visíveis em qualquer posição, com nódulos palpáveis e dor","Pele lisa, sem alterações visíveis","Apenas inchaço leve, sem mudança no relevo"],
+a:1,
+exp:"No grau III, as ondulações são visíveis em qualquer posição, há nódulos palpáveis e dor à palpação — é o grau mais avançado da lipodistrofia ginóide.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Avançado",
+q:"Qual é a regra usada para estimar a extensão de uma queimadura corporal?",
+opts:["Escala de Glasgow","Classificação de Wagner","Regra dos nove de Wallace","Índice de Barthel"],
+a:2,
+exp:"A regra dos nove de Wallace estima a porcentagem da superfície corporal queimada: cada membro superior vale 9%, cada inferior 18%, o tronco 36% e a cabeça 9%.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
+},
+{
+category:"Fisioterapia Dermatofuncional", difficulty:"Avançado",
+q:"Como a radiofrequência atua no tratamento da flacidez cutânea?",
+opts:["Congela as células de gordura até destruí-las","Aquece as camadas profundas da pele e estimula a produção de colágeno","Remove a camada superficial da pele por abrasão","Bloqueia os impulsos nervosos da região"],
+a:1,
+exp:"A radiofrequência gera calor na derme, o que contrai as fibras de colágeno existentes e estimula a produção de colágeno novo, melhorando a firmeza da pele.",
+ref:"Guirro & Guirro. Fisioterapia Dermato-Funcional: Fundamentos, Recursos, Patologias."
 }
 
 ];
@@ -2137,6 +2242,7 @@ const relampagoQuestions = [
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA23130",
+regiao:"Braço",
 q:"Qual é este osso?",
 opts:["Rádio","Ulna","Clavícula","Úmero"],
 a:3,
@@ -2146,6 +2252,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA23464",
+regiao:"Antebraço",
 q:"Qual é este osso?",
 opts:["Ulna","Rádio","Úmero","Fíbula"],
 a:1,
@@ -2155,6 +2262,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA24477",
+regiao:"Perna",
 q:"Qual é este osso?",
 opts:["Tíbia","Fíbula","Fêmur","Patela"],
 a:0,
@@ -2164,6 +2272,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA13395",
+regiao:"Braço",
 q:"Qual é este osso?",
 opts:["Clavícula","Esterno","Escápula","Úmero"],
 a:2,
@@ -2173,6 +2282,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA24486",
+regiao:"Quadril e coxa",
 q:"Qual é este osso?",
 opts:["Calcâneo","Patela","Pisiforme","Sesamoide do hálux"],
 a:1,
@@ -2182,6 +2292,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA24497",
+regiao:"Pé",
 q:"Qual é este osso?",
 opts:["Tálus","Navicular","Cuboide","Calcâneo"],
 a:3,
@@ -2191,6 +2302,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA13322",
+regiao:"Braço",
 q:"Qual é este osso?",
 opts:["Clavícula","Costela","Esterno","Escápula"],
 a:0,
@@ -2200,6 +2312,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Básico",
 estrutura:"FMA37686",
+regiao:"Braço",
 q:"Qual é este músculo?",
 opts:["Tríceps braquial","Braquial","Bíceps braquial","Deltoide"],
 a:2,
@@ -2209,6 +2322,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Básico",
 estrutura:"FMA37699",
+regiao:"Braço",
 q:"Qual é este músculo?",
 opts:["Tríceps braquial","Bíceps braquial","Braquial","Deltoide"],
 a:0,
@@ -2218,6 +2332,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Intermediário",
 estrutura:"FMA45957",
+regiao:"Perna",
 q:"Qual é este músculo?",
 opts:["Sóleo","Gastrocnêmio","Tibial anterior","Fibular longo"],
 a:1,
@@ -2227,6 +2342,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Intermediário",
 estrutura:"FMA22558",
+regiao:"Perna",
 q:"Qual é este músculo?",
 opts:["Gastrocnêmio","Tibial posterior","Plantar","Sóleo"],
 a:3,
@@ -2236,6 +2352,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Intermediário",
 estrutura:"FMA79979",
+regiao:"Tronco",
 q:"Qual é este músculo?",
 opts:["Deltoide","Latíssimo do dorso","Peitoral maior","Serrátil anterior"],
 a:2,
@@ -2245,6 +2362,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Básico",
 estrutura:"FMA22328",
+regiao:"Quadril e coxa",
 q:"Qual é este músculo?",
 opts:["Glúteo médio","Glúteo máximo","Piriforme","Iliopsoas"],
 a:1,
@@ -2254,6 +2372,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Intermediário",
 estrutura:"FMA13358",
+regiao:"Tronco",
 q:"Qual é este músculo?",
 opts:["Latíssimo do dorso","Trapézio","Romboides","Serrátil anterior"],
 a:0,
@@ -2263,6 +2382,7 @@ ref:REF_MOORE
 {
 category:"Cinesiologia", difficulty:"Intermediário",
 estrutura:"FMA38928",
+regiao:"Quadril e coxa",
 q:"Qual é este músculo?",
 opts:["Vasto lateral","Vasto medial","Vasto intermédio","Reto femoral"],
 a:3,
@@ -2272,6 +2392,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA12519",
+regiao:"Coluna",
 q:"Qual é este osso?",
 opts:["Áxis","Atlas","C3","C7"],
 a:1,
@@ -2281,6 +2402,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Intermediário",
 estrutura:"FMA12520",
+regiao:"Coluna",
 q:"Qual é este osso?",
 opts:["Áxis","Atlas","C3","C7"],
 a:0,
@@ -2290,6 +2412,7 @@ ref:REF_MOORE
 {
 category:"Neurologia", difficulty:"Avançado",
 estrutura:"FMA258714",
+regiao:"Cabeça",
 q:"Qual é esta estrutura?",
 opts:["Hipotálamo","Núcleo caudado","Tálamo","Cerebelo"],
 a:2,
@@ -2299,6 +2422,7 @@ ref:REF_MOORE
 {
 category:"Fisiologia", difficulty:"Básico",
 estrutura:"FMA3736",
+regiao:"Tronco",
 q:"Qual é esta artéria?",
 opts:["Artéria pulmonar","Artéria femoral","Artéria carótida","Aorta"],
 a:3,
@@ -2308,6 +2432,7 @@ ref:REF_MOORE
 {
 category:"Anatomia", difficulty:"Básico",
 estrutura:"FMA7197",
+regiao:"Tronco",
 q:"Qual é esta estrutura?",
 opts:["Estômago","Baço","Fígado","Pâncreas"],
 a:2,
@@ -2319,6 +2444,14 @@ ref:REF_MOORE
 // Pacote 38 — o Quiz Clássico aceita até 5 áreas ao mesmo tempo.
 const MAX_AREAS = 5;
 let selectedCategories = ["Todas"];
+
+// Pacote 39 — o Relâmpago também deixa escolher onde treinar: as 10
+// regiões do corpo (axial: cabeça, pescoço, coluna, tronco; apendicular:
+// braço, antebraço, mão, quadril e coxa, perna, pé). Até 5 por vez,
+// igual às áreas do Clássico.
+const REGIONS = ["Cabeça", "Pescoço", "Coluna", "Tronco", "Braço", "Antebraço", "Mão", "Quadril e coxa", "Perna", "Pé"];
+const MAX_REGIONS = 5;
+let selectedRegions = ["Todas"];
 let quizQuestions = [];
 let currentQuestion = 0;
 let score = 0;
@@ -2457,16 +2590,26 @@ function fecharRelampago() {
 // Pacote 36 — o relâmpago usa o mesmo banco dos dois modos (banco com
 // estrutura + perguntas novas), já com o texto relâmpago, filtrado pela
 // dificuldade escolhida no painel.
-function getRelampagoPool() {
+// Pacote 39 — o banco do relâmpago sem nenhum filtro (para contar as
+// perguntas de cada região na grade).
+function getRelampagoBasePool() {
   // Correção 1: o modo usa o texto relâmpago (qFlash/optsFlash/aFlash/
   // expFlash) quando a pergunta tem um — as perguntas do banco mantêm o
   // texto original no quiz normal. A Q30 (cerebelo duplicado) fica fora.
-  let pool = [
+  return [
     ...questions.filter(q => q.estrutura && !q.semRelampago),
     ...relampagoQuestions
   ].map(q => q.qFlash
     ? { ...q, q: q.qFlash, opts: q.optsFlash, a: q.aFlash, exp: q.expFlash }
     : q);
+}
+
+function getRelampagoPool() {
+  let pool = getRelampagoBasePool();
+
+  if (!selectedRegions.includes("Todas")) {
+    pool = pool.filter(q => selectedRegions.includes(q.regiao));
+  }
 
   const difficulty = document.getElementById("relampagoDifficulty").value;
 
@@ -2487,7 +2630,7 @@ function updateRelampagoAvailable() {
   document.getElementById("relampagoAvailableText").textContent =
     `${pool.length} perguntas disponíveis para esta seleção.`;
 
-  const amounts = [10, 15, 20, 30].filter(n => n <= pool.length);
+  const amounts = [10, 15, 20, 30, 40, 50, 60, 80, 100].filter(n => n <= pool.length);
 
   if (pool.length > 0 && !amounts.includes(pool.length)) {
     amounts.push(pool.length);
@@ -2612,6 +2755,66 @@ function selectCategory(category) {
   });
 
   updateAvailable();
+}
+
+function renderRegions() {
+  const grid = document.getElementById("regionGrid");
+  const base = getRelampagoBasePool();
+
+  grid.innerHTML = `
+    <button class="region active" data-region="Todas" onclick="selectRegion('Todas')">
+      <span class="emoji">🌐</span>
+      Todas as regiões
+      <small>${base.length} questões</small>
+    </button>
+  `;
+
+  REGIONS.forEach(region => {
+    const count = base.filter(q => q.regiao === region).length;
+
+    grid.innerHTML += `
+      <button class="region" data-region="${region}" onclick="selectRegion('${region}')">
+        ${region}
+        <small>${count} questões</small>
+      </button>
+    `;
+  });
+
+  updateRelampagoAvailable();
+}
+
+function selectRegion(region) {
+  const hint = document.getElementById("regionLimitHint");
+
+  if (region === "Todas") {
+    selectedRegions = ["Todas"];
+  } else if (selectedRegions.includes(region)) {
+    // Tocar numa região já marcada desmarca ela; se não sobrar nenhuma,
+    // volta para "Todas as regiões".
+    selectedRegions = selectedRegions.filter(r => r !== region);
+    if (selectedRegions.length === 0) selectedRegions = ["Todas"];
+  } else {
+    // Tocar numa região nova desliga o "Todas" e soma ela à seleção,
+    // até o limite de 5; a 6ª só mostra o aviso.
+    if (selectedRegions.includes("Todas")) selectedRegions = [];
+    if (selectedRegions.length >= MAX_REGIONS) {
+      hint.classList.remove("hidden");
+      setTimeout(() => hint.classList.add("hidden"), 3000);
+      return;
+    }
+    selectedRegions.push(region);
+  }
+
+  hint.classList.add("hidden");
+
+  document.querySelectorAll(".region").forEach(button => {
+    button.classList.toggle(
+      "active",
+      selectedRegions.includes(button.dataset.region)
+    );
+  });
+
+  updateRelampagoAvailable();
 }
 
 function getAvailableQuestions() {
@@ -2849,6 +3052,12 @@ function answerQuestion(selected, timedOut) {
 
   // Pacote 36 — a contagem de 5 s começa aqui e avança sozinha.
   iniciarContagem();
+
+  // Pacote 39 — depois de responder, a página desce sozinha até o
+  // feedback e o botão de próxima pergunta (com a contagem de 5 s),
+  // para não precisar rolar na mão. Vale para os dois modos, porque
+  // a resposta é a mesma função.
+  requestAnimationFrame(() => scrollBelowHeader(document.getElementById("feedback")));
 }
 
 function nextQuestion() {
@@ -3046,6 +3255,7 @@ if ("serviceWorker" in navigator) {
 })();
 
 renderCategories();
+renderRegions();
 updateRelampagoAvailable();
 </script>
 
