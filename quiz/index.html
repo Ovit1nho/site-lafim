@@ -451,7 +451,8 @@ select:focus {
   margin: 0;
 }
 
-/* Pacote 34 — Desafio relâmpago: modelo 3D embutido + cronômetro de 15 s. */
+/* Pacote 36 — os filtros do relâmpago, iguais aos do desafio normal. */
+.relampago-panel .filters { margin: 16px 0; }
 .relampago-viewer {
   margin-bottom: 16px;
   border-radius: 24px;
@@ -987,7 +988,7 @@ select:focus {
 
 <main>
 
-<section class="hero">
+<section class="hero" id="quizHero">
   <div class="eyebrow">Aprender • Praticar • Evoluir</div>
   <h1>Conhecimento que coloca você em movimento.</h1>
   <p>Teste seus conhecimentos em diferentes áreas da Fisioterapia. Escolha os temas, defina seu desafio e descubra o quanto você sabe.</p>
@@ -1044,16 +1045,49 @@ select:focus {
       <h2>Tudo pronto?</h2>
       <p id="availableText">60 perguntas disponíveis.</p>
     </div>
-    <button class="btn btn-primary" onclick="startQuiz()">Começar desafio →</button>
+    <button class="btn btn-primary" onclick="startQuiz()">Começar desafio</button>
   </div>
 
-  <!-- Pacote 34 — Desafio relâmpago: 30 perguntas com o modelo 3D, 15 s cada. -->
-  <div class="panel start-area relampago-panel">
-    <div>
-      <h2>Desafio relâmpago</h2>
-      <p>30 perguntas com o modelo 3D: veja a estrutura destacada e responda em 15 segundos.</p>
+  <!-- Pacote 34 — Desafio relâmpago: perguntas com o modelo 3D, 15 s cada. -->
+  <!-- Pacote 36 — o relâmpago também é personalizável, igual ao desafio normal. -->
+  <div class="panel relampago-panel">
+    <h2>Desafio relâmpago</h2>
+    <p class="section-desc">Veja a estrutura destacada no modelo 3D e responda em 15 segundos. Defina a dificuldade, a quantidade de perguntas e a ordem de apresentação.</p>
+
+    <div class="filters">
+      <div>
+        <label for="relampagoDifficulty">Dificuldade</label>
+        <select id="relampagoDifficulty">
+          <option value="Todas">Todas</option>
+          <option value="Básico">Básico</option>
+          <option value="Intermediário">Intermediário</option>
+          <option value="Avançado">Avançado</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="relampagoAmount">Quantidade de perguntas</label>
+        <select id="relampagoAmount">
+          <option value="10">10 perguntas</option>
+          <option value="15">15 perguntas</option>
+          <option value="20">20 perguntas</option>
+          <option value="30" selected>30 perguntas</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="relampagoOrder">Ordem das perguntas</label>
+        <select id="relampagoOrder">
+          <option value="random">Aleatória</option>
+          <option value="progressive">Progressiva</option>
+        </select>
+      </div>
     </div>
-    <button class="btn btn-primary" onclick="startRelampago()">⚡ Desafio relâmpago</button>
+
+    <div class="start-area">
+      <p id="relampagoAvailableText"></p>
+      <button class="btn btn-primary" onclick="startRelampago()">⚡ Desafio relâmpago</button>
+    </div>
   </div>
 
 </section>
@@ -1087,8 +1121,8 @@ select:focus {
   </div>
 
   <div class="game-actions">
-    <button class="btn btn-danger" onclick="exitQuiz()">← Sair do desafio</button>
-    <button class="btn btn-primary hidden" id="nextButton" onclick="nextQuestion()">Próxima pergunta →</button>
+    <button class="btn btn-danger" onclick="exitQuiz()">Sair do desafio</button>
+    <button class="btn btn-primary hidden" id="nextButton" onclick="nextQuestion()">Próxima pergunta</button>
   </div>
 
 </section>
@@ -2397,18 +2431,75 @@ function fecharRelampago() {
   pendingEstrutura = null;
 }
 
-function startRelampago() {
+// Pacote 36 — o relâmpago usa o mesmo banco dos dois modos (banco com
+// estrutura + perguntas novas), já com o texto relâmpago, filtrado pela
+// dificuldade escolhida no painel.
+function getRelampagoPool() {
   // Correção 1: o modo usa o texto relâmpago (qFlash/optsFlash/aFlash/
   // expFlash) quando a pergunta tem um — as perguntas do banco mantêm o
   // texto original no quiz normal. A Q30 (cerebelo duplicado) fica fora.
-  const pool = shuffle([
+  let pool = [
     ...questions.filter(q => q.estrutura && !q.semRelampago),
     ...relampagoQuestions
-  ]).map(q => q.qFlash
+  ].map(q => q.qFlash
     ? { ...q, q: q.qFlash, opts: q.optsFlash, a: q.aFlash, exp: q.expFlash }
     : q);
 
-  quizQuestions = pool.slice(0, 30);
+  const difficulty = document.getElementById("relampagoDifficulty").value;
+
+  if (difficulty !== "Todas") {
+    pool = pool.filter(q => q.difficulty === difficulty);
+  }
+
+  return pool;
+}
+
+const ORDEM_DIFICULDADE = { "Básico": 0, "Intermediário": 1, "Avançado": 2 };
+
+function updateRelampagoAvailable() {
+  const pool = getRelampagoPool();
+  const amountSelect = document.getElementById("relampagoAmount");
+  const previousValue = Number(amountSelect.value);
+
+  document.getElementById("relampagoAvailableText").textContent =
+    `${pool.length} perguntas disponíveis para esta seleção.`;
+
+  const amounts = [10, 15, 20, 30].filter(n => n <= pool.length);
+
+  if (pool.length > 0 && !amounts.includes(pool.length)) {
+    amounts.push(pool.length);
+  }
+
+  amounts.sort((a, b) => a - b);
+
+  amountSelect.innerHTML = amounts.map(n =>
+    `<option value="${n}">${n} perguntas</option>`
+  ).join("");
+
+  const selected = amounts.includes(previousValue)
+    ? previousValue
+    : amounts[amounts.length - 1];
+
+  if (selected) amountSelect.value = selected;
+}
+
+function startRelampago() {
+  const pool = getRelampagoPool();
+
+  if (pool.length === 0) {
+    alert("Não há perguntas disponíveis com esses filtros.");
+    return;
+  }
+
+  const amount = Number(document.getElementById("relampagoAmount").value);
+  const order = document.getElementById("relampagoOrder").value;
+
+  // Progressiva: em ordem de dificuldade, do Básico ao Avançado.
+  const ordered = order === "random"
+    ? shuffle(pool)
+    : [...pool].sort((a, b) => ORDEM_DIFICULDADE[a.difficulty] - ORDEM_DIFICULDADE[b.difficulty]);
+
+  quizQuestions = ordered.slice(0, amount);
   currentQuestion = 0;
   score = 0;
   answered = false;
@@ -2422,6 +2513,7 @@ function startRelampago() {
 
   document.getElementById("setup").classList.add("hidden");
   document.getElementById("results").classList.add("hidden");
+  document.getElementById("quizHero").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
   document.getElementById("relampagoViewer").classList.remove("hidden");
   document.getElementById("timer").classList.remove("hidden");
@@ -2523,6 +2615,7 @@ function updateAvailable() {
 }
 
 document.getElementById("difficulty").addEventListener("change", updateAvailable);
+document.getElementById("relampagoDifficulty").addEventListener("change", updateRelampagoAvailable);
 
 // Rola a seção para baixo do cabeçalho fixo, para o topo do cartão
 // não ficar escondido atrás dele ao trocar de pergunta ou ao ver o resultado
@@ -2556,6 +2649,9 @@ function startQuiz() {
 
   document.getElementById("setup").classList.add("hidden");
   document.getElementById("results").classList.add("hidden");
+  // Pacote 36 — o hero some quando as perguntas começam: sem ele, a
+  // pergunta já abre no topo e não precisa rolar a página toda hora.
+  document.getElementById("quizHero").classList.add("hidden");
   document.getElementById("game").classList.remove("hidden");
 
   showQuestion();
@@ -2566,6 +2662,7 @@ function startQuiz() {
 }
 
 function showQuestion() {
+  pararContagem();
   answered = false;
 
   const q = quizQuestions[currentQuestion];
@@ -2602,6 +2699,67 @@ function showQuestion() {
     mostrarEstrutura(q.estrutura);
     aguardarModeloEIniciarTimer();
   }
+}
+
+// Pacote 36 — contagem de 5 s para avançar sozinho depois de responder
+// (acerto, erro ou tempo esgotado). A contagem aparece dentro do botão
+// "Próxima pergunta", entre parênteses; clicar no botão cancela a espera
+// e avança na hora (nextQuestion para a contagem). Pausa junto com o
+// cronômetro do relâmpago enquanto a confirmação de saída está armada.
+let contagemId = null;
+let contagemRestante = 0;
+let contagemPausada = false;
+
+function textoBotaoProxima() {
+  return currentQuestion === quizQuestions.length - 1
+    ? "Ver resultado"
+    : "Próxima pergunta";
+}
+
+function atualizarTextoContagem() {
+  document.getElementById("nextButton").textContent =
+    `${textoBotaoProxima()} (${contagemRestante})`;
+}
+
+function tickContagem() {
+  contagemRestante--;
+  if (contagemRestante <= 0) {
+    pararContagem();
+    nextQuestion();
+  } else {
+    atualizarTextoContagem();
+  }
+}
+
+function iniciarContagem() {
+  pararContagem();
+  contagemRestante = 5;
+  contagemPausada = false;
+  atualizarTextoContagem();
+  contagemId = setInterval(tickContagem, 1000);
+}
+
+function pararContagem() {
+  if (contagemId !== null) {
+    clearInterval(contagemId);
+    contagemId = null;
+  }
+  contagemPausada = false;
+}
+
+function pausarContagem() {
+  if (contagemId !== null) {
+    clearInterval(contagemId);
+    contagemId = null;
+    contagemPausada = true;
+  }
+}
+
+function retomarContagem() {
+  if (!contagemPausada || !answered) return;
+  contagemPausada = false;
+  atualizarTextoContagem();
+  contagemId = setInterval(tickContagem, 1000);
 }
 
 function answerQuestion(selected, timedOut) {
@@ -2645,13 +2803,12 @@ function answerQuestion(selected, timedOut) {
   const nextButton = document.getElementById("nextButton");
   nextButton.classList.remove("hidden");
 
-  nextButton.textContent =
-    currentQuestion === quizQuestions.length - 1
-      ? "Ver resultado →"
-      : "Próxima pergunta →";
+  // Pacote 36 — a contagem de 5 s começa aqui e avança sozinha.
+  iniciarContagem();
 }
 
 function nextQuestion() {
+  pararContagem();
   if (!answered) return;
 
   currentQuestion++;
@@ -2716,13 +2873,16 @@ function exitQuiz() {
     // confirmação está armada: sem isso, o tempo estourava no meio da
     // decisão e a confirmação expirava antes do segundo clique.
     if (relampagoMode && !answered) pausarTimer();
+    // Pacote 36 — a contagem de 5 s pausa junto, pelo mesmo motivo.
+    if (answered) pausarContagem();
     exitTimer = setTimeout(() => {
       exitArmed = false;
       btn.classList.remove("confirming");
-      btn.textContent = "← Sair do desafio";
+      btn.textContent = "Sair do desafio";
       // Só retoma se o modelo já estava pronto: se ele ainda está
       // carregando, o cronômetro continua esperando por ele.
       if (relampagoMode && !answered && !timerWaitingForModel) retomarTimer();
+      if (answered) retomarContagem();
     }, 10000);
     return;
   }
@@ -2730,16 +2890,19 @@ function exitQuiz() {
   clearTimeout(exitTimer);
   exitArmed = false;
   btn.classList.remove("confirming");
-  btn.textContent = "← Sair do desafio";
+  btn.textContent = "Sair do desafio";
+  pararContagem();
   fecharRelampago();
   document.getElementById("game").classList.add("hidden");
   document.getElementById("results").classList.add("hidden");
+  document.getElementById("quizHero").classList.remove("hidden");
   document.getElementById("setup").classList.remove("hidden");
 }
 
 function backToSetup() {
   fecharRelampago();
   document.getElementById("results").classList.add("hidden");
+  document.getElementById("quizHero").classList.remove("hidden");
   document.getElementById("setup").classList.remove("hidden");
 }
 
@@ -2839,6 +3002,7 @@ if ("serviceWorker" in navigator) {
 })();
 
 renderCategories();
+updateRelampagoAvailable();
 </script>
 
 </body>
